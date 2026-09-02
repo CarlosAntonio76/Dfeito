@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+    <style>
+        body {
+            background-color: #f9f9f9;
+        }
+        .filtro-card {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        .btn-pdf {
+            background-color: #198754;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+        .btn-pdf:hover {
+            background-color: #157347;
+        }
+        .titulo {
+            background-color: #004d26;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: 500;
+        }
+    </style>
+
+
+<div class="containerr_r mt-5 mb-5">
+    <div class="titulo">
+        <h4>Relatório dos Defeitos</h4>
+    </div>
+
+    <div class="filtro-card">
+        <form method="get" action="{% url 'dlancar:relatorio_pedidos_pdf' %}" target="_blank">
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label for="data_inicio" class="form-label">Data inicial:</label>
+                    <input type="date" class="form-control" name="data_inicio" id="data_inicio">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="data_fim" class="form-label">Data final:</label>
+                    <input type="date" class="form-control" name="data_fim" id="data_fim">
+                </div>
+
+
+                <div class="col-md-4">
+                    <label for="empresa" class="form-label">Empresa:</label>
+                    <select name="empresa" id="empresa" class="form-select">
+                        <option value="todos">Todos</option>
+                        {% for emp in empresas %}
+                            <option value="{{ emp.id }}">{{ emp.razaosocial }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="marca" class="form-label">Marca:</label>
+                    <select name="marca" id="marca" class="form-select">
+                        <option value="todos">Todas</option>
+                        {% for m in marcas %}
+                            <option value="{{ m.id }}">{{ m.nome_marca }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="fabrica" class="form-label">Fábrica:</label>
+                    <select name="fabrica" id="fabrica" class="form-select">
+                        <option value="todos">Todas</option>
+                        {% for f in fabricas %}
+                            <option value="{{ f.id }}">{{ f.razaosocial }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="usuario" class="form-label">Usuário:</label>
+                    <select name="usuario" id="usuario" class="form-select">
+                        <option value="todos">Todos</option>
+                        {% for u in usuarios %}
+                            <option value="{{ u.id }}">{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                
+
+                <div class="col-md-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select name="status" id="status" class="form-select">
+                            <option value="">Todos</option>
+                            {% for key, desc in status_item %}
+                                <option value="{{ key }}">{{ desc }}</option>
+                            {% endfor %}
+                        </select>
+                </div>
+
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-pdf w-100">
+                        <i class="bi bi-file-earmark-pdf"></i> Gerar PDF
+                    </button>
+
+                    <button type="reset" class="btn btn-secondary">
+                        Limpar Filtros
+                    </button>
+
+                    <!-- Teste link tag a ↓-->
+                   <a href="{% url 'dashboard' %}" class="btn btn-danger">Fechar</a>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.js"></script>
+
+<script>
+    document.querySelector("form").addEventListener("submit", function(e) {
+        const inicio = document.getElementById("data_inicio").value;
+        const fim = document.getElementById("data_fim").value;
+
+        if ((inicio && !fim) || (!inicio && fim)) {
+            e.preventDefault();
+            alert("Se for informar o período, preencha as duas datas (início e fim).");
+        }
+    });
+</script>
+
+
+{% endblock %}

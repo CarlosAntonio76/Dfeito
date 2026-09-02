@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            padding: 20px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <h1 style="text-align: center;">Dashboard Geral</h1>
+
+<!-- teste -->
+<form method="get" style="margin: 20px; padding: 15px; background: #f8f8f8; border-radius: 8px;">
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+        <div>
+            <label>Empresa:</label><br>
+            <select name="empresa">
+                <option value="">Todas</option>
+                {% for e in empresas %}
+                    <option value="{{ e.id }}" {% if empresa_id == e.id|stringformat:"s" %}selected{% endif %}>
+                        {{ e.razaosocial }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Fábrica:</label><br>
+            <select name="fabrica">
+                <option value="">Todas</option>
+                {% for f in fabricas %}
+                    <option value="{{ f.id }}" {% if fabrica_id == f.id|stringformat:"s" %}selected{% endif %}>
+                        {{ f.razaosocial }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Marca:</label><br>
+            <select name="marca">
+                <option value="">Todas</option>
+                {% for m in marcas %}
+                    <option value="{{ m.id }}" {% if marca_id == m.id|stringformat:"s" %}selected{% endif %}>
+                        {{ m.nome_marca }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Data início:</label><br>
+            <input type="date" name="data_ini" value="{{ data_ini }}">
+        </div>
+
+        <div>
+            <label>Data fim:</label><br>
+            <input type="date" name="data_fim" value="{{ data_fim }}">
+        </div>
+
+    </div>
+
+    <br>
+
+    <button type="submit">Filtrar</button>
+    <a href="{% url 'dashboard' %}">
+        <button type="button">Limpar filtros</button>
+    </a>
+</form>
+
+
+<!-- -->
+
+    <div class="grid">
+        <!-- Gráfico 1 -->
+        <div class="card">
+            <h3>Itens Lançados por Empresa</h3>
+            <canvas id="graficoEmpresa"></canvas>
+        </div>
+
+        <!-- Gráfico 2 -->
+        <div class="card">
+            <h3>Itens Lançados por Fábrica</h3>
+            <canvas id="graficoFabrica"></canvas>
+        </div>
+
+        <!-- Gráfico 3 -->
+        <div class="card">
+            <h3>Itens Lançados por Marca</h3>
+            <canvas id="graficoMarca"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // --- Empresa ---
+        new Chart(document.getElementById('graficoEmpresa'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels_empresa|safe }},
+                datasets: [{
+                    label: 'Total',
+                    data: {{ valores_empresa|safe }},
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+        // --- Fábrica ---
+        new Chart(document.getElementById('graficoFabrica'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels_fabrica|safe }},
+                datasets: [{
+                    label: 'Total',
+                    data: {{ valores_fabrica|safe }},
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+        // --- Marca ---
+        new Chart(document.getElementById('graficoMarca'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels_marca|safe }},
+                datasets: [{
+                    label: 'Total',
+                    data: {{ valores_marca|safe }},
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+    </script>
+
+</body>
+</html>

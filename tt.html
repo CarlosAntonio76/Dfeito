@@ -1,0 +1,27 @@
+<style>
+.produto {
+  position: relative;
+  display: inline-block;
+}
+
+.produto.inativo img {
+  opacity: 0.5; /* Deixa o produto com aspecto esmaecido */
+  filter: grayscale(100%); /* Remove a cor da imagem */
+}
+
+.icone-inativo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem; /* Tamanho do símbolo */
+}
+
+</style>
+
+<div class="produto inativo">
+  <img src="caminho-da-imagem.jpg" alt="Nome do Produto">
+  <span class="icone-inativo">&#128683;</span> 
+  <!-- Alternativas de emojis: Cadeado &#128274; ou X &#10060; -->
+</div>
+

@@ -1,0 +1,443 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.form-container{
+    position: relative;
+    z-index: 2000;
+}
+
+.card-produto{
+    max-width: 1100px;
+    margin: 0 auto;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.is-invalid{
+    border-color:#dc3545 !important;
+}
+
+.is-valid{
+    border-color:#198754 !important;
+}
+</style>
+
+<div class="form-container">
+
+    <div class="card card-produto shadow">
+
+        <div class="card-header bg-white sticky-top border-bottom">
+            <h4 class="mb-0">
+                Cadastro de Produtos
+            </h4>
+        </div>
+
+        {% if messages %}
+        <div class="p-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="card-body">
+
+            <form method="POST" id="formProduto">
+
+                {% csrf_token %}
+
+                <!-- LINHA 1 -->
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Empresa
+                        </label>
+                        {{ form.empresa }}
+                    </div>
+
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">
+                            Código
+                        </label>
+                        {{ form.codprod }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Referência
+                        </label>
+                        {{ form.referencia }}
+                    </div>
+
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">
+                            Unidade
+                        </label>
+                        {{ form.unidade }}
+                    </div>
+
+                    <!-- novo agora 18/06/2026 -->
+                    <div class="col-md-2 mb-3">
+                        <label>Situação</label>
+                        <div class="form-check form-switch mt-2 pt-2">
+                            <input type="checkbox" name="mostrar" class="form-check-input" id="id_mostrar" checked>
+                            <label class="form-check-label" for="id_mostrar">
+                                Produto <span id="status_label">Ativo</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- fim novo -->
+
+                    <!-- MOVA O SWITCH PARA CÁ (Ele vai ocupar o espaço vazio ao lado de Unidade) 
+                    <div class="col-md-2 mb-3">
+                        <label>Situação</label>
+                        <div class="form-check form-switch mt-2 pt-2">
+                            <input type="checkbox" name="mostrar" class="form-check-input" id="id_mostrar" checked>
+                            <label class="form-check-label" for="id_mostrar">
+                                Produto Ativo                    
+                            </label>
+                        </div>
+                    </div>       -->
+             
+
+                <!-- LINHA 2 -->
+
+                <div class="row">
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">
+                            Descrição
+                        </label>
+                        {{ form.descricao }}
+                    </div>
+
+                </div>
+
+                <!-- LINHA 3 -->
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Marca
+                        </label>
+                        {{ form.marca }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Cor
+                        </label>
+                        {{ form.cor }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Tamanho
+                        </label>
+                        {{ form.tamanho }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Fábrica
+                        </label>
+                        {{ form.fabrica }}
+                    </div>
+
+                </div>
+
+                <!-- LINHA 4 -->
+
+                <div class="row">
+
+                    <div class="col-md-2 mb-3">
+                        <strong>Dados Auxiliares</strong><br>
+                        <label class="form-label">
+                            Cod. Empresa
+                        </label>
+                        {{ form.codempresa }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <br>
+                        <label class="form-label">
+                            Cod. Fábrica
+                        </label>
+                        {{ form.codfabrica }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <br>
+                        <label class="form-label">
+                            Estoque
+                        </label>
+                        {{ form.estoque }}
+                    </div>
+
+                    <div class="col-md-2 mb-3">
+                        <br>
+                        <label class="form-label">
+                            Reservado
+                        </label>
+                        {{ form.reservado }}
+                    </div>
+
+                </div>
+
+                <!-- LINHA 5 -->
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Preço Compra
+                        </label>
+                        {{ form.precoc }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Preço Venda
+                        </label>
+                        {{ form.precov }}
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">
+                            Margem %
+                        </label>
+
+                        <input
+                            type="text"
+                            id="margem"
+                            class="form-control bg-light"
+                            readonly>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="text-end">
+                    <button id="btn-salvar" type="submit" class="btn btn-primary">Salvar</button>
+
+                    <!--
+                    <button
+                        type="submit"
+                        class="btn btn-primary">
+
+                        Salvar
+                    </button> -->
+
+                    <a
+                        href="{% url 'listproduto' %}"
+                        class="btn btn-secondary">
+
+                        Listagem
+                    </a>
+
+                    <a
+                        href="{% url 'dashboard' %}"
+                        class="btn btn-secondary">
+
+                        Fechar
+                    </a>
+
+                    <!-- novo 18/06/2026 -->
+                    <script>
+                        document.getElementById('id_mostrar').className = 'form-check-input';
+                    </script>
+
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+// FECHA ALERTAS
+setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(
+        a => new bootstrap.Alert(a).close()
+    );
+}, 8000);
+
+
+// Valida código 17/06/2026
+// EVENTO 1: Valida quando o usuário sai do campo (Blur)
+// Função auxiliar para gerenciar o estado do botão salvar
+function gerenciarBotaoSalvar() {
+    // Se houver qualquer campo inválido na tela, mantém o botão bloqueado
+    if ($("#id_codprod").hasClass("is-invalid") || $("#id_descricao").hasClass("is-invalid")) {
+        $("#btn-salvar").prop("disabled", true);
+    } else {
+        $("#btn-salvar").prop("disabled", false);
+    }
+}
+
+// ==========================================
+// 1. VALIDAÇÃO DO CÓDIGO DO PRODUTO
+// ==========================================
+$("#id_empresa, #id_codprod").blur(function() {
+    let codprod = $("#id_codprod").val();
+    let empresa_id = $("#id_empresa").val();
+
+    $("#id_codprod").removeClass("is-valid is-invalid");
+    $("#erro-codigo").remove();
+
+    if (!codprod || !empresa_id) {
+        gerenciarBotaoSalvar();
+        return; 
+    }
+
+    $("#btn-salvar").prop("disabled", true);
+
+    $.ajax({
+        url: "{% url 'validar_produto' %}",
+        type: "POST",
+        data: { codprod: codprod, empresa_id: empresa_id },
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+        success: function(data) {
+            if (data.existe) {
+                $("#id_codprod").addClass("is-invalid");
+                $("#id_codprod").after('<small id="erro-codigo" class="text-danger d-block">Código já cadastrado para esta empresa.</small>');
+            } else {
+                $("#id_codprod").addClass("is-valid");
+            }
+            gerenciarBotaoSalvar();
+        },
+        error: function() {
+            gerenciarBotaoSalvar();
+        }
+    });
+});
+
+$("#id_codprod").on("input", function() {
+    $(this).removeClass("is-valid is-invalid");
+    $("#erro-codigo").remove();
+    gerenciarBotaoSalvar();
+});
+
+
+// ==========================================
+// 2. VALIDAÇÃO DA DESCRIÇÃO DO PRODUTO (CORRIGIDO)
+// ==========================================
+$("#id_empresa, #id_descricao").blur(function() {
+    let descricao = $("#id_descricao").val(); // Correção: removido o .strip daqui
+    let empresa_id = $("#id_empresa").val();
+
+    $("#id_descricao").removeClass("is-valid is-invalid");
+    $("#erro-descricao").remove();
+
+    if (!descricao || !empresa_id) {
+        gerenciarBotaoSalvar();
+        return; 
+    }
+
+    $("#btn-salvar").prop("disabled", true);
+
+    $.ajax({
+        url: "{% url 'validar_descricao' %}",
+        type: "POST",
+        data: { descricao: descricao, empresa_id: empresa_id },
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+        success: function(data) {
+            if (data.existe) {
+                $("#id_descricao").addClass("is-invalid");
+                $("#id_descricao").after('<small id="erro-descricao" class="text-danger d-block">Um produto com esta descrição já existe nesta empresa.</small>');
+            } else {
+                $("#id_descricao").addClass("is-valid");
+            }
+            gerenciarBotaoSalvar();
+        },
+        error: function() {
+            gerenciarBotaoSalvar();
+        }
+    });
+});
+
+$("#id_descricao").on("input", function() {
+    $(this).removeClass("is-valid is-invalid");
+    $("#erro-descricao").remove();
+    gerenciarBotaoSalvar();
+});
+
+// AJUSTE NOVO: Limpa o erro e libera o botão assim que o usuário digita
+$("#id_codprod").on("input", function() {
+    // Remove as bordas vermelha/verde e o texto de erro
+    $(this).removeClass("is-valid is-invalid");
+    $("#erro-codigo").remove();
+    
+    // Libera o botão Salvar para o usuário tentar novamente
+    $("#btn-salvar").prop("disabled", false);
+});
+
+// Teste 18/06/2026 mostrar mensagem ativou ou nao
+const switchInput = document.getElementById('id_mostrar');
+    const statusLabel = document.getElementById('status_label');
+
+    switchInput.addEventListener('change', function() {
+        if (this.checked) {
+            statusLabel.textContent = 'Ativo';
+        } else {
+            statusLabel.textContent = 'Inativo';
+        }
+    });
+
+
+
+// CALCULA MARGEM
+
+function calcularMargem(){
+
+    let compra =
+        parseFloat(
+            $("#id_precoc").val().replace(",", ".")
+        );
+
+    let venda =
+        parseFloat(
+            $("#id_precov").val().replace(",", ".")
+        );
+
+    if(compra > 0 && venda > 0){
+
+        let margem =
+            ((venda - compra) / compra) * 100;
+
+        $("#margem").val(
+            margem.toFixed(2) + "%"
+        );
+
+    }
+
+}
+
+$("#id_precoc").keyup(calcularMargem);
+$("#id_precov").keyup(calcularMargem);
+
+</script>
+
+{% endblock %}

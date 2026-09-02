@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+     <div class="container3" id="alteracao">
+       <div class="containerlj">
+
+
+          <h3>Exclusão de tamanhos</h3>
+          <p class="subtitle">Deseja realmente excluir este tamanho?</p>
+          <form action="{% url 'excluitamanho' excluitamanho.id %}" method="POST">{% csrf_token %}
+
+            <a href="{% url 'listtam' %}" class="fecharalt">X</a>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="tamanho">T a m a n h o</label>
+                <input type="text" class="form-control" name="tamanho" value="{{excluitamanho.tamanho}}" disabled>
+              </div>
+            </div>
+             <br>
+            <button type="submit" class="btn btn-primary">Sim</button>
+            <a href="{% url 'listtam' %}" class="btn btn-secondary">Não</a>
+          </form>
+        </div>
+      </div>
+
+</html>
+
+{% endblock %}    

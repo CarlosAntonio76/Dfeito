@@ -1,0 +1,3030 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+
+<style>
+
+    .editar-container {
+        margin: 0 15px;
+    }
+
+    .titulo-edicao {
+        background: #198754;
+        color: white;
+        padding: 7px 14px;
+        font-size: 20px;
+        font-weight: 600;
+        border-radius: 6px 6px 0 0;
+    }
+
+    .card-edicao {
+        border: 1px solid #d5d5d5;
+        border-radius: 0 0 8px 8px;
+        background: #fff;
+        padding: 25px 14px 15px;
+    }
+
+    .subtitulo {
+        font-size: 20px;
+        color: #102040;
+        border-bottom: 1px solid #cfcfcf;
+        padding-bottom: 14px;
+        margin-bottom: 20px;
+    }
+
+    .campo-info label {
+        display: block;
+        margin-bottom: 6px;
+        color: #102040;
+        font-size: 15px;
+    }
+
+    .campo-info input {
+        width: 100%;
+        height: 38px;
+        border: 1px solid #d7dce1;
+        border-radius: 6px;
+        padding: 7px 12px;
+        background: #fff;
+        color: #17304f;
+    }
+
+    .linha-separadora {
+        border-top: 1px solid #d5d5d5;
+        margin: 16px 0 48px;
+    }
+    .campo-quantidade {
+        width: 55px !important;
+        min-width: 55px !important;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    #tabela-itens {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    #tabela-itens th,
+    #tabela-itens td {
+        border: 1px solid #d5d5d5;
+        padding: 7px;
+        vertical-align: middle;
+    }
+
+    #tabela-itens th {
+        background: #f5f5f5;
+        color: #111;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    #tabela-itens th:nth-child(1) {
+        width: 52%;
+    }
+
+    #tabela-itens th:nth-child(2) {
+        width: 5%;
+    }
+
+    #tabela-itens th:nth-child(3) {
+        width: 8%;
+    }
+
+    #tabela-itens th:nth-child(4) {
+        width: 10%;
+    }
+
+    #tabela-itens th:nth-child(5) {
+        width: 15%;
+    }
+
+    #tabela-itens th:nth-child(6) {
+        width: 5%;
+    }
+
+    #tabela-itens input {
+        width: 100%;
+        height: 38px;
+    }
+
+    .subtotal {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .motivo-container {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .motivo-container select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .btn-novo-motivo {
+        flex: 0 0 auto;
+        width: 29px;
+        height: 29px;
+        padding: 0;
+    }
+
+    .btn-remover {
+        width: 38px;
+    }
+
+    .total-label {
+        text-align: right;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    #total-geral {
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .acoes-edicao {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 32px;
+    }
+
+    .acoes-direita {
+        display: flex;
+        gap: 5px;
+    }
+
+    /*
+       ============================================================
+       BUSCA DE PRODUTO
+       ============================================================
+    */
+
+    .produto-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+    .produto-search {
+        width: 100%;
+        height: 38px;
+        border: 1px solid #d7dce1;
+        border-radius: 6px;
+        padding: 7px 12px;
+        font-size: 13px;
+        background: #fff;
+    }
+
+    .produto-search:focus {
+        outline: none;
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 .2rem rgba(13,110,253,.15);
+    }
+
+    .produto-resultados {
+        position: absolute;
+        top: 41px;
+        left: 0;
+        right: 0;
+        z-index: 9999;
+        background: white;
+        border: 1px solid #ced4da;
+        border-radius: 0 0 6px 6px;
+        max-height: 260px;
+        overflow-y: auto;
+        box-shadow: 0 4px 10px rgba(0,0,0,.15);
+        display: none;
+    }
+
+    .produto-resultado {
+        padding: 9px 12px;
+        cursor: pointer;
+        font-size: 13px;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    .produto-resultado:last-child {
+        border-bottom: none;
+    }
+
+    .produto-resultado:hover {
+        background: #f1f3f5;
+    }
+
+    .produto-resultado-carregando {
+        padding: 9px 12px;
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    .produto-resultado-vazio {
+        padding: 9px 12px;
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    .produto-selecionado {
+        background: #f8fff9;
+    }
+
+    .linha-inativa {
+        display: none !important;
+    }
+
+    /*
+       ============================================================
+       MENSAGEM EMPRESA
+       ============================================================
+    */
+
+    .mensagem-empresa {
+        display: none;
+        margin-top: 6px;
+        color: #dc3545;
+        font-size: 12px;
+    }
+
+    /*
+       ============================================================
+       MOBILE
+       ============================================================
+    */
+
+    @media (max-width: 900px) {
+
+        #tabela-itens {
+            min-width: 950px;
+        }
+
+        .tabela-scroll {
+            overflow-x: auto;
+        }
+
+    }
+
+
+    /* 28/08/2026 */
+     /* Oculta os checkboxes DELETE gerados pelo Django */
+    input[type="checkbox"][name$="-DELETE"] {
+        display: none !important;
+    }
+
+</style>
+
+
+<div class="editar-container">
+
+    <div class="titulo-edicao">
+        Editar Defeito - Nº {{ pedido.numero }}
+    </div>
+
+
+    <div class="card-edicao">
+
+        <div class="subtitulo">
+            Alterar Defeito
+        </div>
+
+
+        <!-- ======================================================
+             DADOS DO DEFEITO
+             ====================================================== -->
+
+        <div class="row">
+
+            <div class="col-md-4 campo-info">
+
+                <label>
+                    Empresa:
+                </label>
+
+                <input
+                    type="text"
+                    value="{{ pedido.empresa }}"
+                    readonly
+                >
+
+            </div>
+
+
+            <div class="col-md-4 campo-info">
+
+                <label>
+                    Data:
+                </label>
+
+                <input
+                    type="text"
+                    value="{{ pedido.data_lancamento|date:'d/m/Y H:i' }}"
+                    readonly
+                >
+
+            </div>
+
+
+            <div class="col-md-4 campo-info">
+
+                <label>
+                    Usuário:
+                </label>
+
+                <input
+                    type="text"
+                    value="{{ pedido.usuario.get_full_name|default:pedido.usuario.username }}"
+                    readonly
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="linha-separadora"></div>
+
+
+        <!-- ======================================================
+             FORMULÁRIO
+             ====================================================== -->
+
+        <form
+            method="post"
+            id="pedido-form"
+            autocomplete="off"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- ==================================================
+                 CAMPOS HIDDEN DO CABEÇALHO
+                 ================================================== -->
+
+            <input
+                type="hidden"
+                name="empresa"
+                value="{{ pedido.empresa_id }}"
+            >
+
+            <input
+                type="hidden"
+                name="data_lancamento"
+                value="{{ pedido.data_lancamento|date:'Y-m-d H:i:s' }}"
+            >
+
+            {% if pedido.usuario_id %}
+
+                <input
+                    type="hidden"
+                    name="usuario"
+                    value="{{ pedido.usuario_id }}"
+                >
+
+            {% endif %}
+
+
+            <!-- ==================================================
+                 MANAGEMENT FORM
+                 ================================================== -->
+
+            {{ formset.management_form }}
+
+
+            <!-- ==================================================
+                 TABELA
+                 ================================================== -->
+
+            <div class="tabela-scroll">
+
+                <table id="tabela-itens">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Produto (Código - Descrição)
+                            </th>
+
+                            <th>
+                                Qtde
+                            </th>
+
+                            <th>
+                                Preço (R$)
+                            </th>
+
+                            <th>
+                                Subtotal (R$)
+                            </th>
+
+                            <th>
+                                Motivo
+                            </th>
+
+                            <th>
+                                Remover
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="itens-body">
+
+
+                        {% for item_form in formset.forms %}
+
+                            <tr
+                                data-row="1"
+                                data-index="{{ forloop.counter0 }}"
+                            >
+
+                                <!-- ==================================
+                                     CAMPOS HIDDEN
+                                     ================================== -->
+
+                                {{ item_form.id }}
+
+                                {% if item_form.DELETE %}
+
+                                    {{ item_form.DELETE }}
+
+                                {% endif %}
+
+
+                                <!-- ==================================
+                                     PRODUTO
+                                     ================================== -->
+
+                                <td>
+
+                                    <div class="produto-wrapper">
+
+                                        <input
+                                            type="text"
+                                            class="produto-search"
+                                            placeholder="Digite código ou descrição..."
+                                            autocomplete="off"
+
+                                            {% if item_form.instance.produto_id %}
+
+                                                value="{{ item_form.instance.produto.codprod }} - {{ item_form.instance.produto.descricao }}"
+
+                                            {% endif %}
+                                        >
+
+
+                                        <input
+                                            type="hidden"
+
+                                            name="{{ item_form.produto.html_name }}"
+
+                                            class="produto-hidden"
+
+                                            data-name-base="produto"
+
+                                            value="{% if item_form.instance.produto_id %}{{ item_form.instance.produto_id }}{% endif %}"
+                                        >
+
+
+                                        <div
+                                            class="produto-resultados"
+                                        ></div>
+
+
+                                        <div
+                                            class="mensagem-empresa"
+                                        >
+                                            Favor escolher a empresa antes de pesquisar produtos.
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- ==================================
+                                     QUANTIDADE
+                                     ================================== -->
+
+                                <td>
+
+                                    <input
+                                        type="number"
+
+                                        name="{{ item_form.quantidade.html_name }}"
+
+                                        value="{{ item_form.quantidade.value|default:'1' }}"
+
+                                        min="1"
+
+                                        class="form-control campo-quantidade"
+
+                                        data-name-base="quantidade"
+                                    >
+
+                                </td>
+
+
+                                <!-- ==================================
+                                     PREÇO
+                                     ================================== -->
+
+                                <td>
+
+                                    <input
+                                        type="text"
+
+                                        name="{{ item_form.preco.html_name }}"
+
+                                        value="{{ item_form.preco.value|default:'' }}"
+
+                                        class="form-control campo-preco"
+
+                                        data-name-base="preco"
+                                    >
+
+                                </td>
+
+
+                                <!-- ==================================
+                                     SUBTOTAL
+                                     ================================== -->
+
+                                <td>
+
+                                    <span class="subtotal">
+                                        R$ 0,00
+                                    </span>
+
+                                </td>
+
+
+                                <!-- ==================================
+                                     MOTIVO
+                                     ================================== -->
+
+                                <td>
+
+                                    <div class="motivo-container">
+
+                                        <select
+                                            name="{{ item_form.motivo.html_name }}"
+
+                                            class="form-select campo-motivo motivo-select"
+
+                                            data-name-base="motivo"
+                                        >
+
+                                            <option value="">
+                                                ---------
+                                            </option>
+
+
+                                            {% for motivo in motivos %}
+
+                                                <option
+                                                    value="{{ motivo.pk }}"
+
+                                                    {% if item_form.motivo.value|stringformat:"s" == motivo.pk|stringformat:"s" %}
+
+                                                        selected
+
+                                                    {% endif %}
+                                                >
+
+                                                    {{ motivo }}
+
+                                                </option>
+
+                                            {% endfor %}
+
+                                        </select>
+
+
+                                        <button
+                                            type="button"
+
+                                            class="btn btn-success btn-sm btn-novo-motivo"
+
+                                            title="Cadastrar novo motivo"
+                                        >
+                                            +
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- ==================================
+                                     REMOVER
+                                     ================================== -->
+
+                                <td>
+
+                                    <button
+                                        type="button"
+
+                                        class="btn btn-danger btn-sm remover-item btn-remover"
+
+                                        title="Remover item"
+                                    >
+                                        🗑
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+
+                    </tbody>
+
+
+                    <!-- ==================================================
+                         TOTAL
+                         ================================================== -->
+
+                    <tfoot>
+
+                        <tr>
+
+                            <td colspan="2"></td>
+
+                            <td class="total-label">
+                                Total Geral:
+                            </td>
+
+                            <td>
+
+                                <span id="total-geral">
+                                    R$ 0,00
+                                </span>
+
+                            </td>
+
+                            <td colspan="2"></td>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+
+            <!-- ======================================================
+                 TEMPLATE DOS MOTIVOS
+                 ====================================================== -->
+
+            <select
+                id="motivos-template"
+                style="display:none;"
+            >
+
+                <option value="">
+                    ---------
+                </option>
+
+
+                {% for motivo in motivos %}
+
+                    <option value="{{ motivo.pk }}">
+                        {{ motivo }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <!-- ======================================================
+                 BOTÕES
+                 ====================================================== -->
+
+            <div class="acoes-edicao">
+
+                <button
+                    type="button"
+
+                    id="add-item"
+
+                    class="btn btn-success"
+                >
+                    + Adicionar Item
+                </button>
+
+
+                <div class="acoes-direita">
+
+                    <button
+                        type="button"
+
+                        class="btn btn-secondary"
+
+                        onclick="history.back();"
+                    >
+                        Cancelar
+                    </button>
+
+
+                    <button
+                        type="submit"
+
+                        class="btn btn-primary"
+                    >
+                        Salvar Alterações
+                    </button>
+
+                </div>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<!-- ==============================================================
+     MODAL NOVO MOTIVO
+     ============================================================== -->
+
+<div
+    class="modal fade"
+
+    id="modalMotivo"
+
+    tabindex="-1"
+
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Cadastrar Novo Motivo
+                </h5>
+
+                <button
+                    type="button"
+
+                    class="btn-close"
+
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <label class="form-label">
+                    Motivo:
+                </label>
+
+                <input
+                    type="text"
+
+                    id="novoMotivo"
+
+                    class="form-control"
+
+                    maxlength="100"
+                >
+
+                <div
+                    id="msgMotivo"
+
+                    class="text-danger mt-2"
+                ></div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+
+                    class="btn btn-secondary"
+
+                    data-bs-dismiss="modal"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                    type="button"
+
+                    id="btnSalvarMotivo"
+
+                    class="btn btn-success"
+                >
+                    Salvar Motivo
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+    console.log(
+        "EDITAR PEDIDO - JavaScript iniciado"
+    );
+
+
+    /* ==========================================================
+       ELEMENTOS
+       ========================================================== */
+
+    const tbody =
+        document.getElementById(
+            "itens-body"
+        );
+
+
+    const addBtn =
+        document.getElementById(
+            "add-item"
+        );
+
+
+    const pedidoForm =
+        document.getElementById(
+            "pedido-form"
+        );
+
+
+    const totalGeral =
+        document.getElementById(
+            "total-geral"
+        );
+
+
+    const totalFormsInput =
+        document.querySelector(
+            'input[name$="-TOTAL_FORMS"]'
+        );
+
+
+    const empresaId =
+        "{{ pedido.empresa_id }}";
+
+
+    const urlBuscarProdutos =
+        "{% url 'dlancar:buscar_produtos_ajax' %}";
+
+
+    if (!tbody) {
+
+        console.error(
+            "ERRO: itens-body não encontrado."
+        );
+
+        return;
+
+    }
+
+
+    if (!totalFormsInput) {
+
+        console.error(
+            "ERRO: TOTAL_FORMS não encontrado."
+        );
+
+        return;
+
+    }
+
+
+    /* ==========================================================
+       PREFIXO DO FORMSET
+       ========================================================== */
+
+    const prefix =
+        totalFormsInput.name.replace(
+            "-TOTAL_FORMS",
+            ""
+        );
+
+
+    console.log(
+        "Prefixo:",
+        prefix
+    );
+
+
+    /* ==========================================================
+       TOTAL FORMS
+       ========================================================== */
+
+    function getTotalForms() {
+
+        return parseInt(
+            totalFormsInput.value || "0",
+            10
+        );
+
+    }
+
+
+    function setTotalForms(valor) {
+
+        totalFormsInput.value =
+            String(valor);
+
+    }
+
+
+    /* ==========================================================
+       CONVERTER NÚMERO
+       ========================================================== */
+
+    function converterNumero(valor) {
+
+        if (
+            valor === null ||
+            valor === undefined
+        ) {
+
+            return 0;
+
+        }
+
+
+        let texto =
+            String(valor).trim();
+
+
+        if (!texto) {
+
+            return 0;
+
+        }
+
+
+        if (
+            texto.includes(",")
+        ) {
+
+            texto =
+                texto
+                    .replace(
+                        /\./g,
+                        ""
+                    )
+                    .replace(
+                        ",",
+                        "."
+                    );
+
+        }
+
+
+        texto =
+            texto.replace(
+                /[^\d.-]/g,
+                ""
+            );
+
+
+        const numero =
+            parseFloat(texto);
+
+
+        return isNaN(numero)
+            ? 0
+            : numero;
+
+    }
+
+
+    /* ==========================================================
+       MOEDA
+       ========================================================== */
+
+    function formatarMoeda(valor) {
+
+        return (
+            Number(valor) || 0
+        ).toLocaleString(
+            "pt-BR",
+            {
+                style: "currency",
+                currency: "BRL"
+            }
+        );
+
+    }
+
+
+    /* ==========================================================
+       SUBTOTAL
+       ========================================================== */
+
+    function atualizarSubtotal(tr) {
+
+        if (!tr) {
+
+            return;
+
+        }
+
+
+        const quantidade =
+            tr.querySelector(
+                '[data-name-base="quantidade"]'
+            );
+
+
+        const preco =
+            tr.querySelector(
+                '[data-name-base="preco"]'
+            );
+
+
+        const subtotal =
+            tr.querySelector(
+                ".subtotal"
+            );
+
+
+        if (
+            !quantidade ||
+            !preco ||
+            !subtotal
+        ) {
+
+            return;
+
+        }
+
+
+        const qtd =
+            converterNumero(
+                quantidade.value
+            );
+
+
+        const valor =
+            converterNumero(
+                preco.value
+            );
+
+
+        subtotal.textContent =
+            formatarMoeda(
+                qtd * valor
+            );
+
+    }
+
+
+    /* ==========================================================
+       TOTAL GERAL
+       ========================================================== */
+
+    function atualizarTotalGeral() {
+
+        let total = 0;
+
+
+        tbody
+            .querySelectorAll(
+                'tr[data-row="1"]'
+            )
+            .forEach(
+                function (tr) {
+
+                    if (
+                        tr.classList.contains(
+                            "linha-inativa"
+                        )
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    const quantidade =
+                        tr.querySelector(
+                            '[data-name-base="quantidade"]'
+                        );
+
+
+                    const preco =
+                        tr.querySelector(
+                            '[data-name-base="preco"]'
+                        );
+
+
+                    if (
+                        !quantidade ||
+                        !preco
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    total +=
+                        converterNumero(
+                            quantidade.value
+                        ) *
+                        converterNumero(
+                            preco.value
+                        );
+
+                }
+            );
+
+
+        if (totalGeral) {
+
+            totalGeral.textContent =
+                formatarMoeda(
+                    total
+                );
+
+        }
+
+    }
+
+
+    /* ==========================================================
+       PRODUTO JÁ INSERIDO
+       ========================================================== */
+
+    function produtoJaInserido(
+        produtoId,
+        linhaAtual
+    ) {
+
+        if (!produtoId) {
+
+            return false;
+
+        }
+
+
+        let encontrado = false;
+
+
+        tbody
+            .querySelectorAll(
+                'tr[data-row="1"]'
+            )
+            .forEach(
+                function (tr) {
+
+                    if (
+                        tr === linhaAtual
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    if (
+                        tr.classList.contains(
+                            "linha-inativa"
+                        )
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    const hidden =
+                        tr.querySelector(
+                            ".produto-hidden"
+                        );
+
+
+                    if (
+                        hidden &&
+                        String(hidden.value) ===
+                        String(produtoId)
+                    ) {
+
+                        encontrado = true;
+
+                    }
+
+                }
+            );
+
+
+        return encontrado;
+
+    }
+
+
+    /* ==========================================================
+       FECHA RESULTADOS
+       ========================================================== */
+
+    function fecharTodosResultados(
+        excecao
+    ) {
+
+        tbody
+            .querySelectorAll(
+                ".produto-resultados"
+            )
+            .forEach(
+                function (div) {
+
+                    if (
+                        div !== excecao
+                    ) {
+
+                        div.style.display =
+                            "none";
+
+                    }
+
+                }
+            );
+
+    }
+
+
+    /* ==========================================================
+       BUSCAR PRODUTOS
+       ========================================================== */
+
+    function buscarProdutos(
+        input,
+        resultados
+    ) {
+
+        const termo =
+            input.value.trim();
+
+
+        /*
+           ------------------------------------------------------
+           SEM EMPRESA
+           ------------------------------------------------------
+        */
+
+        if (!empresaId) {
+
+            resultados.innerHTML =
+                `
+                <div class="produto-resultado-vazio">
+                    Favor escolher a empresa antes de pesquisar produtos.
+                </div>
+                `;
+
+            resultados.style.display =
+                "block";
+
+            return;
+
+        }
+
+
+        /*
+           ------------------------------------------------------
+           MENOS DE 2 CARACTERES
+           ------------------------------------------------------
+        */
+
+        if (
+            termo.length < 2
+        ) {
+
+            resultados.innerHTML =
+                `
+                <div class="produto-resultado-vazio">
+                    Digite pelo menos 2 caracteres.
+                </div>
+                `;
+
+            resultados.style.display =
+                "block";
+
+            return;
+
+        }
+
+
+        /*
+           ------------------------------------------------------
+           CARREGANDO
+           ------------------------------------------------------
+        */
+
+        resultados.innerHTML =
+            `
+            <div class="produto-resultado-carregando">
+                Pesquisando...
+            </div>
+            `;
+
+        resultados.style.display =
+            "block";
+
+
+        /*
+           ------------------------------------------------------
+           AJAX
+           ------------------------------------------------------
+        */
+
+        const url =
+            new URL(
+                urlBuscarProdutos,
+                window.location.origin
+            );
+
+
+        url.searchParams.set(
+            "q",
+            termo
+        );
+
+
+        url.searchParams.set(
+            "empresa_id",
+            empresaId
+        );
+
+
+        fetch(
+            url.toString(),
+            {
+                method: "GET",
+                headers: {
+                    "X-Requested-With":
+                        "XMLHttpRequest"
+                }
+            }
+        )
+
+        .then(
+            function (response) {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Erro HTTP " +
+                        response.status
+                    );
+
+                }
+
+                return response.json();
+
+            }
+        )
+
+        .then(
+            function (data) {
+
+                resultados.innerHTML =
+                    "";
+
+
+                const lista =
+                    data.results || [];
+
+
+                if (
+                    lista.length === 0
+                ) {
+
+                    resultados.innerHTML =
+                        `
+                        <div class="produto-resultado-vazio">
+                            Nenhum produto encontrado.
+                        </div>
+                        `;
+
+                    resultados.style.display =
+                        "block";
+
+                    return;
+
+                }
+
+
+                lista.forEach(
+                    function (produto) {
+
+                        const div =
+                            document.createElement(
+                                "div"
+                            );
+
+
+                        div.className =
+                            "produto-resultado";
+
+
+                        div.textContent =
+                            produto.text;
+
+
+                        div.dataset.id =
+                            produto.id;
+
+
+                        div.dataset.text =
+                            produto.text;
+
+
+                        div.dataset.preco =
+                            produto.preco;
+
+
+                        resultados.appendChild(
+                            div
+                        );
+
+                    }
+                );
+
+
+                resultados.style.display =
+                    "block";
+
+            }
+        )
+
+        .catch(
+            function (erro) {
+
+                console.error(
+                    "Erro na busca de produtos:",
+                    erro
+                );
+
+
+                resultados.innerHTML =
+                    `
+                    <div class="produto-resultado-vazio">
+                        Erro ao pesquisar produtos.
+                    </div>
+                    `;
+
+                resultados.style.display =
+                    "block";
+
+            }
+        );
+
+    }
+
+
+    /* ==========================================================
+       SELECIONAR PRODUTO
+       ========================================================== */
+
+    function selecionarProduto(
+        linha,
+        resultado
+    ) {
+
+        const produtoId =
+            resultado.dataset.id;
+
+
+        const texto =
+            resultado.dataset.text;
+
+
+        const precoProduto =
+            resultado.dataset.preco;
+
+
+        /*
+           Não permite duplicado.
+        */
+
+        if (
+            produtoJaInserido(
+                produtoId,
+                linha
+            )
+        ) {
+
+            alert(
+                "Este produto já foi inserido no lançamento."
+            );
+
+            return;
+
+        }
+
+
+        const input =
+            linha.querySelector(
+                ".produto-search"
+            );
+
+
+        const hidden =
+            linha.querySelector(
+                ".produto-hidden"
+            );
+
+
+        const preco =
+            linha.querySelector(
+                '[data-name-base="preco"]'
+            );
+
+
+        if (input) {
+
+            input.value =
+                texto;
+
+        }
+
+
+        if (hidden) {
+
+            hidden.value =
+                produtoId;
+
+        }
+
+
+        if (preco) {
+
+            preco.value =
+                converterNumero(
+                    precoProduto
+                ).toFixed(2);
+
+        }
+
+
+        linha.classList.add(
+            "produto-selecionado"
+        );
+
+
+        const resultados =
+            linha.querySelector(
+                ".produto-resultados"
+            );
+
+
+        if (resultados) {
+
+            resultados.innerHTML =
+                "";
+
+            resultados.style.display =
+                "none";
+
+        }
+
+
+        atualizarSubtotal(
+            linha
+        );
+
+
+        atualizarTotalGeral();
+
+    }
+
+
+    /* ==========================================================
+       CONFIGURA BUSCA DE UMA LINHA
+       ========================================================== */
+
+    function configurarBuscaProduto(
+        linha
+    ) {
+
+        if (!linha) {
+
+            return;
+
+        }
+
+
+        const input =
+            linha.querySelector(
+                ".produto-search"
+            );
+
+
+        const resultados =
+            linha.querySelector(
+                ".produto-resultados"
+            );
+
+
+        const hidden =
+            linha.querySelector(
+                ".produto-hidden"
+            );
+
+
+        if (
+            !input ||
+            !resultados ||
+            !hidden
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+           Evita configurar duas vezes.
+        */
+
+        if (
+            input.dataset.configurado ===
+            "1"
+        ) {
+
+            return;
+
+        }
+
+
+        input.dataset.configurado =
+            "1";
+
+
+        /*
+           ------------------------------------------------------
+           DIGITAÇÃO
+           ------------------------------------------------------
+        */
+
+        let timer = null;
+
+
+        input.addEventListener(
+            "input",
+            function () {
+
+                /*
+                   Se o usuário começar a digitar
+                   novamente, limpa o produto selecionado.
+                */
+
+                hidden.value =
+                    "";
+
+
+                linha.classList.remove(
+                    "produto-selecionado"
+                );
+
+
+                clearTimeout(
+                    timer
+                );
+
+
+                timer =
+                    setTimeout(
+                        function () {
+
+                            buscarProdutos(
+                                input,
+                                resultados
+                            );
+
+                        },
+                        250
+                    );
+
+            }
+        );
+
+
+        /*
+           ------------------------------------------------------
+           FOCO
+           ------------------------------------------------------
+        */
+
+        input.addEventListener(
+            "focus",
+            function () {
+
+                if (
+                    !empresaId
+                ) {
+
+                    buscarProdutos(
+                        input,
+                        resultados
+                    );
+
+                }
+
+            }
+        );
+
+
+        /*
+           ------------------------------------------------------
+           CLIQUE NOS RESULTADOS
+           ------------------------------------------------------
+        */
+
+        resultados.addEventListener(
+            "click",
+            function (event) {
+
+                const resultado =
+                    event.target.closest(
+                        ".produto-resultado"
+                    );
+
+
+                if (!resultado) {
+
+                    return;
+
+                }
+
+
+                selecionarProduto(
+                    linha,
+                    resultado
+                );
+
+            }
+        );
+
+    }
+
+
+    /* ==========================================================
+       CONFIGURA EVENTOS DA LINHA
+       ========================================================== */
+
+    function configurarEventosLinha(
+        linha
+    ) {
+
+        if (!linha) {
+
+            return;
+
+        }
+
+
+        configurarBuscaProduto(
+            linha
+        );
+
+
+        const quantidade =
+            linha.querySelector(
+                '[data-name-base="quantidade"]'
+            );
+
+
+        const preco =
+            linha.querySelector(
+                '[data-name-base="preco"]'
+            );
+
+
+        if (quantidade) {
+
+            quantidade.addEventListener(
+                "input",
+                function () {
+
+                    atualizarSubtotal(
+                        linha
+                    );
+
+                    atualizarTotalGeral();
+
+                }
+            );
+
+        }
+
+
+        if (preco) {
+
+            preco.addEventListener(
+                "input",
+                function () {
+
+                    atualizarSubtotal(
+                        linha
+                    );
+
+                    atualizarTotalGeral();
+
+                }
+            );
+
+        }
+
+    }
+
+
+    /* ==========================================================
+       CRIA NOVA LINHA
+       ========================================================== */
+
+    function criarNovaLinha() {
+
+        const index =
+            getTotalForms();
+
+
+        const tr =
+            document.createElement(
+                "tr"
+            );
+
+
+        tr.setAttribute(
+            "data-row",
+            "1"
+        );
+
+
+        tr.setAttribute(
+            "data-index",
+            String(index)
+        );
+
+
+        /*
+           ======================================================
+           PRODUTO
+           ======================================================
+        */
+
+        const tdProduto =
+            document.createElement(
+                "td"
+            );
+
+
+        const produtoWrapper =
+            document.createElement(
+                "div"
+            );
+
+
+        produtoWrapper.className =
+            "produto-wrapper";
+
+
+        const inputProduto =
+            document.createElement(
+                "input"
+            );
+
+
+        inputProduto.type =
+            "text";
+
+
+        inputProduto.className =
+            "produto-search";
+
+
+        inputProduto.placeholder =
+            "Digite código ou descrição...";
+
+
+        inputProduto.autocomplete =
+            "off";
+
+
+        const hiddenProduto =
+            document.createElement(
+                "input"
+            );
+
+
+        hiddenProduto.type =
+            "hidden";
+
+
+        hiddenProduto.name =
+            `${prefix}-${index}-produto`;
+
+
+        hiddenProduto.className =
+            "produto-hidden";
+
+
+        hiddenProduto.setAttribute(
+            "data-name-base",
+            "produto"
+        );
+
+
+        const resultados =
+            document.createElement(
+                "div"
+            );
+
+
+        resultados.className =
+            "produto-resultados";
+
+
+        const mensagemEmpresa =
+            document.createElement(
+                "div"
+            );
+
+
+        mensagemEmpresa.className =
+            "mensagem-empresa";
+
+
+        mensagemEmpresa.textContent =
+            "Favor escolher a empresa antes de pesquisar produtos.";
+
+
+        produtoWrapper.appendChild(
+            inputProduto
+        );
+
+
+        produtoWrapper.appendChild(
+            hiddenProduto
+        );
+
+
+        produtoWrapper.appendChild(
+            resultados
+        );
+
+
+        produtoWrapper.appendChild(
+            mensagemEmpresa
+        );
+
+
+        tdProduto.appendChild(
+            produtoWrapper
+        );
+
+
+        /*
+           ======================================================
+           QUANTIDADE
+           ======================================================
+        */
+
+        const tdQuantidade =
+            document.createElement(
+                "td"
+            );
+
+
+        const quantidade =
+            document.createElement(
+                "input"
+            );
+
+
+        quantidade.type =
+            "number";
+
+
+        quantidade.name =
+            `${prefix}-${index}-quantidade`;
+
+
+        quantidade.value =
+            "1";
+
+
+        quantidade.min =
+            "1";
+
+
+        quantidade.className =
+            "form-control campo-quantidade";
+
+
+        quantidade.setAttribute(
+            "data-name-base",
+            "quantidade"
+        );
+
+
+        tdQuantidade.appendChild(
+            quantidade
+        );
+
+
+        /*
+           ======================================================
+           PREÇO
+           ======================================================
+        */
+
+        const tdPreco =
+            document.createElement(
+                "td"
+            );
+
+
+        const preco =
+            document.createElement(
+                "input"
+            );
+
+
+        preco.type =
+            "text";
+
+
+        preco.name =
+            `${prefix}-${index}-preco`;
+
+
+        preco.value =
+            "";
+
+
+        preco.className =
+            "form-control campo-preco";
+
+
+        preco.setAttribute(
+            "data-name-base",
+            "preco"
+        );
+
+
+        tdPreco.appendChild(
+            preco
+        );
+
+
+        /*
+           ======================================================
+           SUBTOTAL
+           ======================================================
+        */
+
+        const tdSubtotal =
+            document.createElement(
+                "td"
+            );
+
+
+        const subtotal =
+            document.createElement(
+                "span"
+            );
+
+
+        subtotal.className =
+            "subtotal";
+
+
+        subtotal.textContent =
+            "R$ 0,00";
+
+
+        tdSubtotal.appendChild(
+            subtotal
+        );
+
+
+        /*
+           ======================================================
+           MOTIVO
+           ======================================================
+        */
+
+        const tdMotivo =
+            document.createElement(
+                "td"
+            );
+
+
+        const motivoContainer =
+            document.createElement(
+                "div"
+            );
+
+
+        motivoContainer.className =
+            "motivo-container";
+
+
+        const motivo =
+            document.createElement(
+                "select"
+            );
+
+
+        motivo.name =
+            `${prefix}-${index}-motivo`;
+
+
+        motivo.className =
+            "form-select campo-motivo motivo-select";
+
+
+        motivo.setAttribute(
+            "data-name-base",
+            "motivo"
+        );
+
+
+        /*
+           Copia opções dos motivos.
+        */
+
+        const templateMotivos =
+            document.getElementById(
+                "motivos-template"
+            );
+
+
+        if (templateMotivos) {
+
+            Array
+                .from(
+                    templateMotivos.options
+                )
+                .forEach(
+                    function (option) {
+
+                        motivo.appendChild(
+                            option.cloneNode(
+                                true
+                            )
+                        );
+
+                    }
+                );
+
+        }
+
+
+        const btnMotivo =
+            document.createElement(
+                "button"
+            );
+
+
+        btnMotivo.type =
+            "button";
+
+
+        btnMotivo.className =
+            "btn btn-success btn-sm btn-novo-motivo";
+
+
+        btnMotivo.title =
+            "Cadastrar novo motivo";
+
+
+        btnMotivo.textContent =
+            "+";
+
+
+        motivoContainer.appendChild(
+            motivo
+        );
+
+
+        motivoContainer.appendChild(
+            btnMotivo
+        );
+
+
+        tdMotivo.appendChild(
+            motivoContainer
+        );
+
+
+        /*
+           ======================================================
+           REMOVER
+           ======================================================
+        */
+
+        const tdRemover =
+            document.createElement(
+                "td"
+            );
+
+
+        const btnRemover =
+            document.createElement(
+                "button"
+            );
+
+
+        btnRemover.type =
+            "button";
+
+
+        btnRemover.className =
+            "btn btn-danger btn-sm remover-item btn-remover";
+
+
+        btnRemover.title =
+            "Remover item";
+
+
+        btnRemover.textContent =
+            "🗑";
+
+
+        tdRemover.appendChild(
+            btnRemover
+        );
+
+
+        /*
+           ======================================================
+           MONTA LINHA
+           ======================================================
+        */
+
+        tr.appendChild(
+            tdProduto
+        );
+
+
+        tr.appendChild(
+            tdQuantidade
+        );
+
+
+        tr.appendChild(
+            tdPreco
+        );
+
+
+        tr.appendChild(
+            tdSubtotal
+        );
+
+
+        tr.appendChild(
+            tdMotivo
+        );
+
+
+        tr.appendChild(
+            tdRemover
+        );
+
+
+        tbody.appendChild(
+            tr
+        );
+
+
+        /*
+           Atualiza TOTAL_FORMS
+        */
+
+        setTotalForms(
+            index + 1
+        );
+
+
+        /*
+           Configura eventos
+        */
+
+        configurarEventosLinha(
+            tr
+        );
+
+
+        atualizarSubtotal(
+            tr
+        );
+
+
+        atualizarTotalGeral();
+
+
+        /*
+           Foca no campo produto
+        */
+
+        inputProduto.focus();
+
+    }
+
+
+    /* ==========================================================
+       BOTÃO ADICIONAR
+       ========================================================== */
+
+    if (addBtn) {
+
+        addBtn.addEventListener(
+            "click",
+            function (event) {
+
+                event.preventDefault();
+
+                criarNovaLinha();
+
+            }
+        );
+
+    }
+
+
+    /* ==========================================================
+       REMOVER ITEM
+       ========================================================== */
+
+    tbody.addEventListener(
+        "click",
+        function (event) {
+
+            const btn =
+                event.target.closest(
+                    ".remover-item"
+                );
+
+
+            if (!btn) {
+
+                return;
+
+            }
+
+
+            event.preventDefault();
+
+
+            const tr =
+                btn.closest(
+                    'tr[data-row="1"]'
+                );
+
+
+            if (!tr) {
+
+                return;
+
+            }
+
+
+            /*
+               Verifica se o item já existe no banco.
+            */
+
+            const idInput =
+                tr.querySelector(
+                    'input[name$="-id"]'
+                );
+
+
+            const deleteInput =
+                tr.querySelector(
+                    'input[name$="-DELETE"]'
+                );
+
+
+            /*
+               --------------------------------------------------
+               ITEM EXISTENTE
+               --------------------------------------------------
+            */
+
+            if (
+                idInput &&
+                idInput.value
+            ) {
+
+                if (deleteInput) {
+
+                    deleteInput.checked =
+                        true;
+
+                }
+
+
+                tr.classList.add(
+                    "linha-inativa"
+                );
+
+
+                atualizarTotalGeral();
+
+
+                return;
+
+            }
+
+
+            /*
+               --------------------------------------------------
+               ITEM NOVO
+               --------------------------------------------------
+            */
+
+            tr.remove();
+
+
+            atualizarTotalGeral();
+
+        }
+    );
+
+
+    /* ==========================================================
+       CLICOU FORA DA BUSCA
+       ========================================================== */
+
+    document.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                !event.target.closest(
+                    ".produto-wrapper"
+                )
+            ) {
+
+                fecharTodosResultados();
+
+            }
+
+        }
+    );
+
+
+    /* ==========================================================
+       MODAL NOVO MOTIVO
+       ========================================================== */
+
+    const modalMotivoEl =
+        document.getElementById(
+            "modalMotivo"
+        );
+
+
+    const novoMotivoInput =
+        document.getElementById(
+            "novoMotivo"
+        );
+
+
+    const msgMotivo =
+        document.getElementById(
+            "msgMotivo"
+        );
+
+
+    const btnSalvarMotivo =
+        document.getElementById(
+            "btnSalvarMotivo"
+        );
+
+
+    let motivoAtual =
+        null;
+
+
+    let modalMotivo =
+        null;
+
+
+    if (
+        modalMotivoEl &&
+        typeof bootstrap !== "undefined"
+    ) {
+
+        modalMotivo =
+            new bootstrap.Modal(
+                modalMotivoEl
+            );
+
+    }
+
+
+    /*
+       Botão + dos motivos.
+    */
+
+    tbody.addEventListener(
+        "click",
+        function (event) {
+
+            const btn =
+                event.target.closest(
+                    ".btn-novo-motivo"
+                );
+
+
+            if (!btn) {
+
+                return;
+
+            }
+
+
+            const tr =
+                btn.closest(
+                    'tr[data-row="1"]'
+                );
+
+
+            if (!tr) {
+
+                return;
+
+            }
+
+
+            motivoAtual =
+                tr.querySelector(
+                    ".motivo-select"
+                );
+
+
+            if (novoMotivoInput) {
+
+                novoMotivoInput.value =
+                    "";
+
+            }
+
+
+            if (msgMotivo) {
+
+                msgMotivo.textContent =
+                    "";
+
+            }
+
+
+            if (modalMotivo) {
+
+                modalMotivo.show();
+
+            }
+
+        }
+    );
+
+
+    /* ==========================================================
+       SALVAR NOVO MOTIVO
+       ========================================================== */
+
+    if (btnSalvarMotivo) {
+
+        btnSalvarMotivo.addEventListener(
+            "click",
+            function () {
+
+                const texto =
+                    novoMotivoInput
+                        ? novoMotivoInput.value.trim()
+                        : "";
+
+
+                if (!texto) {
+
+                    if (msgMotivo) {
+
+                        msgMotivo.textContent =
+                            "Informe um motivo.";
+
+                    }
+
+                    return;
+
+                }
+
+
+                const csrfInput =
+                    document.querySelector(
+                        "[name=csrfmiddlewaretoken]"
+                    );
+
+
+                if (!csrfInput) {
+
+                    if (msgMotivo) {
+
+                        msgMotivo.textContent =
+                            "Token CSRF não encontrado.";
+
+                    }
+
+                    return;
+
+                }
+
+
+                fetch(
+                    "{% url 'dlancar:criar_motivo_ajax' %}",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/x-www-form-urlencoded",
+
+                            "X-CSRFToken":
+                                csrfInput.value
+
+                        },
+
+                        body:
+                            new URLSearchParams({
+                                motivo: texto
+                            })
+
+                    }
+                )
+
+                .then(
+                    function (response) {
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                "Erro HTTP " +
+                                response.status
+                            );
+
+                        }
+
+                        return response.json();
+
+                    }
+                )
+
+                .then(
+                    function (data) {
+
+                        if (!data.success) {
+
+                            if (msgMotivo) {
+
+                                msgMotivo.textContent =
+                                    data.error ||
+                                    "Erro ao cadastrar motivo.";
+
+                            }
+
+                            return;
+
+                        }
+
+
+                        /*
+                           Adiciona o novo motivo ao
+                           template.
+                        */
+
+                        const template =
+                            document.getElementById(
+                                "motivos-template"
+                            );
+
+
+                        if (template) {
+
+                            const option =
+                                document.createElement(
+                                    "option"
+                                );
+
+
+                            option.value =
+                                data.motivo.id;
+
+
+                            option.textContent =
+                                data.motivo.motivo;
+
+
+                            template.appendChild(
+                                option
+                            );
+
+                        }
+
+
+                        /*
+                           Adiciona em todas as linhas.
+                        */
+
+                        tbody
+                            .querySelectorAll(
+                                ".motivo-select"
+                            )
+                            .forEach(
+                                function (select) {
+
+                                    const existe =
+                                        Array
+                                            .from(
+                                                select.options
+                                            )
+                                            .some(
+                                                function (option) {
+
+                                                    return (
+                                                        String(
+                                                            option.value
+                                                        ) ===
+                                                        String(
+                                                            data.motivo.id
+                                                        )
+                                                    );
+
+                                                }
+                                            );
+
+
+                                    if (!existe) {
+
+                                        const option =
+                                            document.createElement(
+                                                "option"
+                                            );
+
+
+                                        option.value =
+                                            data.motivo.id;
+
+
+                                        option.textContent =
+                                            data.motivo.motivo;
+
+
+                                        select.appendChild(
+                                            option
+                                        );
+
+                                    }
+
+                                }
+                            );
+
+
+                        /*
+                           Seleciona na linha atual.
+                        */
+
+                        if (motivoAtual) {
+
+                            motivoAtual.value =
+                                data.motivo.id;
+
+                        }
+
+
+                        if (novoMotivoInput) {
+
+                            novoMotivoInput.value =
+                                "";
+
+                        }
+
+
+                        if (msgMotivo) {
+
+                            msgMotivo.textContent =
+                                "";
+
+                        }
+
+
+                        if (modalMotivo) {
+
+                            modalMotivo.hide();
+
+                        }
+
+                    }
+                )
+
+                .catch(
+                    function (erro) {
+
+                        console.error(
+                            "Erro ao cadastrar motivo:",
+                            erro
+                        );
+
+
+                        if (msgMotivo) {
+
+                            msgMotivo.textContent =
+                                "Erro ao comunicar com o servidor.";
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+    }
+
+
+    /* ==========================================================
+       SUBMIT
+       ========================================================== */
+
+    if (pedidoForm) {
+
+        pedidoForm.addEventListener(
+            "submit",
+            function () {
+
+                /*
+                   Antes de enviar, atualiza
+                   os valores visuais.
+                */
+
+                tbody
+                    .querySelectorAll(
+                        'tr[data-row="1"]'
+                    )
+                    .forEach(
+                        function (tr) {
+
+                            atualizarSubtotal(
+                                tr
+                            );
+
+                        }
+                    );
+
+
+                atualizarTotalGeral();
+
+
+                console.log(
+                    "TOTAL_FORMS:",
+                    totalFormsInput.value
+                );
+
+
+                /*
+                   Mostra no console os produtos
+                   que serão enviados.
+                */
+
+                tbody
+                    .querySelectorAll(
+                        'tr[data-row="1"]'
+                    )
+                    .forEach(
+                        function (tr) {
+
+                            const produto =
+                                tr.querySelector(
+                                    ".produto-hidden"
+                                );
+
+
+                            const quantidade =
+                                tr.querySelector(
+                                    '[data-name-base="quantidade"]'
+                                );
+
+
+                            const preco =
+                                tr.querySelector(
+                                    '[data-name-base="preco"]'
+                                );
+
+
+                            console.log(
+                                "Linha",
+                                tr.dataset.index,
+                                "| Produto:",
+                                produto
+                                    ? produto.value
+                                    : "",
+                                "| Qtd:",
+                                quantidade
+                                    ? quantidade.value
+                                    : "",
+                                "| Preço:",
+                                preco
+                                    ? preco.value
+                                    : ""
+                            );
+
+                        }
+                    );
+
+            }
+        );
+
+    }
+
+
+    /* ==========================================================
+       INICIALIZA LINHAS EXISTENTES
+       ========================================================== */
+
+    const linhas =
+        tbody.querySelectorAll(
+            'tr[data-row="1"]'
+        );
+
+
+    console.log(
+        "Linhas encontradas:",
+        linhas.length
+    );
+
+
+    linhas.forEach(
+        function (tr) {
+
+            configurarEventosLinha(
+                tr
+            );
+
+
+            atualizarSubtotal(
+                tr
+            );
+
+        }
+    );
+
+
+    atualizarTotalGeral();
+
+
+    console.log(
+        "EDITAR PEDIDO - JavaScript finalizado"
+    );
+
+
+});
+
+</script>
+
+{% endblock %}

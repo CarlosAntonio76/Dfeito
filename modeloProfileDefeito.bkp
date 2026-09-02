@@ -1,0 +1,42 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    failed_login_attempts = models.IntegerField(default=0) # Campo personalizado
+
+    def __str__(self):
+        return f'Perfil de {self.user.username}'
+
+@receiver(post_save, sender = User)
+def create_profile(sender, instance, created, **kwargs):
+	if created:
+		UserProfile.objects.create(user = instance)
+
+#@receiver(post_save, sender=User)
+def save_profile(sender, instance, **kwargs):
+	instance.profile.save()
+
+
+
+
+
+
+# Para criar automaticamente um perfil quando um usuário é criado
+#@receiver(post_save, sender=User)
+#def create_user_profile(sender, instance, created, **kwargs):
+#    if created:
+#        UserProfile.objects.create(user=instance)
+
+#@receiver(post_save, sender=User)
+#def save_user_profile(sender, instance, **kwargs):
+#    instance.profile.save()
+
+
+
+# teste
+#https://www.google.com/search?q=contato+de+tentativas+de+login+django+erro+%27NoneType%27+object+has+no+attribute+%27profile%27&oq=contato+de+tentativas+de+login+django+erro+%27NoneType%27+object+has+no+attribute+%27profile%27&gs_lcrp=EgZjaHJvbWUyBggAEEUYOdIBCjEzODg2ajBqMTWoAgiwAgHxBbqUtnCRe9RR8QW6lLZwkXvUUQ&sourceid=chrome&ie=UTF-8
+#https://www.google.com/search?q=criar+objeto+user.profile+django&sca_esv=704d9b9f92b567db&sxsrf=AE3TifMpXcG1FLNfPjTnf-hTyKyDkTB4tA%3A1755825328101&ei=sMSnaK79BYmAhuMPmObmiAo&ved=0ahUKEwiuleCHn52PAxUJgGEGHRizGaEQ4dUDCBA&uact=5&oq=criar+objeto+user.profile+django&gs_lp=Egxnd3Mtd2l6LXNlcnAiIGNyaWFyIG9iamV0byB1c2VyLnByb2ZpbGUgZGphbmdvMgUQIRigATIFECEYoAFIrA9Q1QZY3g1wAXgAkAEAmAGGAqABswqqAQUwLjUuMrgBA8gBAPgBAZgCCKACiwvCAggQABiwAxjvBcICCxAAGIAEGLADGKIEmAMAiAYBkAYDkgcFMS41LjKgB5gWsgcFMC41LjK4B_MKwgcHMi01LjIuMcgHPg&sclient=gws-wiz-serp

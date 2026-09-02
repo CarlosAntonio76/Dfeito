@@ -1,0 +1,1922 @@
+
+:root {
+
+    --bg-main: #f8f9fa;
+    --text: #ebedf3;
+    --bg-card: #ffffff;
+
+
+    --bg-sidebar: #0f172a;
+
+    --text-main: #0f172a; /* Texto usuario/versao */
+    --text-muted: #6b7280;
+
+
+    --accent: #2563eb;   /* azul padrão */
+    --accent-2: #22c55e; /* verde padrão */
+
+    --border-soft: rgba(0,0,0,0.08);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+
+body[data-theme="escuro"] {
+     background: linear-gradient(180deg, #141c2f, #0f172a); 
+    --bg-main: #1c2027;  /*atual bom e funcionando cor conteudo inteiro */ 
+    /*--bg-main: linear-gradient(180deg, #141c2f, #0f172a); */
+    --bg-card: #1b2435;
+
+    --bg-sidebar: #020617; 
+
+    --text-main: #e5e7eb;
+
+    --text-muted: #9ca3af;
+
+    --accent: #3b82f6;
+    --accent-2: #22c55e;
+
+    --border-soft: rgba(255,255,255,0.08);
+}
+
+/* Cores tabelas 29/07/2026 */
+/* Tema Escuro */
+[data-theme="escuro"] .table-hover td {
+    --bs-table-bg: #3e4144;
+    --bs-table-hover-bg: #adafb6;
+  color: #ffffff;
+}
+/* Tema Azul */
+[data-theme="azul"] .table-hover {
+  --bs-table-bg: #cfe2ff;
+  --bs-table-hover-bg: #b6d4fe;
+  color: #084298;
+}
+/* Tema Verde */
+[data-theme="verde"] .table-hover {
+  --bs-table-bg: #d1e7dd;
+  --bs-table-hover-bg: #bcd0c7;
+  color: #0f5132;
+}
+
+
+/* quando submenu é aberto difere cor do menu 02/01/2026 */
+body[data-theme="claro"] .submenu {
+    background: rgb(33, 40, 54);
+    opacity: 0.5;
+}
+
+body[data-theme="escuro"] .submenu {
+    background: rgb(15, 29, 56);
+    /*background: rgb(3, 18, 46); */
+    opacity: 0.5;
+}
+body[data-theme="azul"] .submenu {
+    background: rgb(30, 53, 100);
+    /*background: rgb(3, 18, 46); */
+    opacity: 0.5;
+}
+body[data-theme="verde"] .submenu {
+    background: rgb(28, 87, 64);
+    /*background: rgb(3, 18, 46); */
+    opacity: 0.5;
+}
+
+
+/* novo 30/12/2025 teste quando escuro - Carlos */
+body[data-theme="escuro"] .card-body > .text-card {
+    font-size: 16px;
+    font-style: bold;
+    color: #9bccf3;
+}
+
+/* fim teste 30/12/2025 */
+body[data-theme="azul"] {
+  --bg-main: #0b1e3a;
+  --bg-card: #102a4c;
+  --bg-sidebar: #081a33;
+
+  --text-main: #e0ecff;
+
+  --text-muted: #9db7e8;
+
+  --accent: #38bdf8;
+  --accent-2: #22d3ee;
+
+  --border-soft: rgba(255,255,255,0.1);
+}
+
+/* novo 30/12/2025 teste quando escuro - Carlos */
+body[data-theme="azul"] .card-body > .text-card {
+    font-size: 16px;
+    font-style: bold;
+    color: #9bccf3;
+}
+
+/* 29/07/2026 claro */
+body[data-theme="claro"] {
+    
+    --bg-main: #f8f9fa;
+    --text: #ebedf3;
+    --bg-card: #ffffff;
+
+
+    --bg-sidebar: #0f172a;
+
+    --text-main: #0f172a; /* Texto usuario/versao */
+    --text-muted: #6b7280;
+
+
+    --accent: #2563eb;   /* azul padrão */
+    --accent-2: #22c55e; /* verde padrão */
+
+    --border-soft: rgba(0,0,0,0.08);
+
+}
+
+/* novo 30/12/2025 teste quando escuro - Carlos */
+body[data-theme="claro"] .card-body > .text-card {
+    font-size: 16px;
+    font-style: bold;
+    color: #0c1b22;
+}
+
+/* fim claro */
+
+/* fim teste 30/12/2025 */
+
+body[data-theme="verde"] {
+  /*--bg-main: #0b2a1a; atual */
+  --bg-main: #223f2f;
+  --bg-card: #123826;
+  --bg-sidebar: #062014;
+
+  --text-main: #dcfce7;
+  --text-muted: #86efac;
+
+  --accent: #22c55e;
+  --accent-2: #4ade80;
+
+  --border-soft: rgba(255,255,255,0.1);
+}
+/* novo 30/12/2025 teste quando escuro - Carlos */
+body[data-theme="verde"] .card-body > .text-card {
+    font-size: 16px;
+    font-style: bold;
+    color: #c9ecd6;
+}
+/* fim teste 30/12/2025 */
+
+.layout {
+    display: flex;
+}
+
+/* SIDEBAR  */
+.sidebar { 
+    width: 250px; 
+    background: #111827;
+    color: #fff;
+    min-height: 100vh;
+    transition: all 0.3s ease;
+    padding: 15px;
+}
+/* Teste de cores no menu sidebar 31/12/2025 */
+body[data-theme="verde"] .sidebar{
+    width: 250px; /* era 230px */
+    background: #254621;
+    color: #fff;
+    min-height: 100vh;
+    transition: all 0.3s ease;
+    padding: 15px;
+}
+/* Teste de cores no menu sidebar 31/12/2025 */
+body[data-theme="azul"] .sidebar{
+    width: 250px; /* era 230px */
+    background: #2a3352;
+    color: #fff;
+    min-height: 100vh;
+    transition: all 0.3s ease;
+    padding: 15px;
+}
+
+.sidebar.collapsed {
+    width: 0;
+    overflow: hidden;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    margin: 8px 0;
+    cursor: pointer;
+}
+
+.sidebar ul ul {
+    display: none;
+    margin-left: 15px;
+}
+
+.sidebar li.open ul {
+    display: block;
+}
+
+/* CONTENT */
+.content {
+    flex: 1;
+    padding: 15px;
+}
+
+/* TOPBAR */
+/*
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    /*background-color: #fefdff; */
+    /*border-bottom: 1px solid #e0e0e0;
+    width: 100%;
+    height: 40px; 
+} */
+/* 30/07/2026 teste */
+
+/* funcionando 30/07/2026 
+.topbar {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #e0e0e0;
+  width: 100%;
+  height: 40px;
+}*/
+
+/* tudo novo para teste 30/07/2026 */
+.topbar{
+  display: flex;
+  justify-content: space-between; /* Empurra os grupos para as extremidades */
+  align-items: center; /* Alinha tudo verticalmente ao centro */
+  padding: 10px 20px;
+  box-shadow: 0 2px 5px rgba(223, 222, 222, 0.1);
+  width: 100%;
+  gap: 15px;
+  box-sizing: border-box;
+}
+/* fim tudo novo para teste 30/07/20/26 */
+
+[data-theme='claro'] .topbar{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(95, 93, 93, 0.1);
+    padding-top: 0px;
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+}
+
+[data-theme='escuro'] .topbar{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(223, 222, 222, 0.1);
+    padding-top: 0px;
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+}
+
+[data-theme='azul'] .topbar{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(223, 222, 222, 0.1);
+    padding-top: 0px;
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+
+}
+[data-theme='verde'] .topbar{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(223, 222, 222, 0.1);
+    padding-top: 0px;
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+
+}
+
+/* CARD */
+.card {
+    background: var(--bg-card);
+    color: var(--text-main); /* novo */
+    border-radius: 8px;
+}
+
+/* SELECT */
+.theme-select {
+    width: 120px;
+}
+
+/* Novo 02/01/2026 setinhas */
+.has-sub .submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.25s ease;
+    opacity: 0;
+    padding-left: 1.2rem;
+}
+.has-sub.open .submenu {
+    max-height: 300px;
+    opacity: 1;
+}
+
+.has-sub.disabled {
+    pointer-events: none; /* Desativa totalmente o clique do mouse */
+    cursor: default;       /* Mantém o cursor padrão, em vez da "mãozinha" */
+    opacity: 0.5;          /* Deixa o elemento com visual apagado */
+    user-select: none;     /* Impede a seleção de texto */
+}
+
+.menu-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    color: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+}
+.submenu li a {
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+.submenu li a:hover {
+    opacity: 1;
+}
+
+
+/* fim teste 02/01/2026 setinhas */
+
+/* setinha */
+.sidebar .arrow {
+    margin-left: auto;
+    transition: transform 0.3s ease;
+    font-size: 0.8rem;
+}
+
+/* quando submenu abre */
+.sidebar li.open .arrow {
+    transform: rotate(90deg);
+}
+
+
+.sidebar .submenu {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.35s ease, opacity 0.25s ease;
+}
+
+.sidebar li.open > .submenu {
+    max-height: 400px;
+    opacity: 1;
+}
+
+/* Teste 31/12/2025 */
+.dfeito{
+    color: red;
+    opacity: 0.8;
+}
+
+/* 06/01/2026 teste */
+.submenu .link_li a{
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: rgb(241, 229, 229);
+    text-decoration: none;
+}
+.submenu .link_submenu a{
+    font-size: 16px;
+    font-weight: bold;
+    color: rgb(223, 240, 240);
+    text-decoration: none;
+    opacity: 0.85;
+}
+
+.texto_importa{
+    color: rgb(129, 122, 170);
+}
+
+.row-nomeprog{
+    display: flex;
+    align-items: right;
+    width: 40%; /* era 50*/
+}
+
+.spn{
+    margin-left: auto;
+    font-weight: 600;
+    color: rgb(145, 139, 139);
+    top: 2px;
+    text-size-adjust: 100%;
+}
+
+.divide-graficos{
+    width: 50%;
+    border: 2px solid rgb(177, 177, 177);
+    margin: 0 auto;
+}
+
+.bg-unidade{
+    position: absolute;
+    margin-top: 6px;
+    margin-left: 2px;
+    font-size: 10px;
+    color:rgb(51, 3, 112);
+}
+
+
+
+/*            novo 27/01/2026 */
+/* Estilo para a palavra que ativa a legenda */
+/* Container do link - precisa de position relative */
+.link-legenda {
+  position: relative;
+  text-decoration: none;
+  color: #007bff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Estilo padrão da legenda (oculta) */
+.link-legenda .legenda {
+  visibility: hidden;
+  width: 200px;
+  background-color: #FFFFA3;
+  text-shadow: 1px 1px 1px #292727;
+  border: 1px solid #F1D031;
+  border-radius: 20px 20px 0 20px;
+  color: #555;
+  text-align: center;
+  padding: 10px;
+  position: absolute;
+  z-index: 10;
+  bottom: 125%; /* Posiciona acima do link */
+  left: 50%;
+  margin-left: -100px; /* Centraliza a legenda */
+  opacity: 0;
+  transition: opacity 0.8s;
+  font-size: 0.9em;
+  font-weight: normal;
+  white-space: normal;
+}
+/* Seta da legenda (opcional, mas estilizado) */
+.link-legenda .legenda::after {
+  content: "";
+  position: absolute;
+  top: 100%; /* Seta na parte inferior da legenda */
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  /* border-color: #333 transparent transparent transparent; */
+  border-color: #cebb31 transparent transparent transparent;
+
+}
+
+/* Mostra a legenda ao passar o mouse */
+.link-legenda:hover .legenda {
+    position: absolute;
+    visibility: visible;
+    opacity: 1;
+}
+
+
+/* novo 27/01/2026 teste quando escuro - Carlos */
+body[data-theme="azul"] .minha-lista {
+    font-size: 16px;
+    font-style: bold;
+    background-color:  #102a4c;
+    color: #a2b6c7;
+}
+body[data-theme="azul"] .bg-unidade {
+    color: #c3d5e4;
+   
+}
+
+/* novo 30/12/2025 teste quando escuro - Carlos */
+body[data-theme="verde"] .minha-lista {
+    font-size: 16px;
+    font-style: bold;
+    background-color: #123826;
+    color: #c9ecd6;
+}
+body[data-theme="verde"] .bg-unidade {
+    color: #c3d5e4;
+   
+}
+
+body[data-theme="escuro"] .minha-lista{
+    font-size: 16px;
+    font-style: bold;
+    background-color: #1b2435;
+    color: #848f99;
+}
+body[data-theme="escuro"] .bg-unidade {
+    color: #c3d5e4;
+   
+}
+.grafcard{
+    display: block;
+    flex-direction: column;
+    background-color: #fff;       /* Cor de fundo branca */
+    border: 1px solid #d1cfcf transparent;
+    /*border: 1px solid rgba(0,0,0,.125); /* Borda cinza clara e fina */
+    border-radius: 0.45rem;       /* Cantos levemente arredondados */
+    padding: 1rem;                /* Equivale ao 'p-3' do Bootstrap (16px) */
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.175); /* Opcional: leve sombra */
+}
+.grafcard:hover{
+    transition: .7s box-shadow ease;
+    background-color: #fcfafa;       /* Cor de fundo branca */
+    border: none;
+}
+/* card ranking top 3 29/07/2026 ajustado */
+.cardranking {
+  background-color: #fff;
+  border: 1px solid rgba(0,0,0,.125);
+  border-radius: 0.25rem;
+  padding: 1rem;       /* p-3 */
+  height: 100%;        /* h-100 */
+  /* Garante que o card se comporte bem com flexbox se necessário */
+  display: flex;
+  flex-direction: column;
+}
+.cardranking:hover{
+    transition: .7s box-shadow ease;
+    background-color: #fcfafa;       /* Cor de fundo branca */
+}
+
+/* Novo 30/01/2026 teste card grafico quando escuro - Carlos */
+body[data-theme="escuro"] .grafcard{
+    font-size: 16px;
+    font-style: bold;
+    background-color: #1b2435;
+    color: #848f99;
+}
+body[data-theme="escuro"] .grafcard:hover{
+    font-size: 16px;
+    font-style: bold;
+    background-color: #212936;
+    color: #848f99;
+}
+
+/* Card ranking quando escuro */
+body[data-theme="escuro"] .cardranking{
+    font-size: 16px;
+    font-style: bold;
+    background-color: #1b2435;
+    color: #848f99;
+}
+body[data-theme="escuro"] .cardranking:hover{
+    font-size: 16px;
+    font-style: bold;
+    background-color: #282f3b;
+    color: #848f99;
+}
+
+
+/* novo 30/01/2026 teste quando escuro - Carlos */
+body[data-theme="azul"] .grafcard {
+    font-size: 16px;
+    font-style: bold;
+    background-color:  #102a4c;
+    color: #a2b6c7;
+}
+body[data-theme="azul"] .grafcard:hover {
+    font-size: 16px;
+    font-style: bold;
+    background-color:  #1d385c;
+    color: #a2b6c7;
+    opacity: 0.8;
+}
+
+body[data-theme="azul"] .cardranking {
+    font-size: 16px;
+    font-style: bold;
+    background-color:  #102a4c;
+    color: #a2b6c7;
+}
+body[data-theme="azul"] .cardranking:hover {
+    font-size: 16px;
+    font-style: bold;
+    background-color:  #183458;
+    color: #a2b6c7;
+}
+
+/* novo 30/01/2026 teste quando escuro - Carlos */
+body[data-theme="verde"] .grafcard {
+    font-size: 16px;
+    font-style: bold;
+    background-color: #123826;
+    color: #c9ecd6;
+}
+body[data-theme="verde"] .grafcard:hover {
+    font-size: 16px;
+    font-style: bold;
+    background-color: #1c4632;
+    color: #c9ecd6;
+}
+
+body[data-theme="verde"] .cardranking {
+    font-size: 16px;
+    font-style: bold;
+    background-color: #123826;
+    color: #c9ecd6;
+}
+body[data-theme="verde"] .cardranking:hover {
+    font-size: 16px;
+    font-style: bold;
+    background-color: #1a3f2e;
+    color: #c9ecd6;
+}
+
+
+/* Ranking - ajusta cor da lista 03/02/2026 */
+body[data-theme="azul"] .minha-lista2{
+    font-size: 16px;
+    font-style: bold;
+    border-bottom: 1px solid #555;
+    background-color:  #102a4c;
+    color: #a2b6c7;
+    text-decoration: none;
+}
+body[data-theme="verde"] .minha-lista2 {
+    font-size: 16px;
+    font-style: bold;
+    border-bottom: 1px solid #555;
+    background-color: #123826;
+    color: #c9ecd6;
+    text-decoration: none;
+}
+body[data-theme="escuro"] .minha-lista2{
+    font-size: 16px;
+    font-style: bold;
+    border-bottom: 1px solid #555;
+    background-color: #1b2435;
+    color: #848f99;
+    text-decoration: none;
+}
+
+
+/* Legenda 2 */
+.tooltip-container {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* Espaço entre o ícone e o texto */
+  position: relative;
+  cursor: help;
+}
+
+/* Estilo da legenda (escondida por padrão) */
+.tooltip-text {
+  visibility: hidden;
+  background-color: #333;
+  color: #fff;
+  text-align: center;
+  padding: 5px 10px;
+  border-radius: 4px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%; /* Aparece acima do ícone */
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+}
+
+/* Mostra a legenda ao passar o mouse */
+.tooltip-container:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+/* Fim Legenda 2 */
+
+
+
+/* Novo com lengenda boa 31/01/2026 */
+.container-custom {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        gap: 12px;
+    }
+
+    /* Estilo da Tooltip (Legenda Flutuante) */
+    .tooltip-container2 {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .tooltip-text2 {
+        visibility: hidden;
+        width: 160px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 8px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%; /* Posiciona acima do ícone */
+        left: 50%;
+        margin-left: -80px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 12px;
+    }
+
+    /* Triângulo da Tooltip */
+    .tooltip-text2::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #333 transparent transparent transparent;
+    }
+
+    /* Mostrar ao passar o mouse */
+    .tooltip-container2:hover .tooltip-text2 {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .fa-info {
+        background: #007bff;
+        color: white;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    .link-final1 {
+        position: absolute;
+        margin-top: 0px;
+        margin-left: auto; /* Empurra para o final da div */
+        color: #007bff;
+        font-weight: bold;
+        text-decoration: none;
+    }
+.link-final{
+    position: relative;
+    text-decoration: none;
+    color: #007bff;
+    font-weight: bold;
+    text-align: justify;
+    align-items: center;
+    cursor: pointer;
+}
+
+/* Novo a noite - 31/01/2026 Legenda*/
+.container-icone-texto {
+    display: flex;
+    justify-content: space-between; /* Ícones nas extremidades */
+    align-items: center; /* Alinha verticalmente */
+    padding: 1px;
+    margin: 2px;
+
+    /*padding: 10px;
+    margin: 20px; */
+    font-family: sans-serif;
+}
+
+/* Estilo do ícone/container da legenda 03/02/2026 */
+.tooltip-container {
+    position: relative;
+    cursor: pointer;
+    display: inline-block;        
+    font-weight: bold;
+
+}
+/* Legenda a esquerda 05/02/2026 */
+
+.container-hover {
+    position: relative;
+    cursor: pointer;
+    display: inline-flex;   
+    font-weight: bold;  
+}
+
+/* A legenda a esquerda */
+.tooltip-left {
+    visibility: hidden;   
+        /*width: 200px; */
+        min-width: 200px;
+        line-height: 20px;
+        direction: ltr;
+        background-color: #FFFFA3;
+        text-shadow: 0px 0px 2px #292727;
+        border: 1px solid #F1D031;
+        border-radius: 20px 20px 10 20px;
+        color: #867e7e;
+        text-align: center;
+        padding: 10px;
+        position: absolute;
+        z-index: 10;
+        bottom: 125%; /* Posiciona acima do link */
+        right: 15%;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.8s;
+        font-size: 0.9em;
+        font-weight: normal;
+        white-space: normal;
+        animation: flutuar2 2s ease-in-out infinite; 
+}
+
+@keyframes flutuar2 {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px); /* Move para cima */
+  }
+}
+
+
+/* 05/02/2026 Cria a setinha apontando para a esquerda */
+.tooltip-left::after {
+    content: "";
+    position: absolute;
+    top: 60%;
+    left: 94%; /* Seta no lado direito da legenda */
+    margin-top: 25px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+/* Mostra a legenda no hover */
+.container-hover:hover .tooltip-left {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+    /* Estilo da legenda flutuante (invisível por padrão)  */
+    .tooltip-text {
+        visibility: hidden;   
+        /*width: 200px; */
+        min-width: 200px;
+        line-height: 20px;
+        direction: ltr;
+        background-color: #FFFFA3;
+        text-shadow: 0px 0px 2px #292727;
+        border: 1px solid #F1D031;
+        border-radius: 20px 20px 10 20px;
+        color: #867e7e;
+        text-align: center;
+        padding: 10px;
+        position: absolute;
+        z-index: 10;
+        bottom: 125%; /* Posiciona acima do link */
+        left: -30;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.8s;
+        font-size: 0.9em;
+        font-weight: normal;
+        white-space: normal;
+        animation: flutuar 2s ease-in-out infinite; 
+    } 
+
+@keyframes flutuar {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px); /* Move para cima */
+  }
+}
+
+    /* Seta da legenda */
+    .tooltip-text::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -96px;      
+        border-width: 5px;
+        border-style: solid;
+        border-color: #333 transparent transparent transparent;
+    }
+/* Cor da seta da legenda quando azul */    
+body[data-theme="azul"] .tooltip-text::after{
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -96px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #d9e075 transparent transparent transparent;
+    }
+/* Cor da seta da legenda quando verde */
+body[data-theme="verde"] .tooltip-text::after{
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -96px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #c3e7bc transparent transparent transparent;
+}
+/* Cor da seta da legenda quando escuro */
+body[data-theme="escuro"] .tooltip-text::after{
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -96px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #d4d4d4 transparent transparent transparent;
+}
+
+
+    /* Mostrar legenda ao passar o mouse */
+    .tooltip-container:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+/* flutuante acima que funciona */
+
+/* 03/02/2026 */
+.texto-card-ranking {
+    font-weight: bold;
+    font-size: 14px;
+    color: #353434;
+    border-bottom: none;
+    text-decoration: none;
+}
+.texto-card-ranking2 {
+    font-weight: bold;
+    font-size: 14px;
+    color: #353434;
+    border-bottom: none;
+    text-decoration: none;
+}
+
+body[data-theme="azul"] .texto-card-ranking{
+    font-size: 14px;
+    font-style: bold;
+    border-bottom: none;
+    background-color:  #102a4c;
+    color: #a2b6c7;
+    text-decoration: none;
+
+}
+body[data-theme="azul"] .texto-card-ranking2{
+    font-size: 14px;
+    font-style: bold;
+    border-bottom: none;
+    background-color:  #102a4c;
+    color: #a2b6c7;
+    text-decoration: none;
+
+}
+body[data-theme="verde"] .texto-card-ranking {
+    font-size: 14px;
+    font-style: bold;
+    border-bottom: none;
+    background-color: #123826;
+    color: #c9ecd6;
+    text-decoration: none;
+}
+body[data-theme="verde"] .texto-card-ranking2 {
+    font-size: 14px;
+    font-style: bold;
+    border-bottom: none;
+    background-color: #123826;
+    color: #c9ecd6;
+    text-decoration: none;
+}
+
+body[data-theme="escuro"] .texto-card-ranking{
+    font-size: 14px;
+    font-style: bold;
+    border-bottom: none;
+    background-color: #1b2435;
+    color: #848f99;
+    text-decoration: none;
+
+}
+body[data-theme="escuro"] .texto-card-ranking2{
+    font-size: 14px;
+    font-style: bold;
+    border-bottom: none;
+    background-color: #1b2435;
+    color: #848f99;
+    text-decoration: none;
+}
+
+
+/* Fim noite - 31/01/2026 */
+
+.tinfo{
+    font-size: 21px;
+}
+
+.btn-voltar{
+  position: absolute;
+  font-size: 14px;
+  font-weight: 10px;
+  /*margin-left: 550px; */
+  right: 20px;
+  margin-top: 6px;
+  color: blue;
+}
+
+
+/* 08/06/2026 pode apagar daqui para baixo, teste */
+
+.containertable{
+    width: 100%;
+}
+@media screen and (max-width: 480px) {
+    .containertable{
+        width: 80%;
+    }
+}
+
+/* Teste 29/07/2026 nao esta aparecendo talvez excluir insere motivo ao lançar defeito */
+.table{
+    margin-top: 2rem;
+    border-collapse: collapse;
+    border-spacing: 0;
+    width: 100%;
+    background-color: #fdfdfd; 
+
+  }
+
+  @media screen and (max-width: 480px) {
+    .table {
+        margin-top: 8rem;
+        border-collapse: collapse;
+        border-spacing: 0;
+        width: 80%;
+        background-color: #f6f7fc;
+
+    }
+}
+
+th {
+    text-align: left;
+    padding: 10px;
+    font-size: 13px; /*1rem */
+    color: white;
+  }
+  
+td {
+    text-align: left;
+    padding: 10px;
+    font-size: 14px; /* 30px */
+}
+td a{
+    color: rgb(6, 6, 231);
+    font-size: 12px; /* 1rem*/
+    text-decoration: none;
+}
+
+.thead{
+    background-color: #6A5ACD;
+    color: white;
+} 
+
+/* faz parte da table lojas */
+#box-busca {
+    display: block;
+    height: 50px;
+    float: right;
+    padding: 0;
+    position: relative;
+}
+.campo-busca {
+  font-size: 35px;
+  display: inline-block;
+  font-family: 'open_sansregular';
+  font-weight: 100;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  padding: 3px;
+  padding-right: 50px;
+  width: 0px;
+  height: 50px;
+  position: absolute;
+  top: 0;
+  right: 0px;
+  background: none;
+  z-index: 3;
+  transition: width .4s cubic-bezier(0.000, 0.795, 0.000, 1.000);
+  cursor: pointer;
+}
+.campo-busca:focus {
+    width: 350px; /* original = 600px */
+    z-index: 1;
+    cursor: text;
+    background-color: #007cff;
+    border-radius: 50px;
+    padding: 0 25px;
+}
+.btn-busca {
+    width: 58px;
+    height: 50px;
+    display: inline-block;
+    color: white;
+    font-weight: bold;
+    font-size: 1em;
+    /*float: right; */
+    border: none;
+    border-radius: 50px;
+    position: absolute;
+    top: 0;
+    right: 8px;
+    z-index: 2;
+    cursor: pointer;
+    background: #4c4c4c;
+}
+.linkreset {
+    width: 58px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    color: rgb(237, 240, 224);
+    font-size: 1em;
+    font-weight: bold;
+    justify-content: center;
+    align-items: center;
+    float: right;
+    border: none;
+    border-radius: 50px;
+    position: absolute;
+    text-align: center;
+    top: 0;
+    right: 8px;
+    z-index: 6;
+    cursor: pointer;
+    background: #020949;
+}
+.btnAddloja{
+    position: absolute;
+    background-color: rgb(64, 64, 247);
+    color: white;
+    display: block;
+    width: 130px;
+    height: 35px;
+    padding: 8px 8px;
+    border-radius: 25px;
+    margin-left: 210px;
+    text-align: center;
+
+}
+.btnAddloja:hover{
+    position: absolute;
+    display: block;
+    width: 130px;
+    height: 35px;
+    border-radius: 10px 10px;
+    background-color: rgb(6, 6, 117);
+    color: white;
+    cursor: pointer;
+    transition: all .3s;
+    margin-left: 210px;
+}
+.nfabrica{
+    color: rgb(118, 100, 148);
+    font-size: 12px;
+}
+
+
+
+/* Estilizar cadastro de marcas ↓  11/06/2026 */
+/*Inicio container marcas */
+.container-cor-marca-tamanho{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+.containercormarcatamanho {
+    position: relative;
+    top: 6rem;
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    left: 20%;
+    max-width: 800px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+     .containercormarcatamanho {
+        position: relative;
+        top: 6rem;
+        max-width: 800px;
+        left: 12%;
+        padding: 20px 10px;
+        background: #fff;
+        text-align: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .containercormarcatamanho {
+    position: relative;
+    top: 6rem;
+    max-width: 290px;
+    left: 12%;
+    padding: 20px 10px;
+    background: #fff;
+    text-align: center;
+  }
+}
+
+/* Icone fechar cadastro de cores 11/06/2026 */
+.fechar{
+    font-size: 14px;
+    position: absolute;
+    right: 16px;
+    top: 6px;
+    padding: 4px;
+    text-decoration: none;
+    background: #dcdcdc;
+    color: #000;
+}
+.fechar:hover{
+    font-size: 18px;
+    position: absolute;
+    right: 16px;
+    top: 6px;
+    padding: 4px;
+    text-decoration: none;
+    background: #dcdcdc;
+    color: #00dd;
+    transition: 0.8s;
+}
+
+.closeBtn {
+    float: right;
+    margin-left: 18px;
+    font-size: 30px;
+    line-height: 20px;
+    cursor: pointer;
+    transition: 0.4s;
+}
+  /* Indica que o campo é obrigatório */
+  .cobrig{
+    font-size: 18px;
+    color: rgb(252, 13, 27);
+    margin-right: 2px;
+  }
+
+/* Puxa texto Cor* mais para a esquerda do form cadastro de cores  11/06/2026 */
+  .form-group {
+    margin-left: 2px;
+    font-size: 16px;
+    color: #555;
+    text-align: left;
+}
+.form-group label {
+    display: block;
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 4px;
+}
+
+/* Testes 19/06/2026 */
+.tt{
+    position: absolute;
+    font-size: 10px;
+    color: rgb(80, 68, 124);
+}
+.prd-inativo::after{
+    position: absolute;;
+    content: "\26D4";
+    font-size: 10px;
+    color: red;
+}
+.prd-inativo{
+    font-size: 9px;
+    color: red;
+}
+
+/* Fim testes 19/06/2026 */
+
+/* Setinhas da tabela listar produtos */
+.sort-icon{
+    opacity:.4;
+    font-size:.8rem;
+}
+
+.sort-active{
+    opacity:1;
+    font-size:1rem;
+}
+
+/* 15/06/2026 container usuario - atrapalhou o container lancar defeito */
+.container {
+    position: absolute;
+    top: 6rem;
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+  .container {
+    position: relative;
+    top: 1rem;
+    padding: 20px 10px;
+    background-color: red;
+    /*background: #fff; */
+    text-align: center;
+    overflow-y: scroll;
+
+  }
+}
+
+/* teste */
+/* Esconde fundo ao acessar o login */
+.esconde-fundo{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+.container-login{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+
+}
+@media screen and (max-width: 1201px) {
+    .container-login{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        padding: 30px 20px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(3, 245, 213, 0.5);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+       
+    }
+}
+.container-login form .btn-entrar {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    background: linear-gradient(to right, #4a90e2, #50c9c3);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bolder;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.container-login form .btn-entrar:hover{
+    background: linear-gradient(to right, #50c9c3, #4a90e2);
+    transform: scale(1.02);
+}
+
+.container-login .footer-login {
+    margin-top: 24px;
+    font-size: 14px;
+}
+
+.container-login .footer-login a {
+    color: #4a90e2;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container-login .footer-login a:hover {
+    text-decoration: underline;
+}
+
+
+
+.subtitle {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 30px;
+}
+.form-group {
+    margin-left: 2px;
+    font-size: 16px;
+    color: #555;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 4px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #4a90e2;
+}
+
+.meu-checkbox-customizado{
+    font-size: 20px;
+    color: green;
+}
+
+/* Botao fehcar tela lançar defeito 27/06/2026 */
+.btn-fecha-lancar {
+    /* Transforma o link em bloco para aceitar espaciamento */
+    /*display: inline-block; */ 
+   
+    /* Cores e fundo */
+    background-color: #750413;
+    color: #ffffff;
+    
+    /* Espaçamento interno (altura e largura) */
+    padding: 8px 20px;
+    
+    /* Remove o sublinhado padrão do link */
+    text-decoration: none;
+    
+    /* Arredonda as bordas */
+    border-radius: 5px;
+    
+    /* Estilo do texto */
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    
+    /* Transição suave para o efeito de hover */
+    transition: background-color 0.3s ease;
+}
+
+/* Efeito ao passar o mouse por cima */
+.btn-fecha-lancar:hover {
+    background-color: #8a1414;
+    cursor: pointer;
+}
+
+/* Teste 28/07/2026 */
+body[data-theme="claro"] .nusuario{
+    position: relative;
+    width: 20%;
+    margin-right: 15px; /*era 5px*/
+    font-size: 1vw;
+    font-weight: bold;
+    color: #1b2125;
+   
+}
+body[data-theme="claro"] .nusuario_titulo{
+    font-size: 0.9vw;
+    color: rgb(51, 56, 68);
+}
+
+/* 14/08/2026 teste nome empresa */
+body[data-theme="claro"] .nusuario{
+    position: relative;
+    width: 20%;
+    margin-right: 15px; /*era 5px*/
+    font-size: 1vw;
+    font-weight: bold;
+    color: #1b2125;
+   
+}
+body[data-theme="claro"] .empresa-principal{
+    font-size: 0.9vw;
+    width: 50%;
+    color: rgb(79, 90, 116);
+}
+
+body[data-theme="claro"] .nome-empresa-p{
+    position: relative;
+    margin-right: 15px;
+    font-size: 1vw;
+    font-weight: 700;
+    color: #1c1b50;
+   
+}
+body[data-theme="azul"] .nusuario_titulo{
+    font-size: 0.9vw;
+    color: rgb(76, 90, 128);
+}
+
+body[data-theme="verde"] .nusuario{
+    position: relative;
+    width: 20%;
+    margin-right: 15px; /* era 5px */
+    font-size: 1vw;
+    font-weight: bold;
+    color: #7bd3b8;
+   
+}
+body[data-theme="verde"] .nusuario_titulo{
+    font-size: 0.9vw;
+    color: rgb(91, 153, 145);
+}
+
+body[data-theme="escuro"] .nusuario{
+    position: relative;
+    width: 20%;
+    margin-right: 15px;
+    font-size: 1vw;
+    font-weight: bold;
+    color: #afafb3;
+   
+}
+body[data-theme="escuro"] .nusuario_titulo{
+    font-size: 0.9vw;
+    color: rgb(157, 157, 160);
+}
+
+/* Fim teste cor usuário 28/07/2026*/
+
+/* Novo teste preloader com texto 27/07/2026 */
+#preloader {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: #ffffff !important; /* Fundo branco sólido */
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    z-index: 999999 !important; /* Fica por cima de absolutamente tudo */
+    opacity: 1;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    visibility: visible;
+}
+
+.spinner {
+    width: 40px !important;
+    height: 40px !important;
+    border: 4px solid #f3f3f3 !important;
+    border-top: 4px solid #0d6efd !important; /* Azul do Bootstrap */
+    border-radius: 50% !important;
+    animation: spin 1s linear infinite !important;
+    margin-bottom: 15px !important;
+}
+
+.loading-text {
+    font-family: sans-serif !important;
+    font-size: 16px !important;
+    color: #333333 !important;
+    font-weight: 500 !important;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Exibe o nome do usuário 29/07/2026 */
+.nome-responsavel{
+    justify-content: space-between;
+    margin-right: auto;
+    text-align: right;
+    /*font-size: 0.925rem; */
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    /*text-align: left; */
+    line-height: 1.42857143;
+    font-weight: 400;
+    list-style: none;
+    font-family: "NeoSansPro-Regular", Verdana, sans-serif;
+    text-transform: uppercase;
+    color: #ffffff;
+    box-sizing: inherit;
+    width: 100%!important;
+}
+.versao-prog{
+    justify-content: space-between;
+    margin-left: auto;
+    /*font-size: 1.4vh; */
+    font-size: 9px;
+    color: rgb(107, 114, 150);
+    cursor: default;
+}
+[data-theme="claro"] .nome-responsavel {
+    justify-content: space-between;
+    margin-right: auto;
+    text-align: right;
+    width: 30%!important;
+    font-size: 0.925rem;
+    font-weight: bold;
+    color: rgb(73, 62, 62)
+}
+
+[data-theme="escuro"] .nome-responsavel {
+    justify-content: space-between;
+    margin-right: auto;
+    text-align: right;
+    width: 30%!important;
+    font-size: 0.925rem;
+    font-weight: bold;
+    color: rgb(224, 223, 223)
+}
+[data-theme="azul"] .nome-responsavel {
+    justify-content: space-between;
+    margin-right: auto;
+    text-align: right;
+    width: 30%!important;
+    font-size: 0.925rem;
+    font-weight: bold;
+    color: rgb(108, 143, 184)
+}
+[data-theme="verde"] .nome-responsavel {
+    justify-content: space-between;
+    margin-right: auto;
+    text-align: right;
+    width: 30%!important;
+    font-size: 0.925rem;
+    font-weight: bold;
+    color: rgb(124, 190, 152)
+}
+
+[data-theme="claro"] .texto-menu-lateral h3{
+    margin-top: 22rem;
+    margin-left: 5px;
+    font-size: 2.625rem;
+    font-weight: 500;
+    /*text-decoration: underline;*/ /* sublinhado */
+    color: #fff;
+}
+[data-theme="escuro"] .texto-menu-lateral h3{
+    margin-top: 22rem;
+    margin-left: 5px;
+    font-size: 2.625rem;
+    font-weight: 500;
+    color: #fff;
+}
+[data-theme="azul"] .texto-menu-lateral h3{
+    margin-top: 22rem;
+    margin-left: 5px;
+    font-size: 2.625rem;
+    font-weight: 500;
+    color: #fff;
+}
+
+.direitos-reservados{   
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+}
+.direitos-reservado-simbolo{
+    font-size: 1.124vh;
+    font-weight: 600;
+    align-items: center;
+    color: #e7e5e5;
+}
+.direitos-reservado-texto{
+    font-size: 1.124vh;
+    font-weight: 600;
+    color: #ebe9e9;
+    opacity: 0.9;
+
+}
+
+
+/* 07/08/2026 teste esconde fundo modal confirmação */
+/* Quando o modal estiver aberto, esconde tudo que está no fundo */
+.esconde-fundo-modal-confirmacao{
+body.modal-aberto-esconder .container-principal, 
+body.modal-aberto-esconder main :not(.esconde-fundo):not(.modal):not(.modal-dialog):not(.modal-content) {
+    opacity: 0 !important;
+    pointer-events: none; /* Impede cliques no fundo */
+    transition: opacity 0.3s ease;
+}
+}
+
+.esconde-f-importacao{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+
+.container-importacao {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50%;
+  border: 2px solid #000;
+  transform: translate(-50%, -50%);
+  box-shadow: 0px 2px 15px rgba(41, 40, 40, 0.3);
+  background-color: #e6dede;
+  padding: 20px;
+}
+
+
+.container-importacao-bkp{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50%;
+  border: 2px solid bold;
+  transform: translate(-50%, -50%);
+}
+.menu-sidebar-dashboard a{
+    position: relative;
+    margin-left: 1rem;
+    margin-top: 0;
+    align-items: center;
+    gap: 2;
+    padding: 18px;
+    font-size: 20px;
+    font-weight: 800;
+    color: rgb(238, 238, 250);
+    text-decoration: none;
+}
+
+/* Modal exclui lojas 21/08/2026 */
+
+/* Exclusao de lojas */
+
+#exclui-lojas{
+    position: absolute;
+    border: 1px transparent;
+    border-radius: 10px;
+    background-color: var(--cinza-claro);
+    width: 50%;
+    height: 25%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);    
+}
+#exclui-lojas.texto-exclui{
+    position: relative;
+    background-color: var(--vermelho);
+    font-size: 2rem;
+    color: var(--branco);
+}
+
+#exclui-lojas .confirma_exclusao{
+    position: relative;
+    top: 2px;
+    font-size: 2.1rem;
+    color: var(--preto);
+}
+#exclui-lojas .nome-loja-excluir{
+    position: relative;
+    top: 32px;
+    left: 15px;
+    font-size: 1rem;
+    list-style: inside;
+    color: var(--violeta);
+}
+
+#exclui-lojas .btn-excluir{
+    position: absolute;
+    top: 120px;
+    left: 5px;
+    width: 90px;
+    height: 45px;
+    font-size: 1rem;
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--vermelho);
+    color: var(--branco);
+    box-shadow: 2px 2px 5px rgba(179, 235, 147, 0.3);
+    cursor: pointer;
+}
+#exclui-lojas .btn-excluir:hover{
+    background-color: var(--vermelho-claro);
+    transition: all 0.4s;
+}
+#exclui-lojas .btn-voltar{
+    position: absolute;
+    top: 120px;
+    left: 100px;
+    width: 90px;
+    height: 45px;
+    font-size: 1rem;
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--azul-escuro);
+    box-shadow: 2px 2px 5px rgba(248, 247, 247, 0.3);
+    text-decoration: none;
+    cursor: pointer;
+}
+#exclui-lojas .btn-voltar:hover{
+    background-color: var(--azul-medio);
+    transition: all 0.4s;
+
+}
+#exclui-lojas .btn-voltar a{
+    text-decoration: none;
+    color: var(--branco);
+}
+/* Botao inserir motivo  24/08/2026 -  22:00hs */
+.motivo-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.motivo-container .campo-motivo {
+    flex: 1;
+    min-width: 0;
+}
+
+.motivo-container .btn-novo-motivo {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}

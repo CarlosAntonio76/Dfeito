@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Estudar HTML e CSS</title>
+</head>
+<body>
+
+	<style>
+		.cabecalho-cima{
+			position: fixed;
+			width: 100%;
+			height: 60px;
+			left: 0;
+			top: 0;
+			display: flex;
+			justify-content: right;
+			align-items: center;
+			padding: 1rem 0;
+			background-color: #000000;
+			color: #ffffff;
+			z-index: 3;
+		}
+		.container{
+			background: #f8f9fa;;
+		    transition: margin-left .5s;
+		    padding: 80px 20px;
+		}
+		
+		.navbar a{
+			margin: 0 2px;
+			text-decoration: none;
+			padding: 10px 20px;
+			justify-content: center;
+			color: #ccc;
+		}
+
+		.conteudo{
+			position: absolute;
+			text-align: center;
+			color: #000000;
+		}
+
+	</style>
+
+	<section class="cabecalho-cima">
+		<nav class="navbar">
+			<a href="#">Cadastros</a>
+			<a href="#">Lançamentos</a>
+			<a href="#">Relatórios</a>
+			<a href="#">Entrar</a>
+			<a href="#">Sair</a>
+		</nav>
+	</section>
+	
+	<section class="container">
+
+		<div class="conteudo">
+			<h2>conteudo</h2>
+		</div>	
+	</section>
+
+
+</body>
+</html>

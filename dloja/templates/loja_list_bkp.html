@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Lojas{% endblock %}
+
+{% block content %}
+
+
+
+<br>
+<h2 class="h2_listalojas">Lista de lojas</h2>
+<a href="{% url 'cadloja' %}" class="btnAddloja">+Adicionar</a>
+
+    <div>
+    <a href="{% url 'dashboard' %}" class="btn-voltar">Voltar</a>
+    </div>
+
+<!-- ##################################################################################### -->
+
+    <div id="box-busca">
+        <form class="buscarr" action="{% url 'listloja' %}" method="GET">
+                                  
+          <input class="campo-busca" name="busca" type="search" value="{{request.GET.busca}}" placeholder="Faça sua busca">
+           {% if request.GET.busca %}
+             <a class="linkreset" href="{% url 'listloja' %}">Reset</a>
+           {% endif %}
+
+          <button type="submit" class="btn-busca"> <i class="icon icon-search"></i>Buscar</button> 
+        </form>
+    </div><br>
+
+    <div class="containertable">
+
+        <!-- <table class="table table-sm table-striped table-hover"> -->
+
+        <table class="table"> 
+            <thead class="thead">
+                <tr>
+                    <th>Código</th>
+                    <th>Razão Social</th>
+                    <th>Nome Fantasia</th>
+                    <th>CNPJ <i class="fa fa-fw fa-sort"></i></th> 
+                    <th>Ação</th>
+                </tr>
+            </thead> 
+            <tbody>
+                {% for list_loja in page_obj %}
+                <tr>
+                    <td>
+                        {{ list_loja.codempresa }}
+                    </td>
+                    <td>
+                        <a href="{% url 'detalhe_loja' list_loja.pk %}"> {{ list_loja.razaosocial }}</a>
+                    </td>
+                    <td>{{ list_loja.nomefantasia }}</td>
+                    <td>{{ list_loja.cnpj_loja }}</td>
+
+                    <!-- nova acao teste 21/08/2026 -->
+                    <td>
+
+                        <a href="{% url 'detalhe_loja' list_loja.pk %}"
+                            class="btn btn-info btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+
+                        <a href="{% url 'altloja' list_loja.id %}"
+                           class="btn btn-warning btn-sm btn-acao"
+                           title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        <a href="{% url 'excluiloja' list_loja.id %}"
+                           class="btn btn-danger btn-sm btn-acao"
+                           title="Excluir">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                    
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table> 
+    </div>
+
+
+    {% include 'pagination.html' %} 
+
+  
+       
+{% endblock %}
+

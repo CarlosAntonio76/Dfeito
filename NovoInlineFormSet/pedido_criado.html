@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="alert alert-success mt-4">
+    <h4 class="alert-heading">Sucesso!</h4>
+    <p>O pedido foi criado com sucesso.</p>
+    <hr>
+    <a href="{% url 'criar_pedido' %}" class="btn btn-primary">Fazer novo pedido</a>
+  </div>
+{% endblock %}

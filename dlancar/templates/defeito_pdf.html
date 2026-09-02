@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Relatório de Defeito</title>
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.4; }
+        .header { border-bottom: 2px solid #0275d8; padding-bottom: 10px; margin-bottom: 20px; }
+        .titulo { font-size: 24px; font-weight: bold; color: #0275d8; }
+        .meta-dados { margin-bottom: 30px; font-size: 14px; }
+        .meta-dados table { width: 100%; }
+        .meta-dados td { padding: 4px 0; }
+        .tabela-itens { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .tabela-itens th { background-color: #f8f9fa; border-bottom: 2px solid #dee2e6; padding: 10px; text-align: left; font-size: 13px; }
+        .total-container { text-align: right; margin-top: 30px; font-size: 18px; font-weight: bold; color: #333; }
+        .tabela-itens td { border-bottom: 1px solid #dee2e6; padding: 10px; font-size: 13px; word-wrap: break-word; text-align: left;}
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="titulo">Relatório de Lançamento de Defeito</div>
+    </div>
+
+    <div class="meta-dados">
+        <table>
+            <tr>
+                <!-- <td><strong>Controle Nº:</strong> {{ pedido.pk|stringformat:"05d" }}</td> -->
+                <td><strong>Controle Nº:</strong> {{ pedido.numero }}</td>
+                <td><strong>Data:</strong> {{ pedido.data_lancamento|date:"d/M/Y H:i" }}</td>
+            </tr>
+            <tr>
+                <td><strong>Empresa:</strong> {{ pedido.empresa }}</td>
+                <td><strong>Usuário:</strong> {{ pedido.usuario.get_full_name|default:pedido.usuario.username }}</td>
+            </tr>
+        </table>
+    </div>
+        <h3>Itens com Defeito</h3>
+            <table class="tabela-itens">
+        <thead>
+            <tr>
+                <!-- Definimos larguras exatas para forçar a descrição a ter espaço máximo -->
+                <th style="width: 15%; text-align: left;">Código</th>
+                <th style="width: 45%; text-align: left;">Descrição do Produto</th>
+                <th style="width: 10%; text-align: center;">Qtd</th>
+                <th style="width: 15%; text-align: right;">Preço (R$)</th>
+                <th style="width: 15%; text-align: right;">Subtotal (R$)</th>
+            </tr>
+        </thead>
+            <tbody>
+                {% for item in itens %}
+                <tr>
+                    <td>{{ item.produto.codprod }}</td>
+                    <td>{{ item.produto.descricao }}</td>
+                    <td style="text-align: center;">{{ item.quantidade }}</td>
+                    <td style="text-align: right;">R$ {{ item.preco_formatado }}</td>
+                    <td style="text-align: right;">R$ {{ item.subtotal_calculado }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <!-- NOVA LINHA: Coloca o Total Geral alinhado de forma segura dentro da tabela -->
+            <tfoot>
+                <tr>
+                    <td colspan="4" style="text-align: right; padding-top: 20px; font-weight: bold; font-size: 14px;">Total Geral:</td>
+                    <td style="text-align: right; padding-top: 20px; font-weight: bold; font-size: 14px; color: #0275d8;">R$ {{ total_geral }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    <!-- IMPORTANTE: Apague a antiga <div class="total-container"> que estava aqui embaixo -->
+
+</body>
+</html>

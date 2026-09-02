@@ -1,0 +1,29 @@
+<!-- 1. ÍCONE DE SAÍDA (Abre o Modal) -->
+<a href="#" class="nav-link text-danger" data-bs-toggle="modal" data-bs-target="#confirmarSaidaModal">
+    <i class="bi bi-box-arrow-right"></i> Sair
+</a>
+
+<!-- 2. ESTRUTURA DO MODAL BOOTSTRAP -->
+<div class="modal fade" id="confirmarSaidaModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel">Confirmar Saída</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Tem certeza que deseja encerrar sua sessão no sistemaaaaa?
+            </div>
+            <div class="modal-footer">
+                <!-- Botão Cancelar apenas fecha o modal -->
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                
+                <!-- O botão "Sim" envia o formulário POST de verdade -->
+                <form action="{% url 'sair' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Sim, Sair</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

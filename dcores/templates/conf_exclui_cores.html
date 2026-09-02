@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.Feito - Cadastro de Cores</title>
+    <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+</head>
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+
+{% block 'body' %}
+
+
+     <div class="container3" id="alteracao">
+       <div class="containerlj">
+
+
+          <h3>Exclusão de cores</h3>
+          <p class="subtitle">Deseja excluir esta cor?</p>
+          <form action="{% url 'excluicores' excluicor.id %}" method="POST">{% csrf_token %}
+
+            <a href="{% url 'listcores' %}" class="fecharalt">X</a>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="nomecor">Nome Cor</label>
+                <input type="text" class="form-control" name="nome_cor" value="{{excluicor.nome_cor}}" disabled>
+              </div>
+            </div>
+             <br>
+            <button type="submit" class="btn btn-primary">Sim</button>
+            <a href="{% url 'listcores' %}" class="btn btn-secondary">Não</a>
+          </form>
+        </div>
+      </div>
+
+</html>
+
+{% endblock %}    
+
+

@@ -1,0 +1,82 @@
+{% load static %}
+
+{% block title %}D.feito{% endblock %}
+
+{% block content %}
+
+<!-- Estrutura do Modal Centralizada na Tela -->
+<div id="deleteModal" style="display: flex; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999; align-items: center; justify-content: center; font-family: sans-serif;">
+    
+    <!-- Fundo Escuro com Desfoque -->
+    <a href="{% url 'listloja' %}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); text-decoration: none; cursor: default;"></a>
+    
+    <!-- Caixa do Modal -->
+    <div style="position: relative; background-color: #ffffff; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); max-width: 420px; width: 90%; padding: 24px; z-index: 100000; box-sizing: border-box;">
+        
+        <!-- Cabeçalho: Ícone de Alerta + Título -->
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <div style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background-color: #fee2e2; color: #dc2626; border-radius: 50%;">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://w3.org">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+            </div>
+            <h3 style="margin: 0; font-size: 18px; font-weight: 600; color: #111827;">Excluir loja</h3>
+        </div>
+        
+        <!-- Texto de Confirmação -->
+        <p style="margin: 0 0 24px 0; font-size: 14px; color: #4b5563; line-height: 1.5; text-align: left;">
+            Você tem certeza que deseja excluir a loja abaixo? Esta ação é permanente e não poderá ser desfeita.
+        </p>
+
+        <!-- Caixa de Destaque Dinâmica -->
+        <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 24px; font-size: 14px; font-weight: 600; color: #1f2937; text-align: left;">
+            {% if excluilj.nome %}
+                {{ excluilj.id }} - {{ excluilj.nome }}
+            {% else %}
+                {{ excluilj }}
+            {% endif %}
+        </div>
+        
+        <!-- Formulário POST para o Django -->
+        <form method="post" style="margin: 0;">
+            {% csrf_token %}
+            
+            <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <!-- Botão Cancelar (Retorna para a rota listloja) -->
+                <a href="{% url 'listloja' %}" style="display: inline-block; padding: 10px 16px; font-size: 14px; font-weight: 500; color: #374151; background-color: #ffffff; border: 1px solid #d1d5db; border-radius: 8px; text-decoration: none; text-align: center; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#f9fafb'" onmouseout="this.style.backgroundColor='#ffffff'">
+                    Cancelar
+                </a>
+                
+                <!-- Botão Confirmar Exclusão -->
+                <button type="submit" style="padding: 10px 16px; font-size: 14px; font-weight: 500; color: #ffffff; background-color: #dc2626; border: none; border-radius: 8px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#b91c1c'" onmouseout="this.style.backgroundColor='#dc2626'">
+                    Sim, excluir
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+
+<!--
+        <section id="exclui-lojas">
+
+            {% include "parciais/_messagens.html" %}
+
+
+            <form class="form-exclui" action="" method="POST">{% csrf_token %}
+                <h2 class="texto-exclui">Exclusão de lojas</h2>
+                <p class="confirma_exclusao">Confirma exclusão desta loja?</p>
+                <br>
+                <ul>
+                    <li class="nome-loja-excluir">{{ excluilj.id }} - {{ excluilj.razaosocial }}</li>
+                </ul>
+                <br>
+             
+                <input type="submit" value="Excluir" class="btn-excluir">
+                <button class="btn-voltar"><a href="{% url 'listloja' %}">Cancelar</a></button>
+            </form>
+        </section>
+    -->        
+

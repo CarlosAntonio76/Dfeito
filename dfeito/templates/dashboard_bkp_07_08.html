@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<br>
+
+<h6>Controle de produtos com <span class="dfeito">Defeito</span></h6>
+
+<div class="row g-1">
+  <div class="card g-3 mb-3">
+      <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+
+         <div class="col-md-3">
+            <label class="form-label">Empresa</label>
+
+            <select name="empresa" class="form-select">
+
+                {% if request.user.is_superuser or empresas|length > 1 %}
+                    <option value="">Todas</option>
+                {% endif %}
+
+                {% for e in empresas %}
+                    <option value="{{ e.id }}"
+                        {% if request.GET.empresa == e.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ e.razaosocial }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+     
+
+          <div class="col-md-3">
+              <label class="form-label">Fábrica</label>
+              <select name="fabrica" class="form-select">
+                  <option value="">Todas</option>
+                  {% for f in fabricas %}
+                    <option value="{{ f.id }}" {% if request.GET.fabrica and request.GET.fabrica|stringformat:"s" == f.id|stringformat:"s" %}selected{% endif %}>{{ f.razaosocial }}</option>
+                  {% endfor %}
+              </select>
+          </div>
+
+          <div class="col-md-2">
+              <label class="form-label">Marca</label>
+              <select name="marca" class="form-select">
+                  <option value="">Todas</option>
+                  {% for m in marcas %}
+                  <option value="{{ m.id }}" {% if request.GET.marca and request.GET.marca|stringformat:"s" == m.id|stringformat:"s" %}selected{% endif %}>{{ m.nome_marca }}</option>
+                  {% endfor %}
+              </select>
+          </div>
+
+          <!-- 📅 DATA INICIAL -->
+          <div class="col-md-2">
+              <label class="form-label">Data Inicial</label>
+               <input type="date" name="data_ini" class="form-control form-control-sm" value="{{ request.GET.data_ini }}">
+          </div>
+
+          <!-- 📅 DATA FINAL -->
+          <div class="col-md-2">
+              <label class="form-label">Data Final</label>
+              <input type="date" name="data_fim" class="form-control form-control-sm" value="{{ request.GET.data_fim }}">
+          </div>
+
+          <div class="mt-3 d-flex gap-2">
+              <button type="submit" class="btn btn-primary">Aplicar</button>
+              <a href="{% url 'dashboard' %}" class="btn btn-secondary">Reset</a>
+          </div>
+        </form>
+      </div>
+  </div>
+
+
+<!-- Cards -->
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Total Itens</small>
+        <h3 class="mb-0">{{ total_itens }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Empresas</small>
+        <h3 class="mb-0">{{ total_empresas }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Fábricas</small>
+        <h3 class="mb-0">{{ total_fabricas }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Marcas</small>
+        <h3 class="mb-0">{{ total_marcas }}</h3>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<br>       
+<h6> Itens </h6>
+
+<!-- Inicio gráficos 1-->
+<div class="container-fluid mt-4">
+
+      <div class="row g-2"> <!-- era g3-->
+        <div class="col-md-4"> 
+          {% if tem_dados_graficos %}
+            <div class="grafcard">
+            <!-- <div class="card p-3"> -->
+                <h6 class="text-center">Itens por Empresa</h6>
+                <canvas id="grafEmpresa" width="250" height="100"></canvas>
+            </div>
+            {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Itens por Empresa</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+          <div class="col-md-4">
+            {% if tem_dados_graficos %}
+              <div class="grafcard">
+              <!-- <div class="card p-3"> -->
+                <h6 class="text-center">Itens por Fábrica (Top 5)</h6>
+                <canvas id="grafFabrica" width="250" height="100"></canvas>
+                <!-- <canvas id="grafFabrica"></canvas> -->
+              </div>
+              {% else %}
+              <div class="card p-3 h-100">
+                <li class="list-group-item text-center text-muted">
+                    <h6>Itens por Fábrica</h6>
+                    <br>
+                    <p>Nenhuma informação encontrada</p>
+                </li>
+              </div>          
+            {% endif %}
+          </div>
+
+        <div class="col-md-4">
+          {% if tem_dados_graficos %}
+            <div class="grafcard">
+            <!-- <div class="card p-3"> -->
+                <h6 class="text-center">Itens por Marca (TOP 5)</h6>
+                <canvas id="grafMarca" width="250" height="100"></canvas>
+            </div>
+             {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Itens por Marca</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<br>
+<hr class="divide-graficos">
+<h6> Médias </h6>
+
+<!-- Gráficos 2 - teste novos gráficos 31/12/2025 -->
+<div class="container-fluid mt-4">
+    <div class="row g-2"> <!-- era g3 -->
+        <div class="col-md-4">
+            {% if tem_dados_graficos %}
+              <div class="grafcard">
+              <!-- <div class="card p-3"> -->
+                  <h6 class="text-center">Media Itens por Empresa</h6>
+                  <canvas id="grafMediaEmpresa" width="250" height="180"></canvas>
+              </div>
+            {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Média Itens por Empresa (Top 5)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+        <div class="col-md-4">
+          {% if tem_dados_graficos %}
+              <div class="grafcard">
+              <!-- <div class="card p-3"> -->
+                  <h6 class="text-center">Média Itens por Fábrica (Top 5)</h6>
+                  <canvas id="grafMediaFabrica" width="250" height="180"></canvas>
+              </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Média Itens por Fábrica (Top 5)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+
+        <!-- Media itens por marca -->
+        <div class="col-md-4">
+          {% if tem_dados_graficos %}
+            <div class="grafcard">
+            <!-- <div class="card p-3"> -->
+                <h6 class="texto-card-ranking">Média itens por Marca (TOP 5)</h6>
+                <canvas id="grafMediaMarca" width="250" height="180"></canvas>
+            </div>
+            {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Média Itens por Marca (Top 5)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+<br><br>       
+<hr class="divide-graficos">
+<h6> Rankings </h6>
+
+<div class="container-fluid mt-4">
+    <div class="row g-2"> <!-- era g3 -->
+        <div class="col-md-4">
+          {% if tem_dados_graficos %}
+              <div class="grafcard">
+              <!-- <div class="card p-3"> -->
+                  <h6 class="texto-card-ranking">Ranking itens com defeito (TOP 3)</h6>
+                  <canvas id="grafRanking" width="250" height="180"></canvas>
+              </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Ranking itens com defeito (TOP 3)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+<!-- cores https://encycolorpedia.pt/ffff00 -->
+
+     <!-- Ranking produtos com Mais defeito -->
+     <div class="col-md-4">
+      <div class="cardranking">
+        <h6 class="text-center">
+
+          <div class="container-icone-texto">
+              <!-- Ícone Esquerda -->
+             <div class="tooltip-container">
+                <span><i class="fa fa-info-circle tinfo" aria-hiden="true"></i></span>
+                <span class="tooltip-text">💡 "Ranking" - exibe os três primeiros produtos com mais defeito</span>
+              </div>
+                  <span class="texto-card-ranking">Ranking dos produtos com mais defeito</span>
+                  <!-- Ícone Direita -->
+                  <div class="tooltip-container">
+                      <span>📝</span>
+                      <span class="tooltip-text">💡 Relatório ranking dos produtos com mais defeito</span>
+                  </div>
+                </div>
+ 
+        </h6>
+          <ul class="list-group list-group-flush ull">
+            {% regroup ranking_produtos by total_quantidade as produtos_agrupados %}
+            
+            {% for grupo in produtos_agrupados %}
+                {% for prd in grupo.list %}
+
+                    <li class="list-group-item d-flex justify-content-between align-items-center minha-lista2">
+                        <span>
+                            {# O ranking é baseado no contador do primeiro loop (grupo) #}
+                            {% if forloop.parentloop.counter == 1 %}
+                                <strong>🏆1º</strong>
+                            {% elif forloop.parentloop.counter == 2 %}
+                                <strong>🥈2º</strong>
+                            {% elif forloop.parentloop.counter == 3 %}
+                                <strong>🥉3º</strong>
+                            {% else %}
+                                <strong>{{ forloop.parentloop.counter }}º</strong>
+                            {% endif %}
+
+                            {{ prd.produto__descricao }}
+                        </span>
+                        <span class="badge bg-primary">
+                            {{ prd.total_quantidade|stringformat:"02d" }}
+                            <p class="bg-unidade">{{ prd.produto__unidade }}</p>
+                        </span>
+                    </li>
+                {% endfor %}
+            {% empty %}
+                <li class="list-group-item text-center text-muted">Nenhum produto encontrado</li>
+            {% endfor %}
+          </ul>
+          
+      </div>
+    </div>
+
+    <!-- Ranking produtos mais defeito por empresa -->
+     <div class="col-md-4">
+      <div class="cardranking">
+      <!-- <div class="card p-3 h-100"> -->
+        <h6 class="text-center">       
+
+          <div class="container-icone-texto">
+            <!-- Ícone Esquerda -->
+            <div class="tooltip-container">
+                <span><i class="fa fa-info-circle tinfo" aria-hiden="true"></i></span>
+                <span class="tooltip-text">💡 "Ranking" - exibe o ranking de defeito por empresa</span>
+            </div>
+            <span class="texto-card-ranking2">Ranking de defeito por empresas</span>
+            <!-- Ícone Direita -->
+
+            <div class="container-hover">
+            <!-- <div class="tooltip-container"> -->
+                <span>📝</span>
+                <span class="tooltip-left">💡 Relatório ranking de defeito por empresa</span>
+            </div>
+          </div>
+
+        </h6>
+          <ul class="list-group list-group-flush" id="ull">
+            {% regroup ranking_produtos_empresa by total_quantidade_emp as produtos_agrupados %}
+            
+            {% for grupo in produtos_agrupados %}
+                {% for prd in grupo.list %}
+
+                    <li class="list-group-item d-flex justify-content-between align-items-center minha-lista2">
+                        <span>
+                            {# O ranking é baseado no contador do primeiro loop (grupo) #}
+                            {% if forloop.parentloop.counter == 1 %}
+                                <strong>🏆1º</strong>
+                            {% elif forloop.parentloop.counter == 2 %}
+                                <strong>🥈2º</strong>
+                            {% elif forloop.parentloop.counter == 3 %}
+                                <strong>🥉3º</strong>
+                            {% else %}
+                                <strong>{{ forloop.parentloop.counter }}º</strong>
+                            {% endif %}
+
+                            {{ prd.produto__empresa__razaosocial }}
+                        </span>
+                        <span class="badge bg-primary">
+                            {{ prd.total_quantidade_emp|stringformat:"02d" }}
+                            <p class="bg-unidade">{{ prd.produto__unidade }}</p>
+                        </span>
+                    </li>
+                {% endfor %}
+            {% empty %}
+                <li class="list-group-item text-center text-muted">Nenhum produto encontrado</li>
+            {% endfor %}
+          </ul>
+      </div>
+    </div>
+
+    <!-- Fim ranking produtos mais defeito por empresa -->
+
+    <!-- Reservado -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6>Reservado (TOP 5)</h6>
+            <canvas id="grafMediaMarca"></canvas>
+        </div>
+    </div>
+
+     <!-- Reservado -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6>Reservado2 (TOP 5)</h6>
+            <canvas id="grafMediaMarca"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+const grafEmpresa = JSON.parse('{{ graf_empresa|escapejs }}');
+
+if (grafEmpresa && grafEmpresa.data.length) {
+  new Chart(document.getElementById("grafEmpresa"), {
+    type: 'bar',
+    data: {
+      labels: grafEmpresa.labels,
+      datasets: [{
+        data: grafEmpresa.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+</script>
+
+
+<!-- meida itens empresa -->
+<script>
+const grafMediaEmpresa = JSON.parse('{{ graf_media_empresa|escapejs }}');
+
+if (grafMediaEmpresa && grafMediaEmpresa.data.length) {
+  new Chart(document.getElementById("grafMediaEmpresa"), {
+    type: 'bar',
+    data: {
+      labels: grafMediaEmpresa.labels,
+      datasets: [{
+        data: grafMediaEmpresa.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+</script>
+
+<!-- fim media itens empresa -->
+
+<script>
+  const grafFabrica = JSON.parse('{{ graf_fabrica|escapejs }}');
+  new Chart(document.getElementById("grafFabrica"), {
+    type: 'bar',
+    data: {
+      labels: grafFabrica.labels,
+      datasets: [{
+        data: grafFabrica.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } 
+    }
+  }
+});
+
+</script>
+
+
+<!--  media itens por fábrica -->
+<script>
+const grafMediaFabrica = JSON.parse('{{ graf_media_fabrica|escapejs }}');
+
+  new Chart(document.getElementById("grafMediaFabrica"), {
+    type: 'bar',
+    data: {
+      labels: grafMediaFabrica.labels,
+      datasets: [{
+        data: grafMediaFabrica.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } 
+    }
+  }
+});
+</script>
+
+
+<!-- Inicio Gráfico Media por marca -->
+<script>
+const grafMediaMarca = JSON.parse('{{ graf_media_marca|escapejs }}');
+
+  new Chart(document.getElementById("grafMediaMarca"), {
+    type: 'bar',
+    data: {
+      labels: grafMediaMarca.labels,
+      datasets: [{
+        data: grafMediaMarca.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } 
+    }
+  }
+});
+</script>
+
+<!-- Fim Gráfico Média por marca -->
+
+
+<script>
+const grafMarca = JSON.parse('{{ graf_marca|escapejs }}');
+
+if (grafMarca && grafMarca.data.length) {
+  new Chart(document.getElementById("grafMarca"), {
+    type: 'bar',
+    data: {
+      labels: grafMarca.labels,
+      datasets: [{
+        data: grafMarca.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#e20202'],
+        borderRadius: 6
+      }]
+    },
+   options: {
+    plugins: {
+        legend: {
+            labels: {
+                color: "#e5e7eb"
+            }
+        }
+    },
+    scales: {
+        x: {
+            ticks: { color: "#9ca3af" },
+            grid: { color: "rgba(255,255,255,0.05)" }
+        },
+        y: {
+            ticks: { color: "#9ca3af" },
+            grid: { color: "rgba(255,255,255,0.05)" }
+        }
+    }
+}
+
+  });
+}
+</script>
+ 
+
+<!-- Gráfico Ranking produtos com mais defeito -->
+<script>
+const grafRanking = JSON.parse('{{ graf_ranking|escapejs }}');
+
+if (grafRanking && grafRanking.data.length) {
+  new Chart(document.getElementById("grafRanking"), {
+    type: 'bar',
+    data: {
+      labels: grafRanking.labels,
+      datasets: [{
+        data: grafRanking.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+</script>
+
+
+<!-- Fim gráfico ranking -->
+
+
+
+{% endblock %}
+
+

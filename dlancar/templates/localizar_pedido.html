@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <br>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-success text-white">
+            <strong>Localizar Pedido / Defeito</strong>
+        </div>
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Número do Pedido
+                        </label>
+
+                        <input
+                            type="text"
+                            name="numero"
+                            class="form-control"
+                            value="{{ numero }}"
+                            placeholder="Ex.: DEV-2808-001"
+                            autocomplete="off"
+                            autofocus
+                        >
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            🔎 Localizar
+                        </button>
+
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            {% if mensagem %}
+
+                <div class="alert alert-warning mt-4">
+                    {{ mensagem }}
+                </div>
+
+            {% endif %}
+
+
+            {% if pedido %}
+
+                <hr class="my-4">
+
+
+                <h5>
+                    Defeito Nº
+                    <strong>{{ pedido.numero }}</strong>
+                </h5>
+
+
+                <div class="row mt-3">
+
+                    <div class="col-md-4">
+
+                        <label>Empresa</label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            value="{{ pedido.empresa }}"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label>Data</label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            value="{{ pedido.data_lancamento|date:'d/m/Y H:i' }}"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label>Usuário</label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            value="{{ pedido.usuario.get_full_name|default:pedido.usuario.username }}"
+                            readonly
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <hr>
+
+
+                <h5 class="mt-3">
+                    Itens do Pedido
+                </h5>
+
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Produto</th>
+                                <th>Qtd</th>
+                                <th>Preço</th>
+                                <th>Motivo</th>
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in pedido.itens.all %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ item.produto.codprod }}
+                                        -
+                                        {{ item.produto.descricao }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.quantidade }}
+                                    </td>
+
+                                    <td>
+                                        R$
+                                        {{ item.preco|floatformat:2 }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.motivo }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if item.status == "NA" %}
+
+                                            <span class="badge bg-success">
+                                                NA - Na Loja
+                                            </span>
+
+                                        {% elif item.status == "EV" %}
+
+                                            <span class="badge bg-warning text-dark">
+                                                EV - Enviado
+                                            </span>
+
+                                        {% elif item.status == "BX" %}
+
+                                            <span class="badge bg-secondary">
+                                                BX - Baixado
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+
+                                    <td colspan="5"
+                                        class="text-center">
+
+                                        Este pedido não possui itens.
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="mt-3">
+
+                    <a
+                        href="{% url 'dlancar:editar_pedido' pedido.pk %}"
+                        class="btn btn-success"
+                    >
+                        ✏️ Editar Pedido
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

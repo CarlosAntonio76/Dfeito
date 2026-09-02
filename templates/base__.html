@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="claro">
+<head>
+    <meta charset="UTF-8">
+    <title>D.FEITO</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- teste icones fechar 13/01/2026 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+
+    <!-- js 08/06/2026 teste pode apgar -->
+    <!-- Dependência jQuery -->
+    <!--<script src="https://jquery.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/js/jquery.dataTables.min.js"></script> -->
+
+    <!-- js 08/06/2026 teste pode apgar -->
+    <!-- Dependência jQuery CORRIGIDA -->
+    <script src="https://googleapis.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/js/jquery.dataTables.min.js"></script>
+    <!-- novo 04/08/2026-->
+
+
+   
+</head>
+
+
+<body> <!-- Removida a classe loading daqui -->
+    <div id="preloader">
+        <div class="spinner"></div>
+        <div class="loading-text">Carregando! Aguarde...</div>
+    </div>    
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="menu-section">
+            <a href="{% url 'dashboard' %}" class="d-flex align-items-center gap-2" style="font-weight:700">
+            <i class="bx bx-grid-alt" style="font-size:20px;color:#0d6efd"></i> Dashboard</a>
+            <br>
+        </div>
+       
+        <!-- testando o de cima <h4 class="logo">XPTO</h4> -->
+
+        <ul class="menu">
+           <li class="has-sub">
+                <span class="menu-toggle">
+                    Cadastros
+                   
+                    <span class="arrow">➩</span>
+                    <!-- <span class="arrow">▸</span> -->
+                </span>
+                <ul class="submenu">
+                    <li class="link_submenu"><a href="{% url 'cadusuario' %}"><i class="fa fa-user"></i> Usuários</a></li>
+                    <li class="link_submenu"><a href="#"><i class="fas fa-building"></i> Empresas</a></li>
+                    <li class="link_submenu"><a href="{% url 'dfabrica:cadastrar_fabrica' %}">Fábricas</a></li>
+                    <li class="link_submenu"><a href="{% url 'cadmarcas' %}">Marcas</a></li>
+                    <li class="link_submenu"><a href="{% url 'listcores' %}">Cores</a></li>
+                    <li class="link_submenu"><a href="{% url 'listtam' %}">Tamanhos</a></li>
+                    <li class="link_submenu"><a href="{% url 'listproduto' %}">Produtos</a></li>
+                    <hr>
+                    <li>Motivos</li>
+                    <hr>
+                </ul>
+            </li>
+
+
+            <li class="has-sub">
+                <span class="menu-toggle">
+                    Lançamentos
+                    <span class="arrow">➩</span>
+                </span>
+                <ul class="submenu">
+                    <li class="link_submenu"><a href="{% url 'dlancar:criar_pedido' %}">
+                        <i class="fa fa-user"></i> Lançar Defeitos</a></li>
+                </ul>
+
+                <ul class="submenu">
+                    <li class="link_submenu"><a href="{% url 'dlancar:relatorio_filtro' %}">
+                        <i class="fa fa-user"></i> Relatório de Defeitos</a></li>    
+                    <li>Reservado</li>
+                </ul>
+            </li>
+
+            <li class="has-sub">
+                <span class="menu-toggle">
+                    Importação de dados
+                    <span class="arrow">➩</span>
+                </span>
+                <ul class="submenu">
+                    <li class="link_li"><a href="{% url 'dfabrica:importar_fabrica' %}">Importar Fábricas</a></li>
+                    <li class="link_li"><a href="{% url 'importar_cor' %}">Importar Cores</a></li>
+                    <li class="link_li"><a href="{% url 'importar_tamanho' %}">Importar Tamanhos</a></li>
+                    <li class="link_li"><a href="{% url 'importar_marca' %}">Importar Marcas</a></li>
+                    <li class="link_li"><a href="{% url 'importar_excel' %}">Importar Produtos</a></li>
+                    <li class="link_li"><a href="{% url 'importar_produtos2' %}">Importar Produtos2</a></li>
+                    <li class="link_li"><a href="{% url 'importar_produtos2' %}">Importar Produtos3</a></li>
+                    
+                    <li class="link_li"><a href="{% url 'pagina_impressao' %}">Etiqueta zebra</a></li>
+
+
+
+                </ul>
+            </li>
+
+        </ul>
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <main class="content">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+           
+           <button class="btn btn-outline-secondary btn-sm" id="hamburger">☰</button>
+
+
+            <span class="row-versao spn">
+                AmJoCabe - D.Feito | Versão 1.0
+            </span>
+
+             <span class='nusuario'>
+                <label class="nusuario_titulo">D.FEITO</label>
+            </span>
+
+            <span class="nome-responsavel w-100">
+                <span>{{ request.user.first_name }}</span>
+                <div class="reserve">
+                    <span>Amjocabe</span>
+                </div>
+            </span>
+
+            <select id="themeToggle" class="form-select form-select-sm ms-auto theme-select">
+                <option value="claro" selected>Claro</option>
+                <option value="escuro">Escuro</option>
+                <option value="azul">Azul</option>
+                <option value="verde">Verde</option>
+            </select>
+
+            <!-- <a href="{% url 'sair' %}"><i class="fa fa-power-off" style="font-size:22px"></i></a> -->
+
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#confirmarSaidaModal">
+                        <i class="fa fa-power-off" style="font-size:22px; color: red;"></i>
+                    </a>
+
+              
+
+        </div>
+
+         {% block content %}{% endblock %}
+                <div class="modal fade" id="confirmarSaidaModal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Confirmar Encerramento</h5>
+                                <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Você tem certeza que deseja sair do sistema?</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal" data-bs-dismiss="modal">Voltar</button>
+                                <!-- Formulário POST para logout seguro -->
+                                <form action="{% url 'sair' %}" method="post" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger">Sim, Sair</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ... Seu código do modal e do fim do  block content continuam lá em cima ... -->
+
+    <!-- 2. SCRIPT DE ATIVAÇÃO MANUAL (Garante a abertura do modal) -->
+    <script>
+        // Criamos um ouvinte para interceptar todos os cliques em elementos que abrem o modal
+        document.querySelectorAll('[data-bs-target="#confirmarSaidaModal"], [data-target="#confirmarSaidaModal"]').forEach(function(elemento) {
+            elemento.addEventListener('click', function(evento) {
+                evento.preventDefault(); // Evita que o link tente recarregar o dashboard
+                
+                // Encontra a estrutura HTML do modal
+                var elementoModal = document.getElementById('confirmarSaidaModal');
+                
+                // Tenta abrir usando o padrão do Bootstrap 5
+                try {
+                    var modalBs = new bootstrap.Modal(elementoModal);
+                    modalBs.show();
+                } catch (erro) {
+                    // Fallback para sistemas antigos (Bootstrap 4 com jQuery)
+                    try {
+                        if (typeof $ !== 'undefined') {
+                            $(elementoModal).modal('show');
+                        } else {
+                            // Se nem o Bootstrap JS estiver funcionando, usamos a confirmação padrão para o sistema não quebrar
+                            if (confirm('Deseja realmente sair do sistema?')) {
+                                elementoModal.querySelector('form').submit();
+                            }
+                        }
+                    } catch (erroInterno) {
+                        console.error("Erro ao tentar abrir o modal:", erroInterno);
+                    }
+                }
+            });
+        });
+    </script>
+
+
+
+    </main>
+</div>
+
+<!-- Chart.js (PRIMEIRO) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- teste 13/01/2026 icones fechar -->
+<script src='https://kit.fontawesome.com/a076d05399.js' crossorigin='anonymous'></script>
+
+
+<!-- Seu JS (DEPOIS) -->
+<script src="{% static 'js/main.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+
+
+
+
+</body>
+</html>
+
+
+

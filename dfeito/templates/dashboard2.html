@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Painel Multi-Empresas</title>
+</head>
+<body>
+
+    <h2>Bem-vindo, {{ request.user.username }}!</h2>
+
+    <!-- Seletor de Empresas Autorizadas -->
+    <div style="background: #f0f0f0; padding: 10px; margin-bottom: 20px;">
+        <label><strong>Empresa Ativa Atual:</strong> {{ empresa_ativa.razaosocial }}</label>
+        <br><br>
+        <span>Trocar para:</span>
+        {% for empresa in minhas_empresas %}
+            {% if empresa != empresa_ativa %}
+                <a href="{% url 'alternar_empresa' empresa.id %}">
+                    <button>{{ empresa.razaosocial }}</button>
+                </a>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Listagem de Produtos Filtrados -->
+    <h3>Produtos da Empresa: {{ empresa_ativa.razaosocial }}</h3>
+    {% if produtos %}
+        <ul>
+            {% for produto in produtos %}
+                <li>{{ produto.descricao }} - R$ {{ produto.precov }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Nenhum produto cadastrado para esta empresa.</p>
+    {% endif %}
+
+</body>
+</html>

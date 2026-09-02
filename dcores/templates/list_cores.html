@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Cores{% endblock %}
+
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+{% block content %}
+
+
+<br>
+<h2 class="h2_listamarcas">Lista de cores</h2>
+<a href="{% url 'cadcores' %}" class="btnAddloja">+Adicionar</a>
+
+<div class="msg">
+  <br>
+  {% include "parciais/_messagens.html" %}
+</div>
+
+
+<!-- ##################################################################################### -->
+
+    <div id="box-busca">
+        <form class="buscarr" action="{% url 'listcores' %}" method="GET">
+                                  
+          <input class="campo-busca" name="busca" type="search" value="{{ busca }}" placeholder="Faça sua busca">
+           {% if busca %}
+             <a class="linkreset" href="{% url 'listcores' %}">Reset</a>
+           {% endif %}
+
+          <button type="submit" class="btn-busca"> <i class="icon icon-search"></i>Buscar</button> 
+        </form>
+    </div><br>
+
+    <div class="containertable">
+
+
+        <table class="table"> 
+            <thead class="thead">
+                <tr>
+                    <th>ID</th>
+                    <th>Descrição Cor</th>
+                    <th>Reservado</th>
+                    <th>Reservado2</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>             
+            <tbody>
+                {% for list_cor in cr %}
+                <tr>
+                    <td>
+                        {{ list_cor.id }}
+                    </td>
+                    <td>
+                        <a href="{% url 'altcores' list_cor.id %}">{{ list_cor.nome_cor }}</a>
+                    </td>
+                    <td>{{ list_cor.reservado1 }}</td>
+                    <td>{{ list_cor.reservado2 }}</td>
+
+                    <td>
+                        <a href="{% url 'altcores' list_cor.id %}">Alterar</a>&nbsp;&nbsp;
+                        <a class="btnexcluiMarca" href="{% url 'excluicores' list_cor.id %}">Excluir</a>
+                    </td>
+                
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table> 
+    </div>
+
+
+{% endblock %}

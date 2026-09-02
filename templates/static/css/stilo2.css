@@ -1,0 +1,540 @@
+*,
+    ::after,
+    ::before {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+
+}
+body{
+    width: 100%;
+    height: 100%;
+    /* overflow: hidden; */
+    overflow-y: auto;
+    overflow-x: hidden;
+    font-family: 'Roboto', sans-serif;
+    line-height: 1.42857143;
+    /*background-color: #f8f9fa; */
+     background-color: rgb(245, 245, 245);
+}
+
+/* CSS para Preloader */
+.preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    animation: spinz 1.35s linear infinite;
+    width: 100%;
+    height: 100%;
+    background-color: #F6FBFD;
+    z-index: 100;
+  }
+  
+.loader {
+    border: 16px solid #efeee8;
+    border-top: 16px solid #0032A0;
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    animation: spin 1.35s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -60px;
+    margin-left: -60px;
+}
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+      opacity:1;
+    }
+    50% {
+      transform: rotate(360deg);
+      opacity:1;
+    }
+    75% {
+      opacity:1;
+      transform: rotate(180deg);
+    }
+    100% {
+      transform: rotate(0deg);
+      opacity:0;
+    }
+  }
+  
+  @keyframes spinz {
+    0% {
+      opacity:1;
+    }
+    50% {
+      opacity:1;
+    }
+    75% {
+      opacity:1;
+    }
+    100% {
+      opacity:0;
+    }
+  }
+/* fim preload */
+
+
+
+.dashboard {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+}
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 290px;
+    height: 100%;
+    background: linear-gradient(343deg,rgb(238, 250, 238) 0%, rgb(243, 245, 243) 10%);
+    /*background: linear-gradient(343deg,rgb(30, 114, 30) 0%, rgba(38, 150, 71, 1) 10%);  */
+    left: -290px;
+    overflow-y: scroll;
+    overflow-x: hidden;         
+    /*scrollbar-color: rgb(95, 150, 90) rgb(176, 214, 176);   */
+    scrollbar-color: rgb(195, 197, 195) rgb(231, 235, 231);   
+    transition: all 0.5s ease;
+    padding-bottom: 80px;
+    z-index: 10;  
+}
+.sidebar .sidebar-nav ~ footer{
+    left: -290px;
+}
+.sidebar.open .sidebar-nav ~ footer{     
+    left: 0;
+}
+.sidebar.open {
+    left: 0;
+}
+
+.content{
+    position: absolute;
+    flex-grow: 1;
+    padding-left: 0px;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transition: padding-left 0.3s ease;
+
+}
+
+.content.sidebar-open {
+    padding-left: 290px;
+}
+
+/* Cabecalho do menu */
+.sidebar-header{
+    padding: 16px;
+    background-color: #e2e4e9;
+    color:#313030;    
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Titulo menu */
+.sidebar-header h3{
+    margin-left: 50px;
+    font-size: 28px;
+    font-weight: 900;
+    text-shadow: 1px 1px 2px rgb(8, 95, 8);
+}
+
+
+/* Icone home */
+.sidebar-header .material-icons{
+    position: absolute;
+    top: 20px;
+    color: #03be61;
+    font-size: 24px;
+    cursor: pointer;
+    right: 8px;
+}
+
+
+.sidebar-nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+/* Cor/tamanho Menu principal */
+.sidebar-nav li a {
+  display: inline-block;
+  width: 100%;
+  height: 45px;
+  margin-top: 14px;
+  margin-left: 10px;
+  padding: 2px 20px;
+  text-decoration: none;
+  font-size: 14px;
+  color: rgb(46, 45, 45);
+
+}
+
+/*Cor background menu principal */
+.sidebar-nav li a:hover {
+    height: 45px;
+    background-color: #c7f1da;
+    transition: 0.6s; 
+}
+
+/* Teste cor background menu principal com content icon */
+.sidebar-nav li a:hover::before {
+    position: absolute;
+    margin-left: -18px;
+    font-size: 25px;
+    color: black;
+    transition: 0.6s;
+    content: '°'
+}
+
+
+/* Cor e tamanho barra sub-menu quando selecionado */
+.sidebar-nav .itens-cad.ativo{
+    font-size: 16px;
+    background-color: #96f1a7;
+    color: rgb(63, 63, 63);
+    transition: 0.6s;
+
+} 
+/* Icone SETA MAO ao clicar sub-menu */
+.sidebar-nav .itens-cad.ativo::before{
+    position: absolute;
+    margin-left: -20px;
+    margin-top: -2px;
+    font-size: 20px;
+    color: #ffff;
+    transition: 0.6s;
+    content: "\00261B";
+}
+
+/* Icone hamburguer */
+.menu-button {
+    position: absolute;
+    top: 2px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    }
+.content .sidebar-navbar ~ .menu-button{
+    position: absolute;
+    margin-top: 20px;
+    margin-left: 8px;
+    align-items: center;
+}
+
+/* teste icone hamburguer X*/
+.menu-icon {
+    width: 30px;
+    height: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s ease-in-out;
+}
+/* Animação para o 'X' */
+.menu-icon.open::before {
+    margin-top: 1px;
+    margin-left: -6px;
+    color: rgb(235, 12, 12);
+    font-size: 20px;
+    /*content: "☰"; */
+    content: "X";
+}
+
+/* Icone do menu hamburguer */
+.line {
+    width: 100%;
+    height: 2px;
+    background-color: rgb(46, 3, 236);
+    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+.menu-icon.open .line:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+}
+
+.menu-icon.open .line:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-icon.open .line:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+}
+
+/* Seta1 branca menu sem expandir */
+.material-icons.seta1{
+    position: absolute;
+    font-size: 30px;
+    margin-top: 0px;
+    right: 30px;
+    color: #000000;
+}
+
+/* Seta2 branca menu sem expandir */
+.material-icons.seta2{
+    position: absolute;
+    font-size: 30px;
+    margin-top: 0px;
+    right: 30px;
+    color: #000000;
+}
+
+/* Seta verde ao clicar para expandir o menu */
+.material-icons.gira {
+    color: rgb(3, 204, 20);
+    font-size: 30px;
+    transform: rotate(90deg);
+}
+/* Cor icone menu principal pai do sub-itens */
+.sidebar-nav .ico{
+    color: rgb(53, 5, 131);
+    /*color: rgb(2, 2, 48); */
+
+}
+    
+/* Submenus */
+.sidebar-nav .itens-cadastros{
+    display: none;
+}
+.sidebar-nav .itens-defeito{
+    display: none;
+}
+.sidebar-nav .itens-defeito.mostra{
+    display: block;
+}
+
+.sidebar-nav .itens-cadastros.mostra{
+    display: block;
+}
+/* Icone submenu */
+.sidebar-nav .str{
+    position: relative;
+    left: 16px;
+    font-size: 22px;
+    color: #060549;
+} 
+/* texto submenu loja/fornecedor */
+.itens-cad{
+    position: absolute;
+    width: 100%;
+    margin-left: 36px;
+    color: rgb(37, 37, 37);
+    font-size: 12px;
+    font-weight: 500;
+    /*border-bottom: 1px solid rgb(11, 117, 37); */
+}
+/* Teste 02/09/2025 */
+.sidebar-nav .itens-cadastros li{
+    position: relative;
+    width: 100%;
+    border-bottom: 1px solid rgb(203, 230, 210);
+
+}
+.btn-sair{
+    float: right;
+    margin-right: 24px;
+    border: none;
+    font-size: 14px;
+    font-weight: 300;
+}
+.sair{
+    color:#e7030f;
+}
+/* Conteudo da pagina */
+.content ~ .conteudo{
+    position: absolute;
+    padding-left: 5px;
+    padding: 15px;
+    background-color: #eef3f0;
+    min-width: 100%;
+    min-height: 100%;
+}
+@media screen and (max-width: 1201px) {
+  .content ~ .conteudo {
+    position: absolute;
+    background-color: rgb(209, 222, 226);
+    width: 100%;
+    height: 100%;
+  }
+}
+/* Esconde fundo ao acessar o login */
+.esconde-fundo{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+.container-login{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+
+}
+@media screen and (max-width: 1201px) {
+    .container-login{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        padding: 30px 20px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(3, 245, 213, 0.5);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+       
+    }
+}
+
+/* Texto Menu Cadastro/Lançar Defeito */
+.link-cadastros{
+    font-weight: 700;
+    font-family:Arial, Helvetica, sans-serif;
+    color: #333;
+
+}
+
+.sidebar-nav ~ footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 275px;
+    height: 65px;
+    border: none;  
+    background-color: #eeeff0;
+    color: #111111;
+    text-align: justify;
+    align-items: center;
+}
+.sidebar-nav ~ footer .desenvolvedor{
+    position: absolute;
+    left: 10px;
+    font-size: 12px;
+    font-weight: 200;
+    color: rgb(44, 58, 54);
+}
+.sidebar-nav ~ footer .autor{
+    position: absolute;
+    left: 80px;
+    bottom: 45px;
+    color: #026447;
+    font-family:'Courier New', Courier, monospace;
+    font-weight: 200;
+    font-size: 12px;
+}
+
+.sidebar-nav ~ footer .autorais{
+    position: absolute;
+    margin-left: 10px;
+    bottom: 0;
+    color: rgb(100, 100, 100);
+    font-size: 12px;
+}
+
+/* Navbar com empresa e usuario */
+.content .sidebar-navbar{
+    position: relative;
+    top: 0px;
+    width: 100%;
+    height: 84px;
+    left: 0px;
+    background-color: #eef0f3;
+    color:#021a0e;
+    text-align: center;
+}
+/* Nome da empresa */
+.content .sidebar-navbar .empresa-nome{
+    position: relative;
+    top: 10px;
+    text-align: center;
+    color: #222b38;
+    font-weight: 400;
+}
+
+.content .sidebar-navbar #user2{
+    position: absolute;
+    right: 120px;
+    top: 18px;
+    font-size: 14px;
+    color: rgb(1, 17, 51);
+}
+.content .sidebar-navbar .usuario2{
+    position: absolute;
+    right: 18px;
+    top: 10px;
+    font-size: 14px;
+    color: rgb(51, 58, 68);
+}
+.content .versao-sistema{
+    position: absolute;
+    right: 20px;
+    top: 34px;
+}
+.content .versao-sistema > .versaos{
+    position: relative;
+    color:rgb(99, 99, 99);
+    font-family:Arial, Helvetica, sans-serif;
+    font-size: 10px;
+}
+
+/* Estilo teste cadastro de lojas */
+.containerlj {
+    position: relative;
+    top: 0rem;
+    background: #fff;
+    padding: 20px 10px; /*  padding: 30px 20px; */
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    left: 20%;
+    max-width: 800px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+     .containerlj {
+        position: relative;
+        top: 0rem;
+        max-width: 500px;
+        left: 12%;
+        padding: 10px 5px; /*   padding: 20px 10px; */
+        background: #fff;
+        text-align: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .containerlj {
+    position: relative;
+    top: 0rem;
+    max-width: 290px;
+    left: 12%;
+    padding: 10px 5px; /*  padding: 20px 10px; */
+    background: #fff;
+    text-align: center;
+  }
+}
+/* fim teste cadastro de lojas */
+

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.Feito - Cadastro de Lojas</title>
+    <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+</head>
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+
+{% block 'body' %}
+
+     <div class="container3" id="alteracao">
+       <div class="containerlj">
+
+        {% include "parciais/_messagens.html" %}
+
+        <div>
+          <h4>Detalhes da Fábrica: <span class="span_nomeloja">{{ dffabrica }}</span></h4>
+        </div>
+     
+          <form action="{% url 'dfabrica:detalhe_fabrica' dffabrica.pk %}" method="POST">{% csrf_token %}
+            <a href="{% url 'dfabrica:listfabrica' %}" class="fecharalt">X</a>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <h4>Nome Fantasia</h4>
+                <h5 class="detalhe">{{ dffabrica.nomefantasia }}</h5>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <h4>CNPJ.</h4>
+                <h5 class="detalhe">{{ dffabrica.cnpj_fabrica}}</h5>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-4">
+                <h4>Endereço</h4>
+                <h5 class="detalhe">{{ dffabrica.endereco_fabrica}}</h5>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <h4>Cidade</h4>
+                <h5 class="detalhe">{{ dffabrica.cidade_fabrica}}</h5>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <h4>Cep.</h4>
+                <h5 class="detalhe">{{ dffabrica.cep_fabrica}}</h5>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <h4>Estado</h4>
+                <h5 class="detalhe">{{ dffabrica.estado}}</h5>&nbsp;
+              </div>
+            </div>       
+             
+             <br>
+            <div>
+              <a href="javascript: history.go(-1)">Voltar</a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+</html>
+
+{% endblock %}    

@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+
+<div class="containerr_r mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-warning text-white">
+            <h3 class="card-title mb-0">Alterar Lançamento de Defeito</h3>
+        </div>
+        <div class="card-body">
+            <!-- Sem action para enviar os dados automaticamente para a URL de edição atual -->
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Cabeçalho do Formulário -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label font-weight-bold">Empresa:</label>
+                        {{ form.empresa }}
+                        {{ form.empresa.errors }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label font-weight-bold">Data:</label>
+                        {{ form.data_lancamento }}
+                        {{ form.data_lancamento.errors }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label font-weight-bold">Usuário:</label>
+                        <input type="text" class="form-control" value="{{ request.user.username }}" readonly>
+                        <div style="display: none;">{{ form.usuario }}</div>
+                    </div>
+                </div>
+
+                <hr>
+                <h4 class="mb-3 text-secondary">Produtos com Defeito</h4>
+                
+                <!-- Tabela de Itens (FormSet) -->
+                {{ formset.management_form }}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle" id="tabela-produtos">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 35%;">Produto</th>
+                                <th style="width: 15%;">Quantidade</th>
+                                <th style="width: 18%;">Preço Unitário (R$)</th>
+                                <th style="width: 18%;">Subtotal (R$)</th>
+                                <th style="width: 14%;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item_form in formset %}
+                            <tr>
+                                <td>
+                                    {{ item_form.id }}
+                                    {{ item_form.produto }}
+                                    {{ item_form.produto.errors }}
+                                </td>
+                                <td>
+                                    {{ item_form.quantidade }}
+                                    {{ item_form.quantidade.errors }}
+                                </td>
+                                <td>
+                                    {{ item_form.preco }}
+                                    {{ item_form.preco.errors }}
+                                </td>
+                                <!-- Célula de subtotal física identificada por classe -->
+                                <td class="text-end font-weight-bold p-3 celula-subtotal" style="background-color: #f8f9fa;">
+                                    R$ 0,00
+                                </td>
+                                <td class="text-center">
+                                    {% if formset.can_delete %}
+                                        <div class="form-check justify-content-center">
+                                            {{ item_form.DELETE }}
+                                            <label class="form-check-label text-danger" for="{{ item_form.DELETE.id_for_label }}">
+                                                Remover
+                                            </label>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-info font-weight-bold">
+                                <td colspan="3" class="text-end">Total Geral:</td>
+                                <td colspan="2" class="text-start text-primary p-3" id="campo-total-geral" style="font-size: 16px;">R$ 0,00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Botões de Ação Inferiores -->
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-success" id="id_pedidoitem_set-ADD">
+                        <i class="fas fa-plus"></i> + Adicionar Outro Item
+                    </button>
+                    <div>
+                        <a href="{% url 'dlancar:pedido_detalhe' form.instance.pk %}" class="btn btn-secondary me-2">Cancelar</a>
+                        <button type="submit" class="btn btn-warning">Confirmar Alterações</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Motor em JavaScript Puro - Blindado contra falhas e bloqueios de biblioteca -->
+<!-- Motor Definitivo em JavaScript Puro com Clonagem de Linhas e Validação de Envio -->
+<script>
+(function() {
+    // 1. FUNÇÃO COORDENADORA DE CÁLCULO DE TOTAIS
+    function calcularTotaisPuro() {
+        var totalGeral = 0;
+        var linhas = document.querySelectorAll('#tabela-produtos tbody tr, table tbody tr');
+        
+        linhas.forEach(function(linha) {
+            var inputs = linha.querySelectorAll('input');
+            if (inputs.length >= 2) {
+                var inputQtd = linha.querySelector('input[name*="quantidade"]') || inputs[0];
+                var inputPreco = linha.querySelector('input[name*="preco"]') || inputs[1];
+                
+                var qtdTexto = inputQtd ? inputQtd.value : "0";
+                var precoTexto = inputPreco ? inputPreco.value : "0";
+                
+                precoTexto = precoTexto.replace('R$', '').replace(' ', '').trim();
+                if (precoTexto === "" || precoTexto === "---------") {
+                    precoTexto = "0";
+                }
+                
+                var qtd = parseFloat(qtdTexto) || 0;
+                var preco = parseFloat(precoTexto.replace(',', '.')) || 0;
+                
+                var subtotal = qtd * preco;
+                totalGeral += subtotal;
+                
+                var celulaSubtotal = linha.querySelector('.celula-subtotal');
+                if (!celulaSubtotal) {
+                    var celulas = linha.querySelectorAll('td');
+                    if (celulas.length >= 4) celulaSubtotal = celulas[3];
+                }
+                
+                if (celulaSubtotal) {
+                    celulaSubtotal.innerText = 'R$ ' + subtotal.toFixed(2).replace('.', ',');
+                }
+            }
+        });
+        
+        var campoTotal = document.getElementById('campo-total-geral');
+        if (campoTotal) {
+            campoTotal.innerText = 'R$ ' + totalGeral.toFixed(2).replace('.', ',');
+        }
+    }
+
+    // 2. FORMATAÇÃO DO CAMPO DE DATA
+    function gerenciarDataPuro() {
+        var inputData = document.querySelector('input[name="data_lancamento"]');
+        if (inputData) {
+            if (inputData.getAttribute('type') === 'hidden') inputData.setAttribute('type', 'text');
+            inputData.classList.add('form-control');
+            inputData.setAttribute('readonly', 'readonly');
+            
+            var valorAtual = inputData.value;
+            if (valorAtual && valorAtual.includes('-')) {
+                var partesData = valorAtual.split(' ')[0].split('-');
+                if (partesData.length === 3) inputData.value = partesData[2] + '/' + partesData[1] + '/' + partesData[0];
+            } else if (!valorAtual || valorAtual === "") {
+                inputData.value = "02/07/2026";
+            }
+        }
+    }
+
+    // 3. MECANISMO NATIVO PARA ADICIONAR NOVAS LINHAS NA TABELA (BOTÃO +)
+    var btnAdd = document.getElementById('id_pedidoitem_set-ADD');
+    if (btnAdd) {
+        btnAdd.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            var tabela = document.querySelector('#tabela-produtos tbody');
+            var linhas = tabela.querySelectorAll('tr');
+            var totalForms = document.getElementById('id_itens-TOTAL_FORMS') || document.querySelector('[id$="-TOTAL_FORMS"]');
+            
+            if (linhas.length > 0 && totalForms) {
+                var novaIndex = parseInt(totalForms.value);
+                var novaLinha = linhas[0].cloneNode(true); // Clona a primeira linha como modelo
+                
+                // Limpa e atualiza os atributos dos novos campos da linha clonada
+                novaLinha.querySelectorAll('input, select').forEach(function(input) {
+                    var nameAntigo = input.getAttribute('name');
+                    if (nameAntigo) {
+                        var novoName = nameAntigo.replace(/-[0-9]+-/, '-' + novaIndex + '-');
+                        input.setAttribute('name', novoName);
+                        input.setAttribute('id', 'id_' + novoName);
+                    }
+                    
+                    // Reseta os valores para a nova linha começar limpa
+                    if (input.tagName === 'SELECT') input.selectedIndex = 0;
+                    else if (input.getAttribute('type') !== 'hidden') input.value = '';
+                    
+                    // Remove classes de erro antigas da linha modelo se houver
+                    input.classList.remove('is-invalid');
+                });
+                
+                // Limpa avisos de erros textuais clonados
+                novaLinha.querySelectorAll('.invalid-feedback, ul.errorlist, p.text-danger, span.text-danger').forEach(function(erro) {
+                    erro.remove();
+                });
+                
+                // Reseta o texto do subtotal da nova linha
+                var celulaSub = novaLinha.querySelector('.celula-subtotal') || novaLinha.querySelectorAll('td')[3];
+                if (celulaSub) celulaSub.innerText = 'R$ 0,00';
+                
+                // Insere a nova linha física no final da tabela e atualiza o contador do Django
+                tabela.appendChild(novaLinha);
+                totalForms.value = novaIndex + 1;
+                
+                // Se o Select2 estiver disponível globalmente na página, inicializa na linha nova
+                if (typeof jQuery !== 'undefined' && jQuery.fn.select2) {
+                    jQuery(novaLinha).find('select[name$="-produto"]').select2({ width: '100%' });
+                }
+                
+                calcularTotaisPuro();
+            }
+        });
+    }
+
+    // 4. TRAVA DE SEGURANÇA NO ENVIO DO FORMULÁRIO
+    var form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            var tabela = document.querySelector('#tabela-produtos tbody');
+            var linhas = tabela.querySelectorAll('tr');
+            
+            linhas.forEach(function(linha) {
+                var selectProduto = linha.querySelector('select[name*="-produto"]');
+                var inputQtd = linha.querySelector('input[name*="-quantidade"]');
+                var inputPreco = linha.querySelector('input[name*="-preco"]');
+                
+                // Se o usuário adicionou uma linha mas não selecionou nenhum produto nela:
+                if (selectProduto && (selectProduto.value === "" || selectProduto.value.includes('---'))) {
+                    // Se a linha for totalmente nova, remove ela para o Django não dar erro de validação
+                    if (linhas.length > 1 && !linha.querySelector('input[name*="-id"]').value) {
+                        linha.remove();
+                        
+                        // Atualiza o contador de formulários do Django FormSet
+                        var totalForms = document.getElementById('id_itens-TOTAL_FORMS') || document.querySelector('[id$="-TOTAL_FORMS"]');
+                        if (totalForms) totalForms.value = parseInt(totalForms.value) - 1;
+                    }
+                }
+            });
+        });
+    }
+
+    // 5. LOOP DE EXECUÇÃO CONTÍNUA
+    function loop() {
+        gerenciarDataPuro();
+        calcularTotaisPuro();
+    }
+    loop();
+    setInterval(loop, 300);
+
+    document.addEventListener('input', function() { calcularTotaisPuro(); });
+})();
+</script>
+{% endblock %}

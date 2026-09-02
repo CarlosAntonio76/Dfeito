@@ -1,0 +1,974 @@
+:root {
+    --azul-escuro: #376cfbff;
+    --azul-medio: #4294ff;
+    --azul: #e6ecff;
+    --cinza: #C0C0C0;
+    --cinza-escuro: #2d2d34ff;
+    --cinza-claro: #f2f2f2ff;
+    --branco: #ffffff;
+    --verde: rgb(10, 141, 69);
+    --vermelho: #f80404;
+    --vermelho-claro: #b34848;
+    --violeta: rgb(214, 5, 241);
+    --verde-escuro: rgb(10, 102, 51);
+    --preto: rgb(14, 13, 13);
+    --azul-black: rgb(44, 44, 118);
+
+}
+
+
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    height: 100%;
+    background-color: #F1F3F6;
+    line-height: 1.42857;
+}
+.container {
+    position: relative;
+    top: 6rem;
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+  .container {
+    position: relative;
+    top: 1rem;
+    padding: 20px 10px;
+    background-color: red;
+    /*background: #fff; */
+    text-align: center;
+  }
+}
+.containerlj {
+    position: relative;
+    top: 0rem;
+    background: #fff;
+    padding: 20px 10px; /*  padding: 30px 20px; */
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    left: 20%;
+    max-width: 800px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+     .containerlj {
+        position: relative;
+        top: 0rem;
+        max-width: 500px;
+        left: 12%;
+        padding: 10px 5px; /*   padding: 20px 10px; */
+        background: #fff;
+        text-align: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .containerlj {
+    position: relative;
+    top: 0rem;
+    max-width: 290px;
+    left: 12%;
+    padding: 10px 5px; /*  padding: 20px 10px; */
+    background: #fff;
+    text-align: center;
+  }
+}
+
+/* Container Fabrica */
+.container_fabrica{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+.containerfb {
+    position: relative;
+    /*top: 6rem; */
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    left: 20%;
+    max-width: 800px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+     .containerfb {
+        position: relative;
+        top: 1rem;
+        max-width: 800px;
+        left: 12%;
+        padding: 20px 10px;
+        background: #fff;
+        text-align: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .containerfb {
+    position: relative;
+    top: 1rem;
+    max-width: 290px;
+    left: 12%;
+    padding: 20px 10px;
+    background: #fff;
+    text-align: center;
+  }
+}
+
+/* Inicio empresa */
+.container-empresas{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+/*Inicio container marcas */
+.container-marcas{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+.containermarc {
+    position: relative;
+    top: 6rem;
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    left: 20%;
+    max-width: 800px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+     .containermarc {
+        position: relative;
+        top: 6rem;
+        max-width: 800px;
+        left: 12%;
+        padding: 20px 10px;
+        background: #fff;
+        text-align: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .containermarc {
+    position: relative;
+    top: 6rem;
+    max-width: 290px;
+    left: 12%;
+    padding: 20px 10px;
+    background: #fff;
+    text-align: center;
+  }
+}
+/* Fim container marcas */
+.container h1 {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 2px;
+    text-align: left;
+}
+
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 4px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #4a90e2;
+}
+
+.container form button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    background: linear-gradient(to right, #4a90e2, #50c9c3);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bolder;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.container form button:hover {
+    background: linear-gradient(to right, #50c9c3, #4a90e2);
+    transform: scale(1.02);
+}
+
+.footer {
+    margin-top: 24px;
+    sont-size: 14px;
+}
+
+.footer a {
+    color: #4a90e2;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+
+/* Caixa box mensagens */
+h2 {
+    text-align: center;
+}
+
+.alertMessage {
+    padding: 20px;
+    width: 85%;
+    font-size: 15px; /* era 20px */
+    margin: auto;
+    border-radius: 5px;
+    box-shadow: rgb(0 0 0 / 25%) 0px 5px 10px 2px;
+}
+
+.closeBtn {
+    float: right;
+    margin-left: 18px;
+    font-size: 30px;
+    line-height: 20px;
+    cursor: pointer;
+    transition: 0.4s;
+}
+.imagem_logo {
+    position: relative;
+    background-color: rgb(171, 176, 229);
+    left: 0%;    
+}
+
+.btnReset{
+    background: red;
+    color: white;
+    border-radius: 6px;
+    border: none;
+    padding: 2px 2px;
+    font-size: 20px;
+    /*box-shadow: rgb(0 0 0 / 25%) 0px 5px 10px 2px; */
+}
+
+/* teste fundo bloqueado */
+.container2{
+    visibility: hidden;
+    opacity: 0;
+    transition: visibility .6s, opacity .5s;
+}
+
+.container2:target{
+    visibility: visible;
+    opacity: 1;
+}
+/* Fundo inativo */
+.container2{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+.container3{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+.containerusu {
+    position: relative;
+    /*top: 6rem; */
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    left: 20%;
+    max-width: 800px;
+    text-align: center;
+}
+@media screen and (max-width: 1201px) {
+     .containerusu {
+        position: relative;
+        top: 1rem;
+        max-width: 800px;
+        left: 12%;
+        padding: 20px 10px;
+        background: #fff;
+        text-align: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .containerusu {
+    position: relative;
+    top: 1rem;
+    max-width: 290px;
+    left: 12%;
+    padding: 20px 10px;
+    background: #fff;
+    text-align: center;
+  }
+}
+
+
+.fechar{
+    font-size: 14px;
+    position: absolute;
+    right: 16px;
+    top: 6px;
+    padding: 4px;
+    text-decoration: none;
+    background: #dcdcdc;
+    color: #000;
+}
+.fechar:hover{
+    font-size: 18px;
+    position: absolute;
+    right: 16px;
+    top: 6px;
+    padding: 4px;
+    text-decoration: none;
+    background: #dcdcdc;
+    color: #00dd;
+    transition: 0.8s;
+}
+.fecharalt{
+    font-size: 14px;
+    position: absolute;
+    right: 16px;
+    top: 6px;
+    padding: 4px;
+    text-decoration: none;
+    background: #dcdcdc;
+    color: #000;
+}
+.fecharalt:hover{
+    font-size: 18px;
+    position: absolute;
+    right: 16px;
+    top: 6px;
+    padding: 4px;
+    text-decoration: none;
+    background: #dcdcdc;
+    color: #00dd;
+    transition: 0.8s;
+}
+.containertable{
+    width: 100%;
+}
+@media screen and (max-width: 480px) {
+    .containertable{
+        width: 80%;
+    }
+}
+.table {
+    margin-top: 2rem;
+    border-collapse: collapse;
+    border-spacing: 0;
+    width: 100%;
+    background-color: #fdfdfd;
+  }
+  @media screen and (max-width: 480px) {
+  /*@media(min-width: 300px) and (max-width: 900px){ */
+    .table {
+        margin-top: 8rem;
+        border-collapse: collapse;
+        border-spacing: 0;
+        width: 80%;
+        background-color: #f6f7fc;
+    }
+}
+th {
+    text-align: left;
+    padding: 10px;
+    font-size: 1rem;
+    color: while;
+  }
+  
+td {
+    text-align: left;
+    padding: 10px;
+    font-size: 1rem;
+}
+td a{
+    color: rgb(6, 6, 231);
+    font-size: 1rem;
+    text-decoration: none;
+}
+
+.thead{
+    background-color: #6A5ACD;
+    color: white;
+} 
+/* faz parte da table lojas */
+#box-busca {
+    display: block;
+    height: 50px;
+    float: right;
+    padding: 0;
+    position: relative;
+}
+.campo-busca {
+  font-size: 35px;
+  display: inline-block;
+  font-family: 'open_sansregular';
+  font-weight: 100;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  padding: 3px;
+  padding-right: 50px;
+  width: 0px;
+  height: 50px;
+  position: absolute;
+  top: 0;
+  right: 0px;
+  background: none;
+  z-index: 3;
+  transition: width .4s cubic-bezier(0.000, 0.795, 0.000, 1.000);
+  cursor: pointer;
+}
+.campo-busca:focus {
+    width: 350px; /* original = 600px */
+    z-index: 1;
+    cursor: text;
+    background-color: #007cff;
+    border-radius: 50px;
+    padding: 0 25px;
+}
+.btn-busca {
+    width: 58px;
+    height: 50px;
+    display: inline-block;
+    color: white;
+    font-weight: bold;
+    font-size: 1em;
+    float: right;
+    border: none;
+    border-radius: 50px;
+    position: absolute;
+    top: 0;
+    right: 8px;
+    z-index: 2;
+    cursor: pointer;
+    background: #4c4c4c;
+}
+.linkreset {
+    width: 58px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    color: rgb(237, 240, 224);
+    font-size: 1em;
+    font-weight: bold;
+    justify-content: center;
+    align-items: center;
+    float: right;
+    border: none;
+    border-radius: 50px;
+    position: absolute;
+    text-align: center;
+    top: 0;
+    right: 8px;
+    z-index: 6;
+    cursor: pointer;
+    background: #020949;
+}
+.btnAddloja{
+    position: absolute;
+    background-color: rgb(64, 64, 247);
+    color: white;
+    display: block;
+    width: 130px;
+    height: 35px;
+    padding: 8px 8px;
+    border-radius: 25px;
+    left: 210px;
+    text-align: center;
+
+}
+.btnAddloja:hover{
+    position: absolute;
+    display: block;
+    width: 130px;
+    height: 35px;
+    border-radius: 10px 10px;
+    background-color: rgb(6, 6, 117);
+    color: white;
+    cursor: pointer;
+    transition: all .3s;
+    left: 210px;
+}
+.btnAddfabrica{
+    position: absolute;
+    background-color: rgb(64, 64, 247);
+    color: white;
+    display: block;
+    width: 130px;
+    height: 35px;
+    padding: 8px 8px;
+    border-radius: 25px;
+    left: 210px;
+    text-align: center;
+
+}
+/* Botao Voltar do produto para menu */
+.btnVoltarfabrica{
+    position: absolute;
+    display: inline-block;
+    background-color: var(--vermelho-claro);
+    color: white;
+    padding: 6px 6px;
+    border-radius: 10px;
+    left: 350px;
+    margin-top: 4px;
+    text-decoration: none;
+    font-size: 10px;
+    text-align: center;
+}
+/* Botao Voltar/hover do produto para menu */
+.btnVoltarfabrica:hover{
+    position: absolute;
+    display: inline-block;
+    background-color: var(--vermelho);
+    color: white;
+    padding: 6px 6px;
+    border-radius: 10px;
+    left: 350px;
+    text-decoration: none;
+    font-size: 12px;
+    text-align: center;
+}
+.btnAddfabrica:hover{
+    position: absolute;
+    display: block;
+    width: 130px;
+    height: 35px;
+    border-radius: 10px 10px;
+    background-color: rgb(6, 6, 117);
+    color: white;
+    cursor: pointer;
+    transition: all .3s;
+    left: 210px;
+}
+
+.btnUpdateloja{
+    position: absolute;
+    background-color: rgb(64, 64, 247);
+    color: white;
+    display: block;
+    width: 130px;
+    height: 35px;
+    padding: 8px 8px;
+    border-radius: 25px;
+    left: 210px;
+    text-align: center;
+
+}
+.btnUpdateloja:hover{
+    position: absolute;
+    display: block;
+    width: 130px;
+    height: 35px;
+    border-radius: 10px 10px;
+    background-color: rgb(6, 6, 117);
+    color: white;
+    cursor: pointer;
+    transition: all .3s;
+    left: 210px;
+}
+
+.h2_listalojas{
+    position: absolute;
+    top: 95px;
+    margin-right: 340px;
+    color: rgb(49, 6, 49);
+    font-size: 1.6rem; 
+
+}
+.h2_listafabricas{
+    position: absolute;
+    top: 95px;
+    margin-right: 340px;
+    color: rgb(49, 6, 49);
+    font-size: 1.6rem; 
+
+}
+.h2_listausuarios{
+    position: absolute;
+    top: 95px;
+    margin-right: 340px;
+    color: rgb(49, 6, 49);
+    font-size: 1.5rem; 
+}
+.h2_listamarcas{
+    position: absolute;
+    top: 95px;
+    margin-right: 340px;
+    color: rgb(49, 6, 49);
+    font-size: 1.6rem;
+} 
+form .buscarr{
+    background-color: blue;
+    width: 100%;
+    height: 50%;
+    border-radius: 15px;
+}
+
+/* Exclusao de lojas */
+
+#exclui-lojas{
+    position: absolute;
+    border: 1px transparent;
+    border-radius: 10px;
+    background-color: var(--cinza-claro);
+    width: 50%;
+    height: 25%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);    
+}
+#exclui-lojas.texto-exclui{
+    position: relative;
+    background-color: var(--vermelho);
+    font-size: 2rem;
+    color: var(--branco);
+}
+
+#exclui-lojas .confirma_exclusao{
+    position: relative;
+    top: 2px;
+    font-size: 2.1rem;
+    color: var(--preto);
+}
+#exclui-lojas .nome-loja-excluir{
+    position: relative;
+    top: 32px;
+    left: 15px;
+    font-size: 1rem;
+    list-style: inside;
+    color: var(--violeta);
+}
+
+#exclui-lojas .btn-excluir{
+    position: absolute;
+    top: 120px;
+    left: 5px;
+    width: 90px;
+    height: 45px;
+    font-size: 1rem;
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--vermelho);
+    color: var(--branco);
+    box-shadow: 2px 2px 5px rgba(179, 235, 147, 0.3);
+    cursor: pointer;
+}
+#exclui-lojas .btn-excluir:hover{
+    background-color: var(--vermelho-claro);
+    transition: all 0.4s;
+}
+#exclui-lojas .btn-voltar{
+    position: absolute;
+    top: 120px;
+    left: 100px;
+    width: 90px;
+    height: 45px;
+    font-size: 1rem;
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--azul-escuro);
+    box-shadow: 2px 2px 5px rgba(248, 247, 247, 0.3);
+    text-decoration: none;
+    cursor: pointer;
+}
+#exclui-lojas .btn-voltar:hover{
+    background-color: var(--azul-medio);
+    transition: all 0.4s;
+
+}
+#exclui-lojas .btn-voltar a{
+    text-decoration: none;
+    color: var(--branco);
+}
+.btnex{
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    border: none;
+    color: var(--vermelho);
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.6;
+}
+.btnexcluiMarca{
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    border: none;
+    color: var(--vermelho);
+    cursor: pointer;
+    opacity: 0.8;
+}
+.form-exclui{
+    position: absolute;
+    background-color: #DCDCDC;
+}
+.eventoexcluir{
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.6;
+    color: var(--vermelho);
+}
+
+/* Função lendo... ao carregar pagina */
+/*  Created by: Truzz Blogg  */
+/*  Youtube Link: https://youtu.be/l7W5pHSr1w0  */
+
+
+/* CSS para el Preloader */
+.preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    animation: spinz 1.35s linear infinite;
+    width: 100%;
+    height: 100%;
+    /* background-color: #ffffff; */
+    background-color: #F6FBFD;       /* Change the background color here */
+    z-index: 100;
+  }
+  
+  .loader {
+    border: 16px solid #efeee8;
+    border-top: 16px solid #0032A0;  /* Change the preloader color here */
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    animation: spin 1.35s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -60px;
+    margin-left: -60px;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+      opacity:1;
+    }
+    50% {
+      transform: rotate(360deg);
+      opacity:1;
+    }
+    75% {
+      opacity:1;
+      transform: rotate(180deg);
+    }
+    100% {
+      transform: rotate(0deg);
+      opacity:0;
+    }
+  }
+  
+  @keyframes spinz {
+    0% {
+      opacity:1;
+    }
+    50% {
+      opacity:1;
+    }
+    75% {
+      opacity:1;
+    }
+    100% {
+      opacity:0;
+    }
+  }
+
+  .detalhe{
+    color: var(--verde);
+  }
+  .span_nomeloja{
+    color: var(--verde-escuro);
+  }
+  
+  /* Indica que o campo é obrigatório */
+  .cobrig{
+    font-size: 18px;
+    color: rgb(252, 13, 27);
+    margin-right: 2px;
+  }
+
+  /* Mostra nome do usuário na tela */
+  .rig{
+    position: absolute;
+    top: 18px;
+    padding: 2px;
+    right: 15px;
+  }
+  .rig .usuario_nome{
+    color: var(--vermelho-claro);
+  }
+  .rig .usuario_nome .nusuario{
+    color: var(--cinza-escuro);
+  }
+
+/*
+ form label{
+    font-size: 6px;
+    font-weight: bold;
+    color: var(--cinza-escuro);
+  }
+*/
+  .container-pp{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 0%;
+    z-index: 10;
+    background: rgba(0,0,0,.6);
+}
+
+
+.dropdown-menu{
+    background-color: var(--cinza);
+}
+
+.dropdown-item{
+    color: var(--preto);
+}
+
+
+
+
+/* ------------------------------------- */
+
+
+label.required:after {
+  content: ' *';
+  color: red;
+}
+
+.span-is-link {
+  cursor: pointer;
+}
+
+.link {
+  color: #007bff;
+}
+
+.ok {
+  color: green;
+}
+
+.no {
+  color: red;
+}
+
+tr.htmx-swapping td {
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.htmx-settling tr.deactivate td {
+  background: lightcoral;
+}
+
+.htmx-settling tr.activate td {
+  background: darkseagreen;
+}
+
+tr td {
+  transition: all 1.2s;
+}
+
+.deactivate {
+  text-decoration: line-through;
+}
+
+input[type=checkbox] {
+  /* Double-sized Checkboxes */
+  -ms-transform: scale(2);
+  -moz-transform: scale(2);
+  -webkit-transform: scale(2);
+  -o-transform: scale(2);
+  padding: 10px;
+}
+
+span.required:after {
+  content: "*";
+  color: red;
+} 
+
+#order{
+    margin-left: 28px;
+    font-size: 16px;
+    color: var(--preto);
+}
+.form-inline label{
+    margin-left: 28px;
+    font-size: 16px;
+    color: green;
+}
+/*

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .btn { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    .sucesso { color: green; font-weight: bold; }
+    .erro { color: red; font-weight: bold; }
+</style>
+
+   <h2>Gerador e Impressor de Senhas (Zebra TLP 2844 na LPT1)</h2>
+
+    <!-- Exibição de mensagens de sucesso ou erro do Django -->
+    {% if messages %}
+        {% for message in messages %}
+            <p class="{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+    
+<form method="POST">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 15px;">
+        <label for="zebra_selecionada" style="display: block; font-weight: bold; margin-bottom: 5px;">
+            Escolha em qual Zebra imprimir:
+        </label>
+        <select name="zebra_selecionada" id="zebra_selecionada" required style="padding: 5px; width: 250px;">
+            <option value="">-- Selecione a Impressora --</option>
+            {% for zebra in zebras %}
+                <option value="{{ zebra }}">{{ zebra }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label for="texto_senha" style="display: block; font-weight: bold; margin-bottom: 5px;">
+            Texto da Senha (Opcional):
+        </label>
+        <input type="text" name="texto_senha" id="texto_senha" style="padding: 5px; width: 242px;">
+    </div>
+
+    <button type="submit" style="padding: 8px 15px; background-color: #28a745; color: white; border: none; cursor: pointer;">
+        Imprimir Senha na Rede
+    </button>
+</form>
+
+{% if messages %}
+    <div style="margin-top: 20px;">
+        {% for message in messages %}
+            <div class="{{ message.tags }}" style="padding: 10px; border: 1px solid #ccc; margin-bottom: 5px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+
+    {% if senha_anterior %}
+        <p>Última senha processada: <strong>{{ senha_anterior }}</strong></p>
+    {% endif %}
+
+{% endblock %}

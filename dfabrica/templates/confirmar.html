@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}D.feito{% endblock %}
+
+{% block 'body' %}
+
+        
+        <section id="exclui-lojas">
+
+            {% include "parciais/_messagens.html" %}
+
+
+            <form class="form-exclui" action="" method="POST">{% csrf_token %}
+                <h2 class="texto-exclui">Exclusão de fábricas</h2>
+                <p class="confirma_exclusao">Confirma exclusão desta fábrica?</p>
+                <br>
+                <ul>
+                    <li class="nome-loja-excluir">{{ excluifb.id }} - {{ excluifb.razaosocial }}</li>
+                </ul>
+                <br>
+             
+                <input type="submit" value="Excluir" class="btn-excluir">
+                <button class="btn-voltar"><a href="{% url 'dfabrica:listfabrica' %}">Cancelar</a></button>
+            </form>
+        </section>
+
+    {% endblock %}

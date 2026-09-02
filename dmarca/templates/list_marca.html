@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lista de Marcas{% endblock %}
+
+{% block content %}
+
+<br>
+
+    <!-- Linha de Ações (Voltar + Busca + Adicionar) herdando o alinhamento nativo -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; width: 100%; font-family: sans-serif;">
+        
+        <!-- Bloco Esquerdo: Botão Voltar + Formulário de Busca -->
+        <div style="display: inline-flex; align-items: center; gap: 15px;">
+            
+            <!-- Botão Voltar para a Tela Principal (Dashboard) -->
+            <a href="/dashboard/" style="display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 15px; border: 1px solid #6c757d; border-radius: 4px; color: #6c757d; background-color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; cursor: pointer; gap: 5px;">
+                <svg xmlns="http://w3.org" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                </svg>
+                Voltar
+            </a>
+
+            <!-- Formulário de Busca -->
+            <form method="GET" action="{% url 'listmarca' %}" style="display: inline-flex; align-items: center; margin: 0; padding: 0;">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Buscar marca..." 
+                       style="padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px 0 0 4px; width: 220px; height: 38px; font-size: 14px; outline: none; box-sizing: border-box; background-color: #fff;">
+                
+                <button type="submit" style="background-color: #2b4cff; color: white; border: 1px solid #2b4cff; border-radius: 0 4px 4px 0; height: 38px; padding: 0 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-weight: bold;">
+                    <svg xmlns="http://w3.org" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 5px;">
+                      <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                    </svg>
+                    Buscar
+                </button>
+
+                {% if search_query %}
+                    <a href="{% url 'listmarca' %}" style="margin-left: 10px; color: #dc3545; text-decoration: none; font-size: 14px; font-weight: bold;">Limpar</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Botão Adicionar (Lado Direito) -->
+        <div>
+            <a href="{% url 'cadmarcas' %}" class="btnAddloja" style="display: inline-block !important; position: static !important; float: none !important; margin: 0 !important; padding: 8px 20px !important; border-radius: 4px !important; height: 38px !important; box-sizing: border-box !important; line-height: 22px !important; text-decoration: none !important; white-space: nowrap;">
+                + Adicionar
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabela do Sistema -->
+    <table class="table" style="width: 100%;"> 
+        <thead class="thead">
+            <tr>
+                <th>ID</th>
+                <th>Marca</th>
+                <th>Reservado</th>
+                <th>Reservado2</th>
+                <th>Ação</th>
+            </tr>
+        </thead> 
+        <tbody>
+            {% for list_marca in mr %}
+            <tr>
+                <td>{{ list_marca.id }}</td>
+                <td>
+                    <a href="{% url 'altmarcas' list_marca.id %}">{{ list_marca.nome_marca }}</a>
+                </td>
+                <td>{{ list_marca.reservado1|default_if_none:"" }}</td>
+                <td>{{ list_marca.reservado2|default_if_none:"" }}</td>
+                <td>
+                    <a href="{% url 'altmarcas' list_marca.id %}">Alterar</a>&nbsp;&nbsp;
+                    <a class="btnexcluiMarca" href="{% url 'excluimarca' list_marca.id %}">Excluir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 20px; color: #666;">Nenhuma marca encontrada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table> 
+
+    <!-- Bloco de Paginação Dinâmica (Herda o mesmo alinhamento interno) -->
+    {% if mr.has_other_pages %}
+    <div class="pagination-container" style="margin: 25px 0 10px 0; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: sans-serif; width: 100%;">
+        
+        {% if mr.has_previous %}
+            <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" style="padding: 6px 12px; border: 1px solid #2b4cff; border-radius: 4px; color: #2b4cff; text-decoration: none; font-size: 14px; background-color: #fff;">&laquo; Primeira</a>
+            <a href="?page={{ mr.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" style="padding: 6px 12px; border: 1px solid #2b4cff; border-radius: 4px; color: #2b4cff; text-decoration: none; font-size: 14px; background-color: #fff;">Anterior</a>
+        {% endif %}
+
+        <span style="padding: 6px 12px; background-color: #f1f3f5; border-radius: 4px; font-size: 14px; color: #333; border: 1px solid #dee2e6;">
+            Página <strong>{{ mr.number }}</strong> de <strong>{{ mr.paginator.num_pages }}</strong>
+        </span>
+
+        {% if mr.has_next %}
+            <a href="?page={{ mr.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" style="padding: 6px 12px; border: 1px solid #2b4cff; border-radius: 4px; color: #2b4cff; text-decoration: none; font-size: 14px; background-color: #fff;">Próxima</a>
+            <a href="?page={{ mr.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" style="padding: 6px 12px; border: 1px solid #2b4cff; border-radius: 4px; color: #2b4cff; text-decoration: none; font-size: 14px; background-color: #fff;">Última &raquo;</a>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

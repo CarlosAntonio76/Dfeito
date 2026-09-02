@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Usuários{% endblock %}
+
+{% block content %}
+
+
+<br>
+<h2 class="h2_listausuarios">Lista de usuários</h2>
+<a href="#abrirModalUsuario" class="btnAddloja">+Adicionar</a>
+
+<!-- https://github.com/opencodigos/DjangoProjeto1-BlogSimples -->
+
+
+<!-- ##################################################################################### -->
+
+    <div id="box-busca">
+        <form class="buscarr" action="{% url 'listusuarios' %}" method="GET">
+                                  
+          <input class="campo-busca" name="busca" type="text" value="{{request.GET.busca}}" placeholder="Faça sua busca">
+           {% if request.GET.busca %}
+             <a class="linkreset" href="{% url 'listusuarios' %}">Reset</a>
+           {% endif %}
+
+          <button type="submit" class="btn-busca"> <i class="icon icon-search"></i>Buscar</button> 
+        </form>
+    </div><br>
+
+    <div class="containertable">
+
+        <table class="table"> 
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                </tr>
+            </thead> 
+            <tbody>
+                {% for list_usuario in list_usuarios %}
+                <tr>
+                    <td>
+                        {{ list_usuario.id }}
+                    </td>
+                    <td>
+                        <a href="#"> {{ list_usuario.username }}</a>
+                    </td>
+                    <td>{{ list_usuario.first_name }}</td>
+                    <td>{{ list_usuario.email }}</td>
+
+                    <td>
+                        <a href="#">Detalhes</a>&nbsp;&nbsp;
+                        <a href="{% url 'alterausuario' %}">Alterar</a>&nbsp;&nbsp;
+                        <a class="eventoexcluir" href="#">Excluir</a>
+                    </td>
+                
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table> 
+    </div>
+
+
+<!--  MODAL CADASTRO DE USUARIOS -->
+     <div class="container2" id="abrirModalUsuario">
+        <div class="containerusu">
+
+             {% if messages %}
+                    {% for message in messages %}
+                    <div class="alertMessage {{message.tags}}">
+                        <span class="closeBtn" onclick="this.parentElement.style.display='none';">×</span>
+                        <strong>Mensagem.</strong> {{ message }}
+                    </div>              
+                    {% endfor %}
+                {% endif %}
+
+            <h1>Bem-vindo</h1>
+            <p class="subtitle">Faça seu cadastro</p>
+            <form action="{% url 'cadusuario' %}" method="POST" class="formCadusuario"> {% csrf_token %}
+                 <a href="#" class="fechar">X</a>
+                <div class="form-group">
+                    <label for="nomeusuario">Usuário</label>
+                    <input type="text" name="nomeusuario" id="email" placeholder="Digite nome do usuário" required />
+                </div>
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" name="email" id="password" placeholder="Digite seu e-mail" required />
+                </div>
+                <div class="form-group">
+                    <label for="passaword">Senha</label>
+                    <input type="password" name="senhausuario" id="password" placeholder="Digite sua senha" required />
+                </div>
+                 <div class="form-group">
+                    <label for="passaword">Repita a Senha</label>
+                    <input type="password" name="confirmar_senha" id="password" placeholder="Repita sua senha" required />
+                </div>
+                <button type="submit">Salvar</button>
+            </form>
+            {% if user.is_authenticated %}
+            <div class="footer">
+                <p>Usuário logado: {{ user }} - Deus seja louvado!</p>
+            </div>
+            {% else %}
+            <div class="footer">
+                <p>Já tenho uma conta. <a href="{% url 'logar' %}">Logar</a></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}

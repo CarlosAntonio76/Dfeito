@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dashboard Dinâmico</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.card { padding: 12px; background: #fff; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);}
+.cards-top { display:flex; gap:12px; }
+.card-ind { flex:1; text-align:center; padding: 16px; }
+</style>
+</head>
+<body>
+<h1>Dashboard</h1>
+
+
+<!-- FILTROS -->
+<form id="filterForm">
+<select name="empresa">
+<option value="">Todas Empresas</option>
+{% for e in empresas %}
+<option value="{{ e.id }}">{{ e.razaosocial }}</option>
+{% endfor %}
+</select>
+
+
+<select name="fabrica">
+<option value="">Todas Fábricas</option>
+{% for f in fabricas %}
+<option value="{{ f.id }}">{{ f.razaosocial }}</option>
+{% endfor %}
+</select>
+
+
+<select name="marca">
+<option value="">Todas Marcas</option>
+{% for m in marcas %}
+<option value="{{ m.id }}">{{ m.nome_marca }}</option>
+{% endfor %}
+</select>
+
+
+<input type="date" name="data_ini">
+<input type="date" name="data_fim">
+
+
+<button type="button" id="applyFilters">Aplicar</button>
+<button type="button" id="clearFilters">Limpar</button>
+</form>
+
+
+<!-- CARDS -->
+<div class="cards-top" style="margin-top:16px; margin-bottom:24px;">
+<div class="card card-ind"> <h4>Total Itens</h4> <div id="card_total_itens">-</div> </div>
+<div class="card card-ind"> <h4>Fábricas</h4> <div id="card_total_fabricas">-</div> </div>
+<div class="card card-ind"> <h4>Marcas</h4> <div id="card_total_marcas">-</div> </div>
+<div class="card card-ind"> <h4>Empresas</h4> <div id="card_total_empresas">-</div> </div>
+</div>
+
+
+<!-- EXPORT -->
+<div style="margin-bottom:12px;">
+<button id="export_csv">Exportar CSV</button>
+<button id="export_xlsx">Exportar Excel</button>
+<button id="export_pdf">Exportar PDF</button>
+</div>
+
+
+<!-- GRAFICO
+
+    <div class="grid">
+        <!-- Gráfico 1 -->
+        <div class="card">
+            <h3>Itens Lançados por Empresa</h3>
+            <canvas id="graficoEmpresa"></canvas>
+        </div>
+
+        <!-- Gráfico 2 -->
+        <div class="card">
+            <h3>Itens Lançados por Fábrica</h3>
+            <canvas id="graficoFabrica"></canvas>
+        </div>
+
+        <!-- Gráfico 3 -->
+        <div class="card">
+            <h3>Itens Lançados por Marca</h3>
+            <canvas id="graficoMarca"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // --- Empresa ---
+        new Chart(document.getElementById('graficoEmpresa'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels_empresa|safe }},
+                datasets: [{
+                    label: 'Total',
+                    data: {{ valores_empresa|safe }},
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+        // --- Fábrica ---
+        new Chart(document.getElementById('graficoFabrica'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels_fabrica|safe }},
+                datasets: [{
+                    label: 'Total',
+                    data: {{ valores_fabrica|safe }},
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+        // --- Marca ---
+        new Chart(document.getElementById('graficoMarca'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels_marca|safe }},
+                datasets: [{
+                    label: 'Total',
+                    data: {{ valores_marca|safe }},
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+    </script>
+
+</body>
+</html>

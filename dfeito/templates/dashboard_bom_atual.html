@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block 'body' %}
+
+<div class="container-fluid mt-3">
+
+    <!-- FILTROS -->
+    <div class="card bg-dark text-light shadow-sm border-0 mb-3">
+        <div class="card-body py-3">
+            <form id="form-filtros" class="row g-2">
+
+                <div class="col-md-2">
+                    <label class="form-label small">Empresa</label>
+                    <select name="empresa" class="form-select form-select-sm">
+                        <option value="">Todas</option>
+                        {% for e in empresas %}
+                            <option value="{{ e.id }}">{{ e.razaosocial }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Fábrica</label>
+                    <select name="fabrica" class="form-select form-select-sm">
+                        <option value="">Todas</option>
+                        {% for f in fabricas %}
+                            <option value="{{ f.id }}">{{ f.razaosocial }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Marca</label>
+                    <select name="marca" class="form-select form-select-sm">
+                        <option value="">Todas</option>
+                        {% for m in marcas %}
+                            <option value="{{ m.id }}">{{ m.nome_marca }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Data Inicial</label>
+                    <input type="date" name="data_ini" class="form-control form-control-sm">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Data Final</label>
+                    <input type="date" name="data_fim" class="form-control form-control-sm">
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Aplicar Filtros</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- CARDS -->
+    <div id="area-cards" class="mb-3">
+        {% include 'parciais/cards.html' %}
+    </div>
+
+    <!-- GRÁFICOS -->
+    <div id="area-graficos">
+        {% include 'parciais/graficos.html' %}
+    </div>
+
+</div>
+
+<!-- Include Chart.js BEFORE our scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- ===== CSS (mantém visual premium e responsivo) ===== -->
+<style>
+/* Scroll vertical somente */
+#area-graficos { max-height: 72vh; overflow-y: auto; overflow-x: hidden; padding-right:8px; }
+#area-graficos::-webkit-scrollbar{ width:8px }
+#area-graficos::-webkit-scrollbar-thumb{ background:#444; border-radius:6px }
+
+/* Grid responsivo 3/2/1 */
+.graficos-grid { display:grid; grid-template-columns: repeat(3, minmax(260px,1fr)); gap:18px; }
+@media (max-width:992px){ .graficos-grid{ grid-template-columns:repeat(2,1fr) } }
+@media (max-width:600px){ .graficos-grid{ grid-template-columns:1fr } }
+
+/* Chart card look + subtle animated border */
+.chart-card{ position:relative; background:#171818; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); overflow:hidden; }
+.chart-card::before{ content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(90deg,#00c6ff22,#7b2ff722,#ff006622); background-size:200% 200%; z-index:0; opacity:0.06; animation:flow 6s linear infinite }
+.chart-card > *{ position:relative; z-index:2 }
+@keyframes flow{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+.chart-title{ color:#e1e1e1; text-align:center; font-weight:600; margin-bottom:8px }
+.chart-card canvas{ width:100% !important; height:170px !important }
+
+/* Ensure canvas is above the pseudo border but below overlay effects if needed */
+.chart-card canvas { position: relative; z-index:1; }
+
+/* Tooltip container (DOM tooltips if used) - keep behind border (option B) */
+.chart-tooltip-dom {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1; /* below chart-card > * (which are z-index:2) if needed */
+}
+</style>
+
+<!-- ===== JS: Chart helpers, render + AJAX organized ===== -->
+<script>
+// ---------- Helpers ----------
+function safeArray(x){ return Array.isArray(x) ? x : []; }
+function palette(){ return ["#ff4d6d","#00bbf9","#00f5d4","#f15bb5","#9b5de5","#ffa600"] }
+
+// create chart factory (premium features included)
+function createPremiumBarChart(canvas, labels, values, title){
+    if(!canvas) return null;
+    const colors = palette();
+    return new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: safeArray(labels),
+            datasets: [{
+                label: title,
+                data: safeArray(values),
+                backgroundColor: safeArray(labels).map((_,i)=> colors[i%colors.length]+"cc"),
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 900, easing: 'easeOutBack' },
+            transitions: { active: { animation: { duration: 300, easing: 'easeOutQuad' } } },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    enabled: true,
+                    // keep tooltip inside chart area to avoid overlapping border
+                    position: 'nearest',
+                    yAlign: 'center',
+                    xAlign: 'center',
+                    backgroundColor: '#000',
+                    titleColor: '#fff',
+                    bodyColor: '#eee',
+                    padding: 8,
+                    // small caret size so tooltip stays inside
+                    caretSize: 6
+                }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#bbb' } },
+                y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#bbb' } }
+            },
+            hover: { mode: 'nearest', intersect: false },
+            onHover: (e, items) => {
+                if(e && e.native) e.native.target.style.cursor = items.length ? 'pointer' : 'default';
+            }
+        },
+        plugins: [
+            // Plugin: draw glow/pulse BEFORE the tooltip is drawn,
+            // so the tooltip isn't covered by the glow (fixes text behind bars).
+            {
+                id: 'glowPulseBefore',
+                beforeDraw(chart) {
+                    const ctx = chart.ctx;
+                    const active = chart.getActiveElements();
+                    if (active.length) {
+                        const el = active[0].element;
+                        ctx.save();
+                        // draw a subtle glow below (using destination-over to keep it behind the bar)
+                        ctx.globalCompositeOperation = 'destination-over';
+                        ctx.shadowColor = '#ffffff33';
+                        ctx.shadowBlur = 18;
+                        const x = el.x - el.width/2;
+                        const y = el.y;
+                        const w = el.width;
+                        const h = el.base - el.y;
+                        // draw a translucent rect behind the bar (gives glow depth without covering tooltip)
+                        ctx.fillStyle = el.options.backgroundColor || 'rgba(255,255,255,0.08)';
+                        ctx.fillRect(x, y, w, h);
+                        ctx.restore();
+                    }
+                }
+            },
+            // Small plugin to pulse the parent container (visual effect)
+            {
+                id: 'pulseParent',
+                afterEvent(chart, args) {
+                    const event = args.event;
+                    if (event.type === 'mousemove') {
+                        const active = chart.getActiveElements();
+                        const parent = chart.canvas.parentElement;
+                        if (active.length && parent) {
+                            parent.style.transition = 'transform .18s ease';
+                            parent.style.transform = 'scale(1.01)';
+                            clearTimeout(parent._t);
+                            parent._t = setTimeout(()=> parent.style.transform = 'scale(1)', 220);
+                        }
+                    }
+                }
+            }
+        ]
+    });
+}
+
+// ---------- renderGraficos (safe) ----------
+function renderGraficos(data){
+    data = data || {};
+
+    // destroy previous charts
+    document.querySelectorAll('canvas').forEach(c=>{
+        if(c._chart){
+            try{ c._chart.destroy(); }catch(e){ /* ignore */ }
+            delete c._chart;
+        }
+    });
+
+    const configs = [
+        ['graf_empresa', data.labels_empresa||[], data.valores_empresa||[], 'Itens por Empresa'],
+        ['graf_fabrica', data.labels_fabrica||[], data.valores_fabrica||[], 'Itens por Fábrica'],
+        ['graf_marca', data.labels_marca||[], data.valores_marca||[], 'Itens por Marca'],
+        ['graf_media_fabrica', data.labels_media_fabrica||[], data.valores_media_fabrica||[], 'Média / Fábrica'],
+        ['graf_media_marca', data.labels_media_marca||[], data.valores_media_marca||[], 'Média / Marca']
+    ];
+
+    configs.forEach(([id, labels, vals, title])=>{
+        const canvas = document.getElementById(id);
+        if(!canvas) return;
+        try{ canvas._chart = createPremiumBarChart(canvas, labels, vals, title); }
+        catch(err){ console.warn('chart create err', id, err); }
+    });
+}
+
+// ---------- inicialização e AJAX ----------
+document.addEventListener('DOMContentLoaded', ()=>{
+    // 1) dados iniciais vindos do contexto (usando escapejs no template)
+    try{
+        const inicial = JSON.parse(`{{ contexto_graficos_json|escapejs }}`);
+        // map safe keys (compat com várias convenções)
+        const data = {
+            labels_empresa: inicial.labels_empresa || inicial.labelsEmpresa || [],
+            valores_empresa: inicial.valores_empresa || inicial.valoresEmpresa || [],
+            labels_fabrica: inicial.labels_fabrica || inicial.labelsFabrica || [],
+            valores_fabrica: inicial.valores_fabrica || inicial.valoresFabrica || [],
+            labels_marca: inicial.labels_marca || inicial.labelsMarca || [],
+            valores_marca: inicial.valores_marca || inicial.valoresMarca || [],
+            labels_media_fabrica: inicial.labels_media_fabrica || inicial.labelsMediaFabrica || inicial.labels_media_fabrica || [],
+            valores_media_fabrica: inicial.valores_media_fabrica || inicial.valoresMediaFabrica || inicial.valores_media_fabrica || [],
+            labels_media_marca: inicial.labels_media_marca || inicial.labelsMediaMarca || inicial.labels_media_marca || [],
+            valores_media_marca: inicial.valores_media_marca || inicial.valoresMediaMarca || inicial.valores_media_marca || []
+        };
+        renderGraficos(data);
+    } catch(e){
+        console.warn('Dados iniciais dos gráficos inválidos ou ausentes', e);
+    }
+
+    // 2) filtros (AJAX)
+    const form = document.getElementById('form-filtros');
+    if(form){
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            const params = new URLSearchParams(new FormData(this)).toString();
+
+            // atualiza cards via AJAX
+            fetch("{% url 'dashboard_cards_ajax' %}?"+params)
+                .then(r=>r.json())
+                .then(d=>{
+                    document.getElementById('area-cards').innerHTML = d.html;
+                }).catch(err=>console.warn('cards fetch',err));
+
+            // atualiza graficos via AJAX
+            fetch("{% url 'dashboard_graficos_ajax' %}?"+params)
+                .then(r=>r.json())
+                .then(d=>{
+                    // atualiza parcial dos gráficos (HTML) se houver
+                    if(d.html){
+                        document.getElementById('area-graficos').innerHTML = d.html;
+                    }
+                    // normaliza chaves do JSON para render
+                    const newData = {
+                        labels_empresa: d.labels_empresa || d.labelsEmpresa || [],
+                        valores_empresa: d.valores_empresa || d.valoresEmpresa || [],
+                        labels_fabrica: d.labels_fabrica || d.labelsFabrica || [],
+                        valores_fabrica: d.valores_fabrica || d.valoresFabrica || [],
+                        labels_marca: d.labels_marca || d.labelsMarca || [],
+                        valores_marca: d.valores_marca || d.valoresMarca || [],
+                        labels_media_fabrica: d.labels_media_fabrica || d.labelsMediaFabrica || [],
+                        valores_media_fabrica: d.valores_media_fabrica || d.valoresMediaFabrica || [],
+                        labels_media_marca: d.labels_media_marca || d.labelsMediaMarca || [],
+                        valores_media_marca: d.valores_media_marca || d.valoresMediaMarca || []
+                    };
+                    // re-render após injetar HTML
+                    renderGraficos(newData);
+                }).catch(err=>console.warn('graficos fetch',err));
+        });
+    }
+});
+</script>
+
+{% endblock %}

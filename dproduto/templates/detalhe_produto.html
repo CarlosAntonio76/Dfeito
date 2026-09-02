@@ -1,0 +1,500 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- TÍTULO -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h1 class="fw-bold mb-1">
+                {{ produto.descricao }}
+            </h1>
+
+            <p class="text-muted mb-0">
+
+                Código:
+                <strong>{{ produto.codprod }}</strong>
+
+                {% if produto.referencia %}
+                    | Ref:
+                    <strong>{{ produto.referencia }}</strong>
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="{% url 'listproduto' %}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+                Voltar
+
+            </a>
+
+            <a href="#"
+               class="btn btn-warning">
+
+                <i class="bi bi-pencil"></i>
+                Editar
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Estoque
+                    </div>
+
+                    <h2 class="text-success fw-bold">
+
+                        {{ estoque }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Ocorrências
+                    </div>
+
+                    <h2 class="text-primary fw-bold">
+
+                        {{ ocorrencias }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Preço Compra
+                    </div>
+
+                    <h4 class="fw-bold">
+
+                        R$ {{ produto.precoc }}
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Preço Venda
+                    </div>
+
+                    <h4 class="fw-bold text-success">
+
+                        R$ {{ produto.precov }}
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- DADOS PRODUTO -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-dark text-white">
+
+            Informações do Produto
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Código:</strong><br>
+
+                    {{ produto.codprod }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Referência:</strong><br>
+
+                    {{ produto.referencia }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Marca:</strong><br>
+
+                    {{ produto.marca.nome_marca }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Fábrica:</strong><br>
+
+                    {{ produto.fabrica.razaosocial }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Cor:</strong><br>
+
+                    {{ produto.cor }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Tamanho:</strong><br>
+
+                    {{ produto.tamanho }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Unidade:</strong><br>
+
+                    {{ produto.get_unidade_display }}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Empresa:</strong><br>
+
+                    {{ produto.empresa.razaosocial }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HISTÓRICO -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-dark text-white">
+
+            Histórico de Defeitos
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Pedido</th>
+
+                        <th>Data</th>
+
+                        <th>Quantidade</th>
+
+                        <th>Motivo</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in historico %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ item.pedido.numero }}
+
+                        </td>
+
+                        <td>
+
+                            {{ item.pedido.data_lancamento|date:"d/m/Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="badge bg-danger">
+
+                                {{ item.quantidade }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ item.motivo }}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.status == 'NA' %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Na Loja
+                                </span>
+
+                            {% elif item.status == 'EV' %}
+
+                                <span class="badge bg-primary">
+                                    Enviado
+                                </span>
+
+                            {% elif item.status == 'BX' %}
+
+                                <span class="badge bg-success">
+                                    Baixado
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5" class="text-center py-4">
+
+                            Nenhum defeito encontrado.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- 15/06/2026 novo -->
+<hr class="my-5">
+
+<div class="row">
+
+    <!-- RESUMO -->
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-primary text-white">
+
+                Resumo Estatístico
+
+            </div>
+
+            <div class="card-body">
+
+                <p>
+
+                    <strong>Total Defeitos:</strong>
+
+                    {{ total_defeitos }}
+
+                </p>
+
+                <p>
+
+                    <strong>Ocorrências:</strong>
+
+                    {{ ocorrencias }}
+
+                </p>
+
+                <p>
+
+                    <strong>Último Defeito:</strong>
+
+                    {% if ultimo_defeito %}
+
+                        {{ ultimo_defeito.pedido.data_lancamento|date:"d/m/Y" }}
+
+                    {% else %}
+
+                        -
+
+                    {% endif %}
+
+                </p>
+
+                <p>
+
+                    <strong>Motivo Principal:</strong>
+
+                    {% if motivo_principal %}
+
+                        {{ motivo_principal.motivo__motivo }}
+
+                    {% else %}
+
+                        -
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TOP MOTIVOS -->
+
+    <div class="col-md-8">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-danger text-white">
+
+                Top Motivos de Defeito
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-striped mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Motivo</th>
+
+                            <th class="text-end">
+
+                                Quantidade
+
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for m in motivos %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ m.motivo__motivo }}
+
+                            </td>
+
+                            <td class="text-end">
+
+                                {{ m.total }}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="2" class="text-center">
+
+                                Nenhum registro encontrado
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

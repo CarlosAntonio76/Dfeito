@@ -1,0 +1,52 @@
+{% load static %}
+
+
+{% block 'body' %}
+
+<!--
+<script src="https://code.jquery.com/jquery.min.js"></script>
+<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+-->
+
+<script>
+$(function() {
+  var alertMessage = $('div.alertMessage[auto-close]');
+  alertMessage.each(function() {
+    var that = $(this);
+    var time_period = that.attr('auto-close');
+    setTimeout(function() {
+      that.alert('close');
+    }, time_period);
+  });
+});
+
+</script>
+
+{% if messages %}
+ {% for message in messages %}
+    
+    <div id="moo" class="alertMessage {{message.tags}} alert-dismissible" role="alert" auto-close="5000">
+       <span class="closeBtn" onclick="this.parentElement.style.display='none';">×</span>
+      </button>
+       <strong>Mensagem.</strong> {{ message }}
+    </div>
+
+  {% endfor %}
+{% endif %}
+
+
+
+<!--
+
+{% if messages %}
+  {% for message in messages %}
+  <div class="alertMessage {{message.tags}}">
+    <span class="closeBtn" onclick="this.parentElement.style.display='none';">×</span>
+    <strong>Mensagem.</strong> {{ message }}
+  </div>              
+  {% endfor %}
+{% endif %}
+-->
+
+{% endblock %}

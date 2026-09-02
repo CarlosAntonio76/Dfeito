@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+<!-- Descontinuado em 11/07/2026 - agora um backup -->
+<div class="conta">
+<!-- <div class="container_b mt-4"> -->
+    <h2>Controle No. {{ pedido.numero }}</h2>
+
+    <p><strong>Empresa:</strong> {{ pedido.empresa }}</p>
+    <p><strong>Data:</strong> {{ pedido.data_lancamento|date:"d/m/Y H:i" }}</p>
+    <p><strong>Usuário:</strong> {{ pedido.usuario.first_name }}</p>
+
+    <table class="table table-bordered align-middle mt-3">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 5%;">Código</th>
+                <th style="width: 40%;">Produto</th>
+                <th style="width: 15%;">Quantidade</th>
+                <th style="width: 15%;">Preço</th>
+                <th style="width: 15%;">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in pedido.itens.all %}
+                <tr>
+                    <td>{{ item.produto.codprod }}</td>
+                    <td>{{ item.produto.descricao }}</td>
+                    <td>{{ item.quantidade|floatformat:2 }}</td>
+                    <td>R$ {{ item.preco|floatformat:2 }}</td>
+                    <td>R$ {{ item.subtotal|floatformat:2 }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h4 class="mt-3">Total: R$ {{ pedido.total|floatformat:2 }}</h4>
+
+    <a href="{% url 'dlancar:criar_pedido' %}" class="btn btn-success mt-3">Novo Defeito</a>
+    <a href="{% url 'dlancar:lista_defeitos' %}" class="btn btn-secondary mt-3">Listagem</a>
+
+    <a href="{% url 'dlancar:exportar_defeito_pdf' pedido.pk %}" class="btn btn-primary mt-3">Gerar PDF</a>
+    <a href="{% url 'dlancar:editar_pedido' pedido.pk %}" class="btn btn-warning mt-3">Editar Pedido</a>
+
+</div>
+
+
+{% endblock %}

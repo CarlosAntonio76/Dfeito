@@ -1,0 +1,22 @@
+{% load widget_tweaks %}
+
+<div id="item-{{ forloop.counter0 }}" class="form-group">
+
+  <div class="form-group">
+    {% render_field order_item_form.controle data-field='controle' %}
+
+    <label>{{ order_item_form.produto.label }}</label>
+    {% render_field order_item_form.produto class="form-control" hx-get="../product/price/" hx-target="#id_precoc" hx-swap="outerHTML" data-field='produto' %}
+
+    <label>{{ order_item_form.qtde_defeito.label }}</label>
+    {% render_field order_item_form.qtde_defeito class="form-control" data-field='qtde_defeito' %}
+
+    <label>{{ order_item_form.precoc.label }}</label>
+    {% render_field order_item_form.precoc class="form-control" data-field='precoc' %}
+  </div>
+
+  <span class="span-is-link no ml-2" onclick="removeRow()">
+    <i class="fa fa-times fa-lg"></i>
+  </span>
+
+</div>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard 3 para 2</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        /* Grid Container */
+        .dashboard {
+            display: grid;
+            gap: 20px;
+            /* Default: 3 colunas em telas grandes */
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .chart-placeholder {
+            height: 200px;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #495057;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        /* MEDIA QUERY: Quando a tela for menor que 900px, muda para 2 colunas */
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Opcional: Tela bem pequena (mobile), muda para 1 coluna */
+        @media (max-width: 600px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h2 style="text-align: center;">Meu Dashboard</h2>
+    
+    <div class="dashboard">
+        <div class="card">
+            <h3>Gráfico 1</h3>
+            <div class="chart-placeholder">Pizza</div>
+        </div>
+        <div class="card">
+            <h3>Gráfico 2</h3>
+            <div class="chart-placeholder">Linha</div>
+        </div>
+        <div class="card">
+            <h3>Gráfico 3</h3>
+            <div class="chart-placeholder">Barra</div>
+        </div>
+    </div>
+
+</body>
+</html>

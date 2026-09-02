@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de produtos com defeito</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-5 p-4 bg-white rounded shadow-sm" style="max-width: 800px;">
+    <h4 class="mb-4 text-center text-primary">Relatório de Itens de Pedidos</h4>
+
+    {% if mensagem %}
+        <div class="alert alert-warning text-center">{{ mensagem }}</div>
+    {% endif %}
+
+    <form method="get" action="{% url 'dlancar:relatorio_itens_pedidos' %}" target="_blank">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Empresa</label>
+                <select name="empresa" class="form-select">
+                    <option value="">Todas</option>
+                    {% for e in empresas %}
+                        <option value="{{ e.id }}">{{ e.razaosocial }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Usuário</label>
+                <select name="usuario" class="form-select">
+                    <option value="">Todos</option>
+                    {% for u in usuarios %}
+                        <option value="{{ u.id }}">{{ u.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Marca</label>
+                <select name="marca" class="form-select">
+                    <option value="">Todas</option>
+                    {% for m in marcas %}
+                        {% if m %}
+                        <option value="{{ m.id }}">{{ m.nome_marca }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Fábrica</label>
+                <select name="fabrica" class="form-select">
+                    <option value="">Todas</option>
+                    {% for f in fabricas %}
+                        {% if f %}
+                        <option value="{{ f.id }}">{{ f.razaosocial }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Data Inicial</label>
+                <input type="date" name="data_inicio" class="form-control">
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Data Final</label>
+                <input type="date" name="data_fim" class="form-control">
+            </div>
+        </div>
+
+        <input type="hidden" name="gerar" value="1">
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-danger px-4">Gerar PDF</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

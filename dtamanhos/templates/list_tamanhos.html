@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Tamanhos{% endblock %}
+
+{% block content %}
+
+<div style="padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    
+    <!-- Cabeçalho e Botão Adicionar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="color: #333; margin: 0; font-size: 24px; font-weight: 600;">Lista de Tamanhos</h2>
+        <a href="{% url 'cadtam' %}" style="background-color: #2563eb; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;">
+            <span>+</span> Adicionar
+        </a>
+    </div>
+
+    <!-- Mensagens de feedback -->
+    <div class="msg" style="margin-bottom: 20px;">
+        {% include "parciais/_messagens.html" %}
+    </div>
+
+    <!-- Barra de busca corrigida -->
+    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
+        <form action="{% url 'listtam' %}" method="GET" style="display: flex; gap: 10px; width: 100%;">
+            <input name="busca" type="search" value="{{ request.GET.busca }}" placeholder="Faça sua busca..." style="flex: 1; padding: 10px 15px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; font-size: 14px; min-width: 200px;">
+            {% if request.GET.busca %}
+                <a href="{% url 'listtam' %}" style="color: #64748b; text-decoration: none; font-size: 14px; display: flex; align-items: center; padding: 0 10px;">Limpar</a>
+            {% endif %}
+            <button type="submit" style="background-color: #0f172a; color: white; border: none; padding: 10px 25px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap;">
+                Buscar
+            </button> 
+        </form>
+    </div>
+
+    <!-- Tabela Moderna -->
+    <div class="containertable" style="background: white; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);">
+        <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;"> 
+            <thead class="thead" style="background-color: #f1f5f9; border-bottom: 2px solid #e2e8f0;">
+                <tr>
+                    <th style="padding: 14px 20px; color: #475569; font-weight: 600; width: 80px;">ID</th>
+                    <th style="padding: 14px 20px; color: #475569; font-weight: 600;">Tamanho</th>
+                    <th style="padding: 14px 20px; color: #475569; font-weight: 600;">Reservado</th>
+                    <th style="padding: 14px 20px; color: #475569; font-weight: 600; text-align: right; width: 180px;">Ações</th>
+                </tr>
+            </thead>             
+            <tbody>
+                {% for list_tam in lst %}
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 14px 20px; color: #64748b;">{{ list_tam.id }}</td>
+                    <td style="padding: 14px 20px; font-weight: 500;">
+                        <a href="{% url 'alttam' list_tam.id %}" style="color: #2563eb; text-decoration: none;">{{ list_tam.tamanho }}</a>
+                    </td>
+                    <td style="padding: 14px 20px; color: #64748b;">{{ list_tam.reservado1 }}</td>
+                    <td style="padding: 14px 20px; text-align: right; display: flex; justify-content: flex-end; gap: 15px;">
+                        <a href="{% url 'alttam' list_tam.id %}" style="color: #059669; text-decoration: none; font-size: 14px; font-weight: 500;">Alterar</a>
+                        <a class="btnexcluiMarca" href="{% url 'excluitamanho' list_tam.id %}" onclick="return confirm('Deseja realmente excluir este tamanho?')" style="color: #dc2626; text-decoration: none; font-size: 14px; font-weight: 500;">Excluir</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 30px; color: #94a3b8;">Nenhum tamanho encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table> 
+    </div>
+
+    <!-- Componente de Paginação Visual -->
+    {% if lst.has_other_pages %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 10px 5px;">
+        <span style="color: #64748b; font-size: 14px;">
+            Página <strong>{{ lst.number }}</strong> de {{ lst.paginator.num_pages }}
+        </span>
+        
+        <div style="display: flex; gap: 5px;">
+            {% if lst.has_previous %}
+                <a href="?page=1{% if request.GET.busca %}&busca={{ request.GET.busca }}{% endif %}" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #334155; font-size: 14px; background: white;">&laquo; Primeira</a>
+                <a href="?page={{ lst.previous_page_number }}{% if request.GET.busca %}&busca={{ request.GET.busca }}{% endif %}" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #334155; font-size: 14px; background: white;">Anterior</a>
+            {% endif %}
+
+            {% if lst.has_next %}
+                <a href="?page={{ lst.next_page_number }}{% if request.GET.busca %}&busca={{ request.GET.busca }}{% endif %}" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #334155; font-size: 14px; background: white;">Próxima</a>
+                <a href="?page={{ lst.paginator.num_pages }}{% if request.GET.busca %}&busca={{ request.GET.busca }}{% endif %}" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #334155; font-size: 14px; background: white;">Última &raquo;</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block 'body' %}
+
+ 
+
+  <h2>Pedido #{{ defeito.controle }}</h2>
+  <p><strong>Data:</strong> {{ defeito.data_lancamento|date:"d/m/Y H:i" }}</p>
+
+  <h4>Itens</h4>
+  <table class="table table-bordered table-striped">
+    <thead class="table-light">
+      <tr>
+        <th>Produto</th>
+        <th>Quantidade</th>
+        <th>Preço Unitário</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in itens %}
+      <tr>
+        <td>{{ item.produto.descricao }}</td>
+        <td>{{ item.qtde_defeito }}</td>
+        <td>R$ {{ item.precoc }}</td>
+        <td>R$ {{ item.subtotal }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="text-center">Nenhum item neste pedido.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h4 class="text-end">Total Geral: R$ {{ total }}</h4>
+
+  <a href="{% url 'dlancar:lancadefeito' %}" class="btn btn-secondary mt-3">Voltar</a>
+
+
+  {% endblock 'body' %}

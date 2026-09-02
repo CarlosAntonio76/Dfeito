@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Legenda 6</title>
+</head>
+<body>
+
+	<style>
+		.card {
+  position: relative; /* Necessário para ancorar o tooltip */
+  cursor: pointer;
+}
+.tooltip-text {
+  visibility: hidden;
+  position: absolute;
+  bottom: 25%; /* Posiciona acima do card */
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #333;
+  color: #fff;
+  padding: 5px;
+  border-radius: 6px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.card:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+
+	</style>
+	<div class="card">
+	  <span class="tooltip-text">Texto da legenda flutuante</span>
+	  Conteúdo do Card
+	</div>
+
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends 'base_login.html' %}
+{% load static %}
+
+{% block content %}
+
+
+    <div class="esconde-fundo-bkp">
+        <div class="container-login">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alertMessage {{message.tags}}">
+                    <span class="closeBtn" onclick="this.parentElement.style.display='none';">×</span>
+                    <strong>Mensagem.</strong> {{ message }}
+                </div>              
+                {% endfor %}
+            {% endif %}
+
+            <h1>Bem-vindo</h1>
+            <p class="subtitle">Faça Login</p>
+            <form action="{% url 'logar' %}" method="POST">{% csrf_token %}
+                <div class="form-group">
+                    <label for="nomeusuario">Usuário</label>
+                    <input type="text" name="nomeusuario" autofocus required id="email" placeholder="Digite nome do usuário" required />
+                </div>
+                
+                <div class="form-group">
+                    <label for="passaword">Senha</label>
+                    <input type="password" name="senhausuario" id="password" placeholder="Digite sua senha" required />
+                </div>
+
+                <button class="btn-entrar" type="submit">Entrar</button>
+            </form>
+            
+
+            {% if not user.is_authenticated %}
+            <div class="footer-login">
+                <p>Não tem uma conta? <a href="{% url 'cadusuario' %}">Cadastre-se</a></p>
+            </div>
+            
+            {% else %}
+            <div class="footer-login">
+                <p>Deus seja louvado!</p>
+            {% endif %}
+
+
+        </div>
+    </div>
+
+
+
+{% endblock %}    
+
+</html>

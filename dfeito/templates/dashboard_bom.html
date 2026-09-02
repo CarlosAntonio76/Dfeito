@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block 'body' %}
+
+<div class="container-fluid mt-4">
+
+    <!-- ============================== -->
+    <!--           FILTROS             -->
+    <!-- ============================== -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form id="form-filtros" class="row g-3">
+
+                <div class="col-md-3">
+                    <label class="form-label">Empresa</label>
+                    <select name="empresa" class="form-select">
+                        <option value="">Todas</option>
+                        {% for e in empresas %}
+                            <option value="{{ e.id }}">{{ e.razaosocial }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Fábrica</label>
+                    <select name="fabrica" class="form-select">
+                        <option value="">Todas</option>
+                        {% for f in fabricas %}
+                            <option value="{{ f.id }}">{{ f.razaosocial }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Marca</label>
+                    <select name="marca" class="form-select">
+                        <option value="">Todas</option>
+                        {% for m in marcas %}
+                            <option value="{{ m.id }}">{{ m.nome_marca }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Data Inicial</label>
+                    <input type="date" name="data_ini" class="form-control">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Data Final</label>
+                    <input type="date" name="data_fim" class="form-control">
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Aplicar Filtros
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ============================== -->
+    <!--              CARDS            -->
+    <!-- ============================== -->
+    <div id="area-cards">
+        {% include 'parciais/cards.html' %}
+    </div>
+
+    <!-- ============================== -->
+    <!--            GRÁFICOS           -->
+    <!-- ============================== -->
+
+    <div id="area-graficos">
+        {% include 'parciais/graficos.html' %}
+    </div>
+
+
+</div>
+
+
+<!-- ============================== -->
+<!--  CSS EXTRA PARA SCROLL         -->
+<!-- ============================== -->
+<style>
+    /* --- Área dos gráficos com rolagem --- */
+    #area-graficos {
+        max-height: 75vh;            /* Ocupa 75% da altura da tela */
+        overflow-y: auto;            /* Rolagem vertical */
+        padding-right: 8px;
+        margin-top: 20px;
+    }
+
+    /* Barra de rolagem estilizada */
+    #area-graficos::-webkit-scrollbar {
+        width: 8px;
+    }
+    #area-graficos::-webkit-scrollbar-thumb {
+        background: #c7c7c7;
+        border-radius: 4px;
+    }
+
+    /* --- Grid dos gráficos --- */
+    .graficos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 20px;
+        padding-bottom: 20px;
+    }
+
+    /* --- Card moderno para cada gráfico --- */
+    .grafico-card {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.09);
+        border: 1px solid #e9e9e9;
+        transition: box-shadow 0.2s ease;
+    }
+
+    .grafico-card:hover {
+        box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+
+    /* Título do gráfico */
+    .grafico-titulo {
+        font-size: 17px;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 14px;
+        text-align: center;
+    }
+</style>
+
+
+
+<!-- ============================== -->
+<!--        JAVASCRIPT AJAX         -->
+<!-- ============================== -->
+<script>
+
+function renderGraficos(data) {
+
+    // Remove charts antigos
+    document.querySelectorAll("canvas").forEach(c => {
+        if (c._chart) c._chart.destroy();
+    });
+
+    // == Empresa ==
+    const ctxEmpresa = document.getElementById("graf_empresa");
+    if (ctxEmpresa) {
+        const chart = new Chart(ctxEmpresa, {
+            type: 'bar',
+            data: {
+                labels: data.labels_empresa,
+                datasets: [{
+                    label: "Itens por Empresa",
+                    data: data.valores_empresa
+                }]
+            }
+        });
+        ctxEmpresa._chart = chart;
+    }
+
+    // == Fábrica ==
+    const ctxFabrica = document.getElementById("graf_fabrica");
+    if (ctxFabrica) {
+        const chart = new Chart(ctxFabrica, {
+            type: 'bar',
+            data: {
+                labels: data.labels_fabrica,
+                datasets: [{
+                    label: "Itens por Fábrica (Top 5)",
+                    data: data.valores_fabrica
+                }]
+            }
+        });
+        ctxFabrica._chart = chart;
+    }
+
+    // == Marca ==
+    const ctxMarca = document.getElementById("graf_marca");
+    if (ctxMarca) {
+        const chart = new Chart(ctxMarca, {
+            type: 'bar',
+            data: {
+                labels: data.labels_marca,
+                datasets: [{
+                    label: "Itens por Marca (Top 5)",
+                    data: data.valores_marca
+                }]
+            }
+        });
+        ctxMarca._chart = chart;
+    }
+
+}
+
+
+document.getElementById("form-filtros").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    let params = new URLSearchParams(new FormData(this)).toString();
+
+    // Atualiza cards
+    fetch("{% url 'dashboard_cards_ajax' %}?" + params)
+        .then(r => r.json())
+        .then(data => {
+            document.querySelector("#area-cards").innerHTML = data.html;
+        });
+
+    // Atualiza gráficos
+    fetch("{% url 'dashboard_graficos_ajax' %}?" + params)
+        .then(r => r.json())
+        .then(data => {
+            document.querySelector("#area-graficos").innerHTML = data.html;
+            renderGraficos(data);   // <- ESSENCIAL
+        });
+});
+
+
+// Renderiza gráficos iniciais
+renderGraficos({
+    labels_empresa: {{ labels_empresa|safe }},
+    valores_empresa: {{ valores_empresa|safe }},
+    labels_fabrica: {{ labels_fabrica|safe }},
+    valores_fabrica: {{ valores_fabrica|safe }},
+    labels_marca: {{ labels_marca|safe }},
+    valores_marca: {{ valores_marca|safe }},
+});
+
+</script>
+
+{% endblock %}

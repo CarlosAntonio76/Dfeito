@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exemplo Bulma CSS</title>
+    <!-- Link para o Bulma via CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+</head>
+<body>
+
+    <!-- 1. Barra de Navegação (Navbar) -->
+    <nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+        <div class="navbar-brand">
+            <a class="navbar-item" href="#">
+                <strong>MinhaPagina</strong>
+            </a>
+        </div>
+        <div class="navbar-menu">
+            <div class="navbar-end">
+                <a class="navbar-item">Início</a>
+                <a class="navbar-item">Sobre</a>
+                <div class="navbar-item">
+                    <div class="buttons">
+                        <a class="button is-light">Cadastrar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. Seção Hero (Destaque) -->
+    <section class="hero is-info is-medium">
+        <div class="hero-body">
+            <div class="container has-text-centered">
+                <h1 class="title">
+                    Bem-vindo ao Bulma
+                </h1>
+                <h2 class="subtitle">
+                    Um framework CSS moderno baseado em Flexbox.
+                </h2>
+                <button class="button is-white is-outlined">Saiba mais</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Seção de Conteúdo (Colunas) -->
+    <section class="section">
+        <div class="container">
+            <h1 class="title has-text-centered">Recursos</h1>
+            <div class="columns">
+                <div class="column">
+                    <div class="box">
+                        <h2 class="subtitle">Rápido</h2>
+                        <p>Componentes fáceis de usar e estilizar.</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="box">
+                        <h2 class="subtitle">Responsivo</h2>
+                        <p>Funciona em qualquer dispositivo automaticamente.</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="box">
+                        <h2 class="subtitle">Flexbox</h2>
+                        <p>Baseado em tecnologias web modernas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Rodapé (Footer) -->
+    <footer class="footer">
+        <div class="content has-text-centered">
+            <p>
+                <strong>Exemplo Bulma</strong> por Nome.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

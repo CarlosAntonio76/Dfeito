@@ -1,0 +1,216 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Novo pedido</title>
+  <style>
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 6px; border: 1px solid #ddd; }
+    .right { text-align: right; }
+    .btn { padding:6px 10px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h2>Novo pedido</h2>
+
+
+  <form method="post" id="order-form">
+    <fieldset>
+      <legend>Dados dos Defeitos</legend>
+
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        {{ formset.management_form }}
+
+    </fieldset>
+
+    <table id="items-table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Qtd</th>
+          <th>Preço</th>
+          <th>Subtotal</th>
+          <th>Remover</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for form in formset %}
+          <tr class="item-row">
+            <td>{{ form.produto }}</td>
+            <td>{{ form.qtde_defeito }}</td>
+            <td>{{ form.precoc }}</td>
+            <td>{{ form.subtotal }}</td>
+            <td>
+              {% if form.instance.pk %}
+                {{ form.DELETE }}
+              {% else %}
+                <button type="button" class="remove-btn btn">X</button>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="right"><strong>Total:</strong></td>
+          <td class="right"><input type="text" id="order-total" readonly value="0.00"></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p>
+      <!-- Selecionar produto e adicionar -->
+      <select id="product-select">
+        <option value="">-- Escolha um produto --</option>
+        {% for p in produtos %}
+          <option value="{{ p.id }}" data-price="{{ p.precoc }}">{{ p.codprod }} - {{ p.descricao }} (R$ {{ p.precoc }})</option>
+        {% endfor %}
+      </select>
+      <input id="add-quantity" type="number" min="1" value="1" style="width:70px">
+      <button type="button" id="add-item" class="btn">Adicionar item</button>
+    </p>
+
+    <button type="submit" class="btn">Salvar pedido</button>
+  </form>
+
+  <!-- Empty form template: usar copies do primeiro formset-form ou construir hidden template -->
+  <template id="empty-row-template">
+    <tr class="item-row">
+      <td>
+        <select name="__prefix__-produto" class="product-field">
+          <option value="">-- Escolha --</option>
+          {% for p in produtos %}
+            <option value="{{ p.id }}" data-price="{{ p.precoc }}">{{ p.codprod }} - {{ p.descricao }}</option>
+          {% endfor %}
+        </select>
+      </td>
+      <td><input type="number" name="__prefix__-qtde_defeito" min="1" value="1" class="qty-field"></td>
+      <td><input type="number" name="__prefix__-precoc" step="0.01" class="price-field"></td>
+      <td><input type="number" name="__prefix__-subtotal" readonly class="subtotal-field"></td>
+      <td><button type="button" class="remove-btn btn">X</button></td>
+    </tr>
+  </template>
+
+  <script>
+    // elements
+    document.addEventListener('DOMContentLoaded', function() {
+    const addBtn = document.getElementById('add-item');
+    const productSelect = document.getElementById('product-select');
+    const addQty = document.getElementById('add-quantity');
+    const tableBody = document.querySelector('#items-table tbody');
+    const totalInput = document.getElementById('order-total');
+
+    // formset management
+    const managementPrefix = '{{ formset.prefix }}'; // usually "purchaseitem_set" era prefix
+    const totalFormsInput = document.querySelector(`input[name="${managementPrefix}-TOTAL_FORMS"]`);
+    const maxFormsInput = document.querySelector(`input[name="${managementPrefix}-MAX_NUM_FORMS"]`);
+    const emptyTemplate = document.getElementById('empty-row-template').content;
+
+
+    function decimalToNumber(s) {
+      return parseFloat(s) || 0;
+    }
+
+    function recalcRow(row) {
+      const qty = decimalToNumber(row.querySelector('.qty-field').value);
+      const price = decimalToNumber(row.querySelector('.price-field').value);
+      const subtotalField = row.querySelector('.subtotal-field');
+      const sub = (qty * price).toFixed(2);
+      subtotalField.value = sub;
+      recalcTotal();
+    }
+
+    function recalcTotal() {
+      let total = 0;
+      document.querySelectorAll('.subtotal-field').forEach(i => {
+        total += decimalToNumber(i.value);
+      });
+      totalInput.value = total.toFixed(2);
+    }
+
+    function productAlreadyAdded(productId) {
+      if (!productId) return false;
+      const selects = tableBody.querySelectorAll('.product-field');
+      for (const s of selects) {
+        if (s.value === productId) return true;
+      }
+      return false;
+    }
+
+    addBtn.addEventListener('click', () => {
+      const productId = productSelect.value;
+      if (!productId) {
+        alert('Escolha um produto.');
+        return;
+      }
+      if (productAlreadyAdded(productId)) {
+        alert('Produto já adicionado.');
+        return;
+      }
+      const price = productSelect.selectedOptions[0].dataset.price || '0.00';
+      const qty = addQty.value || 1;
+
+      // criar nova linha do formset
+      const index = parseInt(totalFormsInput.value, 10);
+      const newRow = document.importNode(emptyTemplate, true);
+      // atualizar nomes/__prefix__
+      newRow.querySelectorAll('[name]').forEach(el => {
+        el.name = el.name.replace('__prefix__', index);
+      });
+      // set values
+      const prodField = newRow.querySelector('.product-field');
+      prodField.value = productId;
+      newRow.querySelector('.qty-field').value = qty;
+      newRow.querySelector('.price-field').value = parseFloat(price).toFixed(2);
+      newRow.querySelector('.subtotal-field').value = (qty * parseFloat(price)).toFixed(2);
+
+      // adicionar listeners
+      newRow.querySelector('.qty-field').addEventListener('input', (e) => {
+        recalcRow(e.target.closest('.item-row'));
+      });
+      newRow.querySelector('.price-field').addEventListener('input', (e) => {
+        recalcRow(e.target.closest('.item-row'));
+      });
+      newRow.querySelector('.remove-btn').addEventListener('click', (e) => {
+        e.target.closest('tr').remove();
+        // diminuir TOTAL_FORMS
+        totalFormsInput.value = String(parseInt(totalFormsInput.value, 10) - 1);
+        recalcTotal();
+      });
+
+      tableBody.appendChild(newRow);
+      // aumentar TOTAL_FORMS
+      totalFormsInput.value = String(index + 1);
+      recalcTotal();
+    });
+
+    // listeners for existing (if any) rows (useful when editing)
+    document.querySelectorAll('.item-row').forEach(row => {
+      const qty = row.querySelector('input[name$="-qtde_defeito"]');
+      const price = row.querySelector('input[name$="-precoc"]');
+      const subtotal = row.querySelector('input[name$="-subtotal"]');
+      if (qty && price && subtotal) {
+        qty.addEventListener('input', () => recalcRow(row));
+        price.addEventListener('input', () => recalcRow(row));
+      }
+      const removeBtn = row.querySelector('.remove-btn');
+      if (removeBtn) {
+        removeBtn.addEventListener('click', (e) => {
+          e.target.closest('tr').remove();
+          totalFormsInput.value = String(parseInt(totalFormsInput.value, 10) - 1);
+          recalcTotal();
+        });
+      }
+          })
+
+    });
+
+    // recalcula total ao carregar
+    recalcTotal();
+  </script>
+</body>
+</html>

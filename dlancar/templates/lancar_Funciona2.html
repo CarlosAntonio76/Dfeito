@@ -1,0 +1,272 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Novo Defeito</title>
+  <style>
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    .right { text-align: right; }
+    .small { font-size: 0.9rem; color: #666; }
+    .btn { padding: 6px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Novo Pedido de Compras</h1>
+
+  <form method="post" id="order-form">
+    {% csrf_token %}
+    <fieldset>
+      <legend>Dados dos Defeitos</legend>
+      {{ form.as_p }}
+    </fieldset>
+
+        {{ formset.management_form }}
+
+
+    <h3>Itens</h3>
+    <table id="items-table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Quantidade</th>
+          <th>Preço unit.</th>
+          <th>Subtotal</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for form in formset.forms %}
+          <tr class="item-row">
+            <td>{{ form.produto }}</td>
+            <td>{{ form.qtde_defeito }}</td>
+            <td>{{ form.precoc }}</td>
+            <td class="subtotal-cell small">0.00</td>
+            <td>
+              {% if formset.can_delete %}
+                {{ form.DELETE }} <button type="button" class="remove-row btn">Remover</button>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="right"><strong>Total Geral:</strong></td>
+          <td id="total-cell" class="right">0.00</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- Management form fields -->
+    {{ formset.management_form }} 
+
+    <!-- empty form template (hidden) -->
+    <template id="empty-form-template">
+      <tr class="item-row">
+        <td>__PRODUCT_FIELD__</td>
+        <td>__QUANTITY_FIELD__</td>
+        <td>__UNITPRICE_FIELD__</td>
+        <td class="subtotal-cell small">0.00</td>
+        <td>
+          __DELETE_FIELD__ <button type="button" class="remove-row btn">Remover</button>
+        </td>
+      </tr>
+    </template>
+
+    <p>
+      <button type="button" id="add-item" class="btn">Adicionar Item</button>
+      <button type="submit" class="btn">Salvar Pedido</button>
+    </p>
+  </form>
+
+<script>
+(function(){
+  // Elementos
+  const tableBody = document.querySelector('#items-table tbody');
+  const addBtn = document.getElementById('add-item');
+  const totalCell = document.getElementById('total-cell');
+  const managementForm = document.querySelector('[name="{{ formset.prefix }}-TOTAL_FORMS"]')
+    || document.querySelector('[name$="-TOTAL_FORMS"]'); // fallback if prefix differ
+
+  // Obter management fields dinamicamente (prefix)
+  const prefix = (function(){
+    const inp = document.querySelector('input[name$="-TOTAL_FORMS"]');
+    return inp ? inp.name.split('-')[0] : '{{ formset.prefix }}';
+  })();
+
+  const totalFormsInput = document.querySelector(`input[name="${prefix}-TOTAL_FORMS"]`);
+  const maxFormsInput = document.querySelector(`input[name="${prefix}-MAX_NUM_FORMS"]`);
+  //const emptyFormHtml = `{% filter escapejs %}{{ formset.empty_form.as_table }}{% endfilter %}`;
+
+  // Helper: form index
+  function getIndex(){
+    return parseInt(totalFormsInput.value, 10);
+  }
+
+  // Build a new row by taking formset.empty_form and replacing __prefix__
+  function createRow(){
+    let idx = getIndex();
+    // obtain empty form html rendered by Django: use empty_form as string output
+    // But easiest approach: use the DOM of the hidden empty_form produced by Django in a commented block.
+    // We'll build replacement from formset.empty_form rendered (server side) by injecting it inside a hidden div.
+    // So we will instead embed the empty_form into a hidden container in the page. Simpler:
+
+    // Find hidden container created below
+    const templateContainer = document.getElementById('empty-form-html');
+    let html = templateContainer.innerHTML;
+    // Replace __prefix__ with idx
+    html = html.replace(/__prefix__/g, idx);
+    // Convert string to DOM and get the <tr>
+    const wrapper = document.createElement('tbody'); // temporary
+    wrapper.innerHTML = html;
+    const tr = wrapper.querySelector('tr');
+    // Attach listeners (after append)
+    totalFormsInput.value = idx + 1;
+    return tr;
+  }
+
+  function updateSubtotal(row){
+    const qtyInput = row.querySelector('input[name$="-qtde_defeito"]');
+    const priceInput = row.querySelector('input[name$="-precoc"]');
+    const subtotalCell = row.querySelector('.subtotal-cell');
+
+    const qty = Number(qtyInput.value) || 0;
+    const price = Number(priceInput.value) || 0;
+    const subtotal = (qty * price);
+    // Format with 2 decimals (pt-BR uses comma, but we'll use dot for simplicity)
+    subtotalCell.textContent = subtotal.toFixed(2);
+  }
+
+  function updateTotal(){
+    let total = 0;
+    tableBody.querySelectorAll('.item-row').forEach(row => {
+      const sub = Number((row.querySelector('.subtotal-cell')?.textContent || '0').replace(',', '.')) || 0;
+      total += sub;
+    });
+    totalCell.textContent = total.toFixed(2);
+  }
+
+  // Prevent duplicate products in client: check all selects
+  function hasDuplicateProduct(newProductValue){
+    const selects = tableBody.querySelectorAll('select[name$="-produto"]');
+    for (const s of selects) {
+      if (s.value && s.value === newProductValue) return true;
+    }
+    return false;
+  }
+
+  // Attach events to a row (quantity, price, product change, remove)
+  function attachRowEvents(row){
+    const qtyInput = row.querySelector('input[name$="-qtde_defeito"]');
+    const priceInput = row.querySelector('input[name$="-precoc"]');
+    const productSelect = row.querySelector('select[name$="-produto"]');
+    const removeBtn = row.querySelector('.remove-row');
+
+    function onChange(){
+      updateSubtotal(row);
+      updateTotal();
+    }
+
+    if (qtyInput) qtyInput.addEventListener('input', onChange);
+    if (priceInput) priceInput.addEventListener('input', onChange);
+
+    if (productSelect) {
+      productSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        // checar duplicata: se já existe outro select com mesmo valor, resetar e avisar
+        const selects = Array.from(document.querySelectorAll('select[name$="-produto"]'));
+        const count = selects.filter(s => s.value === val).length;
+        if (val && count > 1) {
+          alert('Produto já adicionado no pedido. Escolha outro produto.');
+          e.target.value = '';
+        } else {
+          // opcional: preencher unit_price com preço default do produto, se estiver disponível no option (data-price)
+          const option = e.target.selectedOptions[0];
+          if (option && option.dataset && option.dataset.price) {
+            const priceField = row.querySelector('input[name$="-precoc"]');
+            if (priceField && (!priceField.value || priceField.value === '0.00')) {
+              priceField.value = option.dataset.price;
+            }
+          }
+          onChange();
+        }
+      });
+    }
+
+    if (removeBtn) removeBtn.addEventListener('click', () => {
+      // se formset tem campo DELETE, marque-o e esconda a linha; senão remova do DOM e decrement TOTAL_FORMS
+      const deleteInput = row.querySelector('input[type="checkbox"][name$="-DELETE"], input[type="hidden"][name$="-DELETE"]');
+      if (deleteInput) {
+        // marcar e esconder
+        if (deleteInput.type === 'checkbox') deleteInput.checked = true;
+        else deleteInput.value = 'on';
+        row.style.display = 'none';
+      } else {
+        row.remove();
+        // reduzir TOTAL_FORMS manualmente pode ser complexo; o Django espera índices sequenciais.
+        // A forma segura aqui é reindexar todos forms.
+        reindexForms();
+      }
+      updateTotal();
+    });
+  }
+
+  function reindexForms(){
+    const rows = Array.from(tableBody.querySelectorAll('.item-row'));
+    rows.forEach((row, idx) => {
+      // atualizar names e ids substituindo -\d+- por -idx-
+      row.querySelectorAll('input, select, textarea, label').forEach(el => {
+        if (el.name) el.name = el.name.replace(/-\d+-/, `-${idx}-`);
+        if (el.id) el.id = el.id.replace(/-\d+-/, `-${idx}-`);
+        if (el.htmlFor) el.htmlFor = el.htmlFor.replace(/-\d+-/, `-${idx}-`);
+      });
+    });
+    totalFormsInput.value = rows.length;
+  }
+
+  // Inicial: attach events to existing rows
+  document.querySelectorAll('.item-row').forEach(row => {
+    attachRowEvents(row);
+    updateSubtotal(row);
+  });
+  updateTotal();
+
+  // Add item
+  addBtn.addEventListener('click', function(){
+    const newRow = createRow();
+    tableBody.appendChild(newRow);
+    attachRowEvents(newRow);
+    // se quiser focar no select:
+    const sel = newRow.querySelector('select[name$="-produto"]');
+    if (sel) sel.focus();
+    updateTotal();
+  });
+
+  // Insert hidden empty_form HTML rendered by Django (server-side)
+})();
+</script>
+
+<!-- Include an invisible container with the empty_form HTML rendered by Django,
+     using __prefix__ placeholder that Django uses for empty_form -->
+
+     <!--
+<div id="empty-form-html" style="display:none;">
+  {{ formset.empty_form.management_form }}  {# sometimes empty_form contains management? safe to include #}
+  <tr class="item-row">
+    <td>{{ formset.empty_form.produto }}</td>
+    <td>{{ formset.empty_form.qtde_defeito }}</td>
+    <td>{{ formset.empty_form.precoc }}</td>
+    <td class="subtotal-cell small">0.00</td>
+    <td>
+      {% if formset.can_delete %}
+        {{ formset.empty_form.DELETE }} <button type="button" class="remove-row btn">Remover</button>
+      {% endif %}
+    </td>
+  </tr>
+</div> -->
+
+</body>
+</html>

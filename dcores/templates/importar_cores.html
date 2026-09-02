@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <h2>Amjocabe - Importação de dados - <span class="texto_importa">Cores</span></h2>
+
+    <h4>Informe o nome do arquivo a ser importado para sua base de dados</h4>
+
+    <input type="file" name="arquivo">
+
+    <button type="submit" class="btn btn-primary">Enviar Arquivo</button>
+    <button type="button" class="btn btn-primary" onclick="location.href='{% url 'dashboard' %}'">Voltar</button>
+
+</form>
+
+
+{% endblock %}

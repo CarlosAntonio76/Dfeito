@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'body' %}
+
+<div class="container mt-4">
+    <h2>Novo Pedido</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ formset.management_form }}
+        {% for form in formset %}
+        <table class="table table-bordered" id="pedido-table">
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Preço</th>
+                    <th>Subtotal</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- {% for form in formset %} -->
+                <tr class="item-row">
+                    <td>{{ form.produto }}</td>
+                    <td>{{ form.qtde_defeito }}</td>
+                    <td>{{ form.precoc }}</td>
+                    <td class="subtotal">0,00</td>
+                    <td>
+                        <button type="button" class="btn btn-danger remove-item">X</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h4>Total: R$ <span id="total-geral">0,00</span></h4>
+         <button type="button" id="add-item" class="btn btn-primary">Adicionar Item</button>
+        <button type="submit" class="btn btn-success">Salvar Pedido</button>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+  function calcularTotais() {
+      let total = 0;
+      $("#pedido-table tbody tr").each(function () {
+          let qtd = parseFloat($(this).find(".qtde_defeito").val()) || 0;
+          let preco = parseFloat($(this).find(".precoc").val()) || 0;
+          let subtotal = qtd * preco;
+          $(this).find(".subtotal").text(subtotal.toFixed(2));
+          total += subtotal;
+      });
+      $("#total-geral").text(total.toFixed(2));
+  }
+
+  $(document).on("input", ".qtde_defeito, .precoc", function () {
+      calcularTotais();
+  });
+
+  $(document).on("click", ".remove-item", function () {
+      $(this).closest("tr").remove();
+      calcularTotais();
+  });
+
+  $("#add-item").click(function () {
+      let formIdx = $("#id_itens-TOTAL_FORMS").val();
+      let newRow = $("#pedido-table tbody tr:first").clone(true);
+      newRow.find("input, select").each(function () {
+          let name = $(this).attr("name").replace(/-\d+-/, "-" + formIdx + "-");
+          let id = "id_" + name;
+          $(this).attr({"name": name, "id": id}).val("");
+      });
+      newRow.find(".subtotal").text("0,00");
+      $("#pedido-table tbody").append(newRow);
+      $("#id_itens-TOTAL_FORMS").val(parseInt(formIdx) + 1);
+  });
+</script>
+
+{% endblock 'body' %}

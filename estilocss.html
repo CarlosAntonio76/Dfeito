@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulma Alert</title>
+  <!-- Link do Bulma CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+</head>
+<body>
+  <section class="section">
+    <div class="container">
+      <h1 class="title">Exemplo de Alerta</h1>
+
+      <!-- CAIXA DE ALERTA (NOTIFICATION) -->
+      <!-- Troque 'is-info' por 'is-success', 'is-warning' ou 'is-danger' -->
+      <div class="notification is-info is-light">
+        <!-- Botão de fechar (delete) -->
+        <button class="delete"></button>
+        <strong>Aviso!</strong> Esta é uma caixa de alerta estilizada com Bulma.
+      </div>
+      
+    </div>
+  </section>
+
+  <script>
+    // JS Simples para fazer o botão fechar funcionar
+    document.addEventListener('DOMContentLoaded', () => {
+      (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
+        const $notification = $delete.parentNode;
+
+        $delete.addEventListener('click', () => {
+          $notification.parentNode.removeChild($notification);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

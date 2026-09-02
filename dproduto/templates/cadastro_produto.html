@@ -1,0 +1,77 @@
+<!-- templates/cadastro_produto.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_class %}{% endblock %}
+
+{% block content %}
+
+<!-- OVERLAY PARA BLOQUEAR O FUNDO -->
+
+<!-- <div id="overlay-form" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:transparent;z-index:1000"></div> -->
+
+
+<style>
+    #overlay-form {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: transparent;
+        z-index: 1000;
+}
+</style>
+
+
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                      <h2 class="h4 mb-0">Cadastrar Novo Produto</h2>                   
+                    </div>
+                    <div class="card-body">
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <!-- Loop para renderizar campos com estilo Bootstrap -->
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}" class="form-label">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field }}
+                                    <!-- Exibe erros específicos do campo -->
+                                    {% if field.errors %}
+                                        <div class="alert alert-danger mt-1">
+                                            {{ field.errors|join:", " }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                            <!-- Exibe erros não relacionados a campos específicos (como a nossa validação global de duplicidade) -->
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger mt-3">
+                                    {{ form.non_field_errors|join:", " }}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg">Salvar Produto</button>
+                                <button onclick="history.back()" class="btn-voltar">Voltar</button>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Script opcional do Bootstrap para funcionalidades como dropdowns, etc. -->
+    <script src="cdn.jsdelivr.net" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid mt-4 px-4">
+    
+    <!-- Cabeçalho da Página -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h2 class="m-0 fw-bold">Detalhes da Empresa</h2>
+            <p class="text-muted mb-0">Visualizando informações de: <span class="text-primary fw-semibold">{{ dtloja.razaosocial }}</span></p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{% url 'listloja' %}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Voltar para Lista
+            </a>
+            <a href="{% url 'altloja' dtloja.id %}" class="btn btn-warning text-white">
+                <i class="bi bi-pencil"></i> Editar Dados
+            </a>
+        </div>
+    </div>
+
+    <!-- Mensagens do Sistema -->
+    {% include "parciais/_messagens.html" %}
+
+    <!-- Card de Detalhes da Empresa -->
+    <div class="card shadow-sm p-4">
+        <div class="row">
+            
+            <!-- CÓDIGO DA EMPRESA -->
+            <div class="col-md-3 mb-4">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Código da Empresa</label>
+                <div class="fs-5 fw-bold text-dark bg-light p-2 rounded border border-light">{{ dtloja.codempresa }}</div>
+            </div>
+
+            <!-- INSCRIÇÃO ESTADUAL -->
+            <div class="col-md-3 mb-4">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Inscrição Estadual</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.ie_loja|default:"Não Informada" }}</div>
+            </div>
+
+            <!-- CNPJ LOJA -->
+            <div class="col-md-6 mb-4">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">CNPJ da Loja</label>
+                <!-- ID adicionado para o JavaScript aplicar a máscara automaticamente -->
+                <div id="visualizar_cnpj" class="fs-5 text-dark bg-light p-2 rounded border border-light fw-semibold">{{ dtloja.cnpj_loja }}</div>
+            </div>
+
+        </div>
+
+        <div class="row">
+            
+            <!-- RAZÃO SOCIAL -->
+            <div class="col-md-6 mb-4">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Razão Social</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.razaosocial }}</div>
+            </div>
+
+            <!-- NOME FANTASIA -->
+            <div class="col-md-6 mb-4">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Nome Fantasia</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.nomefantasia }}</div>
+            </div>
+
+        </div>
+
+        <hr class="text-muted my-3">
+
+        <div class="row">
+            
+            <!-- ENDEREÇO -->
+            <div class="col-md-6 mb-4">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Endereço Completo</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.endereco_loja }}</div>
+            </div>
+
+            <!-- BAIRRO -->
+            <div class="col-md-6 mb-4">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Bairro</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.bairro_loja }}</div>
+            </div>
+
+        </div>
+
+        <div class="row">
+            
+            <!-- CEP -->
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">CEP</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.cep_loja }}</div>
+            </div>
+
+            <!-- CIDADE -->
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Cidade</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.cidade_loja }}</div>
+            </div>
+
+            <!-- ESTADO -->
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small fw-bold text-uppercase d-block mb-1">Estado</label>
+                <div class="fs-5 text-dark bg-light p-2 rounded border border-light">{{ dtloja.get_estado_display|default:dtloja.estado }}</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Script isolado para formatar o CNPJ estático na tela -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const el = document.getElementById('visualizar_cnpj');
+    if (el) {
+        let x = el.innerText.replace(/\D/g, '');
+        if (x.length === 14) {
+            x = x.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+            el.innerText = x;
+        }
+    }
+});
+</script>
+{% endblock %}

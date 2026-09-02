@@ -1,0 +1,414 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Criar Defeito</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    body { background:#f6f7fb; padding:20px; }
+    .card { border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,0.08); }
+    .select2-container--default .select2-selection--single { height:38px; padding:4px 10px; }
+    .subtotal, #total-geral { font-weight:700; color:#0b6b3a; }
+    tfoot td { background:#eefaf0; }
+    input[readonly] { background-color: #f3f3f3; } /* novo para teste */
+  </style>
+
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0">Novo Defeito</h5>
+    </div>
+    <div class="card-body">
+      <form id="pedido-form" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <br>
+        <h5>Inclui Defeitos</h5>
+        <hr>
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Empresa:</label>
+                {{ form.empresa }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Data:</label>
+                <input type="text" class="form-control" 
+                   value="{{ form.initial.data_lancamento|date:'d/m/Y H:i' }}" readonly>
+                {{ form.data_lancamento.as_hidden }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Usuário:</label>
+                <input type="text" class="form-control" value="{{ request.user.first_name }}" readonly>
+                {{ form.usuario }}
+            </div>
+        </div>
+
+    <hr>
+
+        <div class="table-responsive" style="max-height:480px; overflow:auto;">
+          <table class="table table-bordered align-middle text-center" id="itens-table">
+            <thead class="table-light">
+              <tr>
+                <th style="min-width:280px">Produto (Código - Descrição)</th>
+                <th style="width:90px">Qtd</th>
+                <th style="width:120px">Preço (R$)</th>
+                <th style="width:130px">Subtotal (R$)</th>
+                <th style="width:250px">Motivo</th>
+                <th style="width:80px">Remover</th>
+              </tr>
+            </thead>
+
+            <tbody id="itens-body">
+              {{ formset.management_form }}
+              {# linhas do formset serão geradas por JS (clonando templates) #}
+            </tbody>
+
+            <tfoot>
+              <tr>
+                <td colspan="2" class="text-end"><strong>Total Geral:</strong></td>
+                <td colspan="1"></td>
+                <td colspan="1">
+                  <span id="total-geral">R$ 0,00</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+          <div>
+            <button type="button" id="add-item" class="btn btn-success btn-sm">+ Adicionar Item</button>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary btn-sm">Salvar Pedido</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- hidden templates -->
+<select id="produtos-template" style="display:none;">
+  <option value="">---------</option>
+  {% for p in produtos %}
+    <option value="{{ p.id }}" data-preco="{{ p.precoc|floatformat:'.2' }}">
+       {{ p.codprod }} - {{ p.descricao }}
+    </option>
+  {% endfor %}
+</select>
+
+<select id="motivos-template" style="display:none;">
+  <option value="">---------</option>
+  {% for m in motivos %}
+    <option value="{{ m.id }}">{{ m.motivo }}</option>
+  {% endfor %}
+</select>
+
+<!-- Modal motivo -->
+<div class="modal fade" id="modalMotivo" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Novo Motivo</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Descrição</label>
+        <input id="novoMotivo" class="form-control" />
+        <div id="msgMotivo" class="text-danger small mt-2"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button id="btnSalvarMotivo" type="button" class="btn btn-success btn-sm">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- libs -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("JS init: DOMContentLoaded");
+
+  // elementos principais
+  const tbody = document.getElementById("itens-body");
+  const addBtn = document.getElementById("add-item");
+  const produtosTemplate = document.getElementById("produtos-template");
+  const motivosTemplate = document.getElementById("motivos-template");
+  const totalGeralSpan = document.getElementById("total-geral");
+
+  // modal motivo
+  const modalMotivoEl = document.getElementById("modalMotivo");
+  const modalMotivo = new bootstrap.Modal(modalMotivoEl);
+  const novoMotivoInput = document.getElementById("novoMotivo");
+  const msgMotivo = document.getElementById("msgMotivo");
+  let currentMotivoSelect = null;
+
+  // management form
+  const totalFormsInput = document.querySelector('input[name$="-TOTAL_FORMS"]');
+
+  function getPrefix() {
+    if (!totalFormsInput) return "itens";
+    return totalFormsInput.name.replace("-TOTAL_FORMS", "");
+  }
+  const prefix = getPrefix();
+
+  function setTotalForms(n) {
+    if (totalFormsInput) totalFormsInput.value = n;
+  }
+
+  // atualizar nomes conforme índice da linha
+  function atualizarIndices() {
+    const rows = Array.from(tbody.querySelectorAll("tr[data-row]"));
+
+    rows.forEach((tr, i) => {
+      tr.querySelectorAll("[data-name-base]").forEach(el => {
+        const base = el.getAttribute("data-name-base");
+        el.name = `${prefix}-${i}-${base}`;
+      });
+    });
+
+    setTotalForms(rows.length);
+  }
+
+  // subtotal geral
+  function atualizarTotalGeral() {
+    let total = 0;
+
+    tbody.querySelectorAll(".subtotal").forEach(td => {
+      const txt = td.textContent.replace(/[^\d,.-]/g, "").replace(",", ".");
+      total += parseFloat(txt) || 0;
+    });
+
+    totalGeralSpan.textContent = "R$ " + total.toFixed(2).replace(".", ",");
+  }
+
+  // impedir itens repetidos
+  function produtoJaInserido(prodId, selectAtual) {
+    return Array.from(tbody.querySelectorAll(`select[data-name-base="produto"]`))
+      .some(s => s !== selectAtual && s.value == prodId);
+  }
+
+  // cria nova linha
+  function createRow() {
+    const tr = document.createElement("tr");
+    tr.setAttribute("data-row", "1");
+
+    // ---------------- PRODUTO ----------------
+// ---------------- PRODUTO ----------------
+const tdProd = document.createElement("td");
+const selProd = produtosTemplate.cloneNode(true);
+
+// --- Remover id duplicado do clone e garantir display ---
+    selProd.removeAttribute("id");
+    selProd.style.display = "block";
+    // opcional: dá uma classe para identificar
+    selProd.classList.add("produto-select");
+    selProd.setAttribute("data-name-base", "produto");
+    tdProd.appendChild(selProd);
+
+    // inicializa select2 - usa datasource a partir do template original
+    $(selProd).select2({
+      width: "100%",
+      placeholder: "Selecione ou digite...",
+      data: Array.from(produtosTemplate.options).slice(1).map(opt => ({
+        id: opt.value,
+        text: opt.textContent.trim()
+      }))
+    });
+
+    // garante que o container do select2 do clone fique 100% (evita recalcular largura dos outros)
+    const container = $(selProd).next('.select2-container');
+    if (container && container.length) {
+      container.css('width', '100%');
+      // às vezes é preciso ajustar a seleção interna também
+      container.find('.select2-selection').css('width', '100%');
+    }
+
+    // ✔ Evita que o select2 do segundo item fique menor
+    $(selProd).next('.select2-container').css('width', '100%');
+
+
+    // ---------------- QTD ----------------
+    const tdQtd = document.createElement("td");
+    const inpQtd = document.createElement("input");
+    inpQtd.type = "number";
+    inpQtd.min = "1";
+    inpQtd.value = "1";
+    inpQtd.className = "form-control";
+    inpQtd.setAttribute("data-name-base", "quantidade");
+    tdQtd.appendChild(inpQtd);
+
+    // ---------------- PREÇO ----------------
+    const tdPreco = document.createElement("td");
+    const inpPreco = document.createElement("input");
+    inpPreco.type = "text";
+    inpPreco.readOnly = true;
+    inpPreco.className = "form-control";
+    inpPreco.setAttribute("data-name-base", "preco");
+    tdPreco.appendChild(inpPreco);
+
+    // ---------------- SUBTOTAL (não enviado ao backend) ----------------
+    const tdSub = document.createElement("td");
+    tdSub.classList.add("subtotal");
+    tdSub.textContent = "R$ 0,00";
+
+    // ---------------- MOTIVO ----------------
+    const tdMot = document.createElement("td");
+    const wrapMot = document.createElement("div");
+    wrapMot.className = "d-flex align-items-center";
+
+    const selMot = motivosTemplate.cloneNode(true);
+    selMot.style.display = "block";
+    selMot.setAttribute("data-name-base", "motivo");
+    selMot.className = "form-select";
+
+    const btnMot = document.createElement("button");
+    btnMot.type = "button";
+    btnMot.className = "btn btn-success btn-sm ms-2";
+    btnMot.textContent = "+";
+    btnMot.addEventListener("click", () => {
+      currentMotivoSelect = selMot;
+      novoMotivoInput.value = "";
+      msgMotivo.textContent = "";
+      modalMotivo.show();
+    });
+
+    wrapMot.appendChild(selMot);
+    wrapMot.appendChild(btnMot);
+    tdMot.appendChild(wrapMot);
+
+    // ---------------- REMOVER ----------------
+    const tdRem = document.createElement("td");
+    const btnRem = document.createElement("button");
+    btnRem.type = "button";
+    btnRem.className = "btn btn-danger btn-sm";
+    btnRem.textContent = "🗑";
+    //btnRem.textContent = "❌";
+    btnRem.addEventListener("click", () => {
+      tr.remove();
+      atualizarIndices();
+      atualizarTotalGeral();
+    });
+    tdRem.appendChild(btnRem);
+
+    // montar linha
+    tr.appendChild(tdProd);
+    tr.appendChild(tdQtd);
+    tr.appendChild(tdPreco);
+    tr.appendChild(tdSub);
+    tr.appendChild(tdMot);
+    tr.appendChild(tdRem);
+
+    tbody.appendChild(tr);
+
+    atualizarIndices();
+
+    // ---- EVENTOS ----
+
+    // selecionar produto
+    $(selProd).on("select2:select", e => {
+      const prodId = e.params.data.id;
+
+      if (produtoJaInserido(prodId, selProd)) {
+        alert("Este produto já foi adicionado!");
+        $(selProd).val(null).trigger("change");
+        inpPreco.value = "";
+        tdSub.textContent = "R$ 0,00";
+        atualizarTotalGeral();
+        return;
+      }
+
+      // pegar preço do option original
+      const opt = produtosTemplate.querySelector(`option[value="${prodId}"]`);
+      const preco = opt?.dataset.preco || "0.00";
+
+      inpPreco.value = parseFloat(preco).toFixed(2).replace(".", ",");
+
+      const qtd = parseFloat(inpQtd.value);
+      const subtotal = qtd * parseFloat(preco);
+
+      tdSub.textContent = "R$ " + subtotal.toFixed(2).replace(".", ",");
+      atualizarTotalGeral();
+    });
+
+    // mudar qtd
+    inpQtd.addEventListener("input", () => {
+      const preco = parseFloat((inpPreco.value || "0").replace(",", ".")) || 0;
+      const qtd = parseFloat(inpQtd.value || "0") || 0;
+      const subtotal = preco * qtd;
+      tdSub.textContent = "R$ " + subtotal.toFixed(2).replace(".", ",");
+      atualizarTotalGeral();
+    });
+
+    return tr;
+  }
+
+  // cria linha inicial
+  createRow();
+
+  addBtn.addEventListener("click", () => createRow());
+
+  // salvar motivo via AJAX
+  document.getElementById("btnSalvarMotivo").addEventListener("click", () => {
+    const texto = novoMotivoInput.value.trim();
+    if (!texto) {
+      msgMotivo.textContent = "Informe um motivo.";
+      return;
+    }
+
+    fetch("{% url 'dlancar:criar_motivo_ajax' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
+      },
+      body: new URLSearchParams({ motivo: texto })
+    })
+      .then(r => r.json())
+      .then(j => {
+        if (!j.success) {
+          msgMotivo.textContent = j.error || "Erro ao cadastrar motivo.";
+          return;
+        }
+
+        const opt = document.createElement("option");
+        opt.value = j.motivo.id;
+        opt.textContent = j.motivo.motivo;
+
+        document
+          .querySelectorAll('select[data-name-base="motivo"]')
+          .forEach(s => s.appendChild(opt.cloneNode(true)));
+
+        if (currentMotivoSelect) currentMotivoSelect.value = j.motivo.id;
+
+        modalMotivo.hide();
+      })
+      .catch(err => {
+        console.error(err);
+        msgMotivo.textContent = "Erro ao comunicar com o servidor.";
+      });
+  });
+
+  // antes de enviar, apenas atualiza indices
+  document.getElementById("pedido-form").addEventListener("submit", () => {
+    atualizarIndices();
+  });
+});
+</script>
+
+</body>
+</html>

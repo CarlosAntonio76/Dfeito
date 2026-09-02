@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<style>
+    .container { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; }
+    
+    .image-container {
+        position: relative;
+        display: inline-block;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .image-container img {
+        display: block;
+        width: 300px;
+        height: 200px;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    .legenda-estilizada {
+        position: absolute;
+        bottom: 110%; /* Fica acima da imagem */
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background-color: #222;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 14px;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .legenda-estilizada::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -8px;
+        border-width: 8px;
+        border-style: solid;
+        border-color: #222 transparent transparent transparent;
+    }
+
+    .image-container:hover .legenda-estilizada {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="image-container">
+        <img src="https://picsum.photos" alt="Exemplo">
+        <div class="legenda-estilizada">
+            Clique para ver mais 
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

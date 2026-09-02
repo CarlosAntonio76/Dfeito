@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link com Imagem à Esquerda</title>
+<style>
+    /* Estilo do contêiner do link (Flexbox) */
+    .link-container {
+        display: inline-flex;
+        align-items: center; /* Alinha a imagem e texto verticalmente */
+        text-decoration: none; /* Remove sublinhado do link */
+        color: #333;
+        font-family: Arial, sans-serif;
+        border: 1px solid #ccc;
+        padding: 10px;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+    }
+
+    /* Efeito ao passar o mouse */
+    .link-container:hover {
+        background-color: #f0f0f0;
+    }
+
+    /* Estilo da Imagem */
+    .link-image {
+        width: 50px; /* Largura ajustável */
+        height: 50px; /* Altura ajustável */
+        margin-right: 15px; /* Espaço entre imagem e texto */
+        object-fit: cover; /* Mantém a proporção da imagem */
+        border-radius: 4px;
+    }
+
+    /* Estilo do Texto */
+    .link-text {
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+    <!-- Link Envolvendo a Imagem e o Texto -->
+    <a href="https://www.exemplo.com" class="link-container">
+        <img src="https://via.placeholder.com/50" alt="Ícone" class="link-image">
+        <span class="link-text">Visite nosso site</span>
+    </a>
+
+</body>
+</html>

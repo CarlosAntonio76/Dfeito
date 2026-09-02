@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+
+{% block content %}
+
+     <div class="container-cor-marca-tamanho" id="alteracao">
+       <div class="containercormarcatamanho">
+
+
+          <h1>Cadastro de Marcas</h1>
+          <p class="subtitle">ALTERAÇÃO</p>
+          <form action="{% url 'altmarcas' altmarca.id %}" method="POST">{% csrf_token %}
+
+            {% include "parciais/_messagens.html" %}
+
+            <a href="{% url 'listmarca' %}" class="fecharalt">X</a>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="nomemarca">Nome Marca <span class="cobrig">*</span></label>
+                <input type="text" class="form-control" name="nome_marca" value="{{altmarca.nome_marca}}">
+              </div>
+            </div>
+             <br>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="reset" class="btn btnReset">Cancelar</button>
+
+          </form>
+        </div>
+      </div>
+
+</html>
+
+{% endblock %}    

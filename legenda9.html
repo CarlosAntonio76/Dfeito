@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Legenda 9</title>
+</head>
+<body>
+
+<style>
+	.container-hover {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    margin-left: 150px; /* Apenas para teste, para a legenda ter espaço na esquerda */
+    padding: 10px;
+    background-color: #f0f0f0;
+}
+
+/* Esconde a legenda por padrão e define o estilo */
+.tooltip-left {
+    visibility: hidden;
+    width: 140px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 8px;
+    position: absolute;
+    z-index: 1;
+    
+    /* Posicionamento à esquerda */
+    top: 50%;
+    right: 100%; /* Coloca a legenda à esquerda do elemento */
+    transform: translateY(-50%); /* Centraliza verticalmente */
+    
+    /* Transição suave */
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+/* Cria a setinha apontando para a esquerda */
+.tooltip-left::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 100%; /* Seta no lado direito da legenda */
+    margin-top: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: transparent transparent transparent #333; /* Cor da seta igual à da legenda */
+}
+
+/* Mostra a legenda no hover */
+.container-hover:hover .tooltip-left {
+    visibility: visible;
+    opacity: 1;
+}
+
+</style>
+	<!-- Exemplo dentro de um template Django -->
+<div class="container-hover">
+    Passe o mouse aqui
+    <span class="tooltip-left">Legenda à esquerda</span>
+</div>
+
+
+</body>
+</html>

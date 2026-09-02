@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid mt-4 px-4">
+    <!-- Substitua as linhas do cabeçalho por este bloco dinâmico -->
+        {% if editando %}
+            <h2>Alterar Dados da Loja</h2>
+            <p class="text-muted">Atualize as informações da empresa abaixo</p>
+        {% else %}
+            <h2>Cadastro de Nova Loja</h2>
+            <p class="text-muted">Insira os dados da empresa abaixo</p>
+        {% endif %}
+
+
+
+    <!--
+    <div class="card shadow-sm p-4">
+        <h2>Cadastro de Nova Loja</h2>
+        <p class="text-muted">Insira os dados da empresa abaixo</p> -->
+
+        <!-- Formulário enviando via POST com tratamento manual -->
+        <!-- REMOVA A PALAVRA NOVALIDATE DO FINAL DESTA LINHA -->
+        <form method="POST" id="formCadastroLoja">
+
+            {% csrf_token %}
+            
+            <div class="row">
+                <!-- CÓDIGO DA EMPRESA -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Código da Empresa</label>
+                    
+                    <!-- O name DEVE ser estritamente 'codempresa' para a View receber os dados -->
+                    <input type="text" name="codempresa" id="id_codempresa" class="form-control" 
+                        value="{{ dados.codempresa|default:'' }}" 
+                        {% if editando %}readonly style="background-color: #e9ecef; cursor: not-allowed;"{% endif %}>
+
+                    {% if erro_codigo %}
+                        <div class="text-danger small fw-bold mt-1" id="erro-codigo-js" style="color: #dc3545;">{{ erro_codigo }}</div>
+                    {% endif %}
+                </div>
+
+
+                
+                <!-- RAZÃO SOCIAL -->
+                <div class="col-md-8 mb-3">
+                    <label class="form-label fw-bold">Razão Social</label>
+                    <input type="text" name="razaosocial" id="id_razaosocial" class="form-control" value="{{ dados.razaosocial|default:'' }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- NOME FANTASIA -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Nome Fantasia</label>
+                    <input type="text" name="nomefantasia" id="id_nomefantasia" class="form-control" value="{{ dados.nomefantasia|default:'' }}">
+                </div>
+                
+                <!-- CNPJ LOJA -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">CNPJ Loja</label>
+                    <input type="text" name="cnpj_loja" id="id_cnpj_loja" class="form-control" required minlength="14" maxlength="18" value="{{ dados.cnpj_loja|default:'' }}">
+                    {% if erro_cnpj %}
+                        <div class="text-danger small fw-bold mt-1" style="color: #dc3545;">{{ erro_cnpj }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- INSCRIÇÃO ESTADUAL -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Inscrição Estadual</label>
+                    <input type="text" name="ie_loja" id="id_ie_loja" class="form-control" value="{{ dados.ie_loja|default:'' }}">
+                </div>
+                
+                <!-- CEP LOJA -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">CEP Loja</label>
+                    <input type="text" name="cep_loja" id="id_cep_loja" class="form-control" value="{{ dados.cep_loja|default:'' }}">
+                </div>
+
+                <!-- ESTADO (SELECT) -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Estado</label>
+                    <select name="estado" id="id_estado" class="form-select">
+                        <option value="AC" {% if dados.estado == 'AC' %}selected{% endif %}>Acre</option>
+                        <option value="AL" {% if dados.estado == 'AL' %}selected{% endif %}>Alagoas</option>
+                        <option value="AP" {% if dados.estado == 'AP' %}selected{% endif %}>Amapá</option>
+                        <option value="AM" {% if dados.estado == 'AM' %}selected{% endif %}>Amazonas</option>
+                        <option value="BA" {% if dados.estado == 'BA' %}selected{% endif %}>Bahia</option>
+                        <option value="CE" {% if dados.estado == 'CE' %}selected{% endif %}>Ceará</option>
+                        <option value="DF" {% if dados.estado == 'DF' %}selected{% endif %}>Distrito Federal</option>
+                        <option value="ES" {% if dados.estado == 'ES' %}selected{% endif %}>Espírito Santo</option>
+                        <option value="GO" {% if dados.estado == 'GO' %}selected{% endif %}>Goiás</option>
+                        <option value="MA" {% if dados.estado == 'MA' %}selected{% endif %}>Maranhão</option>
+                        <option value="MT" {% if dados.estado == 'MT' %}selected{% endif %}>Mato Grosso</option>
+                        <option value="MS" {% if dados.estado == 'MS' %}selected{% endif %}>Mato Grosso do Sul</option>
+                        <option value="MG" {% if dados.estado == 'MG' or not dados.estado %}selected{% endif %}>Minas Gerais</option>
+                        <option value="PA" {% if dados.estado == 'PA' %}selected{% endif %}>Pará</option>
+                        <option value="PB" {% if dados.estado == 'PB' %}selected{% endif %}>Paraíba</option>
+                        <option value="PR" {% if dados.estado == 'PR' %}selected{% endif %}>Paraná</option>
+                        <option value="PE" {% if dados.estado == 'PE' %}selected{% endif %}>Pernambuco</option>
+                        <option value="PI" {% if dados.estado == 'PI' %}selected{% endif %}>Piauí</option>
+                        <option value="RJ" {% if dados.estado == 'RJ' %}selected{% endif %}>Rio de Janeiro</option>
+                        <option value="RN" {% if dados.estado == 'RN' %}selected{% endif %}>Rio Grande do Norte</option>
+                        <option value="RS" {% if dados.estado == 'RS' %}selected{% endif %}>Rio Grande do Sul</option>
+                        <option value="RO" {% if dados.estado == 'RO' %}selected{% endif %}>Rondônia</option>
+                        <option value="RR" {% if dados.estado == 'RR' %}selected{% endif %}>Roraima</option>
+                        <option value="SC" {% if dados.estado == 'SC' %}selected{% endif %}>Santa Catarina</option>
+                        <option value="SP" {% if dados.estado == 'SP' %}selected{% endif %}>São Paulo</option>
+                        <option value="SE" {% if dados.estado == 'SE' %}selected{% endif %}>Sergipe</option>
+                        <option value="TO" {% if dados.estado == 'TO' %}selected{% endif %}>Tocantins</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- ENDEREÇO -->
+                <div class="col-md-8 mb-3">
+                    <label class="form-label fw-bold">Endereço Loja</label>
+                    <input type="text" name="endereco_loja" id="id_endereco_loja" class="form-control" value="{{ dados.endereco_loja|default:'' }}">
+                </div>
+                
+                <!-- BAIRRO -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Bairro Loja</label>
+                    <input type="text" name="bairro_loja" id="id_bairro_loja" class="form-control" value="{{ dados.bairro_loja|default:'' }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- CIDADE -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Cidade Loja</label>
+                    <input type="text" name="cidade_loja" id="id_cidade_loja" class="form-control" value="{{ dados.cidade_loja|default:'' }}">
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success px-4">Salvar Empresa</button>
+                <button type="reset" class="btn btn-warning px-4">Cancelar</button>
+
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary px-4">Fechar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Scripts de Controle, Travamento de TAB e Prevenção Total de Erros de Banco -->
+<script src="https://jquery.com"></script>
+
+<script>
+// Variáveis globais para controlar os estados de duplicidade
+let codigoJaExiste = false;
+let cnpjJaExiste = false;
+
+// 1.mascar novo 21/08/2026
+// =========================================================================
+// 1. MÁSCARA AUTOMÁTICA DO CNPJ (AO DIGITAR E AO CARREGAR A PÁGINA) 🌟
+// =========================================================================
+function aplicarMascaraCNPJ(valor) {
+    let x = valor.replace(/\D/g, ''); // Remove tudo o que não for número
+    if (x.length > 2 && x.length <= 5) {
+        x = x.replace(/^(\d{2})(\d)/, '$1.$2');
+    } else if (x.length > 5 && x.length <= 8) {
+        x = x.replace(/^(\d{2})(\d{3})(\d)/, '$1.$2.$3');
+    } else if (x.length > 8 && x.length <= 12) {
+        x = x.replace(/^(\d{2})(\d{3})(\d{3})(\d)/, '$1.$2.$3/$4');
+    } else if (x.length > 12) {
+        x = x.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d)/, '$1.$2.$3/$4-$5');
+    }
+    return x;
+}
+
+// Executa a máscara enquanto o usuário digita no campo
+document.getElementById('id_cnpj_loja').addEventListener('input', function(e) {
+    e.target.value = aplicarMascaraCNPJ(e.target.value);
+});
+
+// NOVO: Executa a máscara automaticamente assim que a página carrega (Modo Edição)
+document.addEventListener('DOMContentLoaded', function() {
+    const campoCNPJ = document.getElementById('id_cnpj_loja');
+    if (campoCNPJ && campoCNPJ.value) {
+        campoCNPJ.value = aplicarMascaraCNPJ(campoCNPJ.value);
+    }
+});
+
+
+// =========================================================================
+// 2. MÁSCARA AUTOMÁTICA DO CEP EM TEMPO REAL
+// =========================================================================
+document.getElementById('id_cep_loja').addEventListener('input', function(e) {
+    let x = e.target.value.replace(/\D/g, '');
+    if (x.length > 5) {
+        x = x.replace(/^(\d{5})(\d)/, '$1-$2');
+    }
+    e.target.value = x;
+});
+
+// =========================================================================
+// 3. FUNÇÃO AUXILIAR MATEMÁTICA PARA VALIDAR DIGITOS DO CNPJ
+// =========================================================================
+function algoritmoValidarCNPJ(cnpj) {
+    cnpj = cnpj.replace(/[^\d]+/g, '');
+    if (cnpj == '' || cnpj.length != 14 || /^(.)\1+$/.test(cnpj)) return false;
+
+    let tamanho = cnpj.length - 2;
+    let numeros = cnpj.substring(0, tamanho);
+    let digitos = cnpj.substring(tamanho);
+    let soma = 0;
+    let pos = tamanho - 7;
+    for (let i = tamanho; i >= 1; i--) {
+        soma += numeros.charAt(tamanho - i) * pos--;
+        if (pos < 2) pos = 9;
+    }
+    let resultado = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+    if (resultado != digitos.charAt(0)) return false;
+
+    tamanho = tamanho + 1;
+    numeros = cnpj.substring(0, tamanho);
+    soma = 0;
+    pos = tamanho - 7;
+    for (let i = tamanho; i >= 1; i--) {
+        soma += numeros.charAt(tamanho - i) * pos--;
+        if (pos < 2) pos = 9;
+    }
+    resultado = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+    if (resultado != digitos.charAt(1)) return false;
+
+    return true;
+}
+
+// =========================================================================
+// 4. VALIDAR "CODEMPRESA" COM TRAVA DE TAB E CONTROLE DE DUPLICIDADE
+// =========================================================================
+document.getElementById('id_codempresa').addEventListener('blur', function() {
+     const campoCodigo = this;
+    
+    // SE O CAMPO ESTIVER DESABILITADO (MODO EDIÇÃO), IGNORA A VALIDAÇÃO DO TAB COMPLETAMENTE
+    if (campoCodigo.disabled) {
+        return;
+    }
+    
+    const valor = campoCodigo.value.trim();
+    //const campoCodigo = this;
+    //const valor = campoCodigo.value.trim();
+    
+    const erroAntigo = document.getElementById('erro-codigo-js');
+    if (erroAntigo) erroAntigo.remove();
+    campoCodigo.classList.remove('is-valid', 'is-invalid');
+    codigoJaExiste = false;
+
+    if (valor.length > 0) {
+        if (!/^\d+$/.test(valor)) {
+            campoCodigo.classList.add('is-invalid');
+            exibirErroCampo(campoCodigo, 'erro-codigo-js', 'O código da empresa deve conter apenas númeross.');
+            setTimeout(() => campoCodigo.focus(), 10);
+        } else {
+            const urlCheck = "{% url 'verificar_codigo_empresa' %}?codigo=" + valor;
+            
+            fetch(urlCheck)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.existe) {
+                        codigoJaExiste = true;
+                        campoCodigo.classList.add('is-invalid');
+                        exibirErroCampo(campoCodigo, 'erro-codigo-js', data.mensagem);
+                        setTimeout(() => {
+                            campoCodigo.focus();
+                            campoCodigo.select();
+                        }, 10);
+                    } else {
+                        campoCodigo.classList.add('is-valid');
+                    }
+                });
+        }
+    }
+});
+
+// =========================================================================
+// 5. VALIDAR CNPJ NO TAB COM VALIDAÇÃO MATEMÁTICA E DUPLICIDADE (ATUALIZADO 🌟)
+// =========================================================================
+document.getElementById('id_cnpj_loja').addEventListener('blur', function() {
+    const campoCNPJ = this;
+    const cnpjDigitado = campoCNPJ.value;
+    
+    const erroAntigo = document.getElementById('erro-cnpj-js');
+    if (erroAntigo) erroAntigo.remove();
+    campoCNPJ.classList.remove('is-valid', 'is-invalid');
+    cnpjJaExiste = false;
+
+    if (cnpjDigitado.length > 0) {
+        if (!algoritmoValidarCNPJ(cnpjDigitado)) {
+            // Erro 1: Dígitos matemáticos errados
+            campoCNPJ.classList.add('is-invalid');
+            exibirErroCampo(campoCNPJ, 'erro-cnpj-js', 'CNPJ inválido. Os dígitos verificadores não conferem.');
+            setTimeout(() => campoCNPJ.focus(), 10);
+        } else {
+            // Se for matematicamente correto, vai ao banco ver se já está em uso
+            const urlCheckCNPJ = "{% url 'verificar_cnpj_empresa' %}?cnpj=" + cnpjDigitado + "&loja_id={{ loja.id|default:0 }}";
+            //const urlCheckCNPJ = "{% url 'verificar_cnpj_empresa' %}?cnpj=" + cnpjDigitado + "&loja_id={{ loja.id|default:0 }}";
+            //const urlCheckCNPJ = "{% url 'verificar_cnpj_empresa' %}?cnpj=" + cnpjDigitado;
+            
+            fetch(urlCheckCNPJ)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.existe) {
+                        // Erro 2: CNPJ já existe cadastrado
+                        cnpjJaExiste = true;
+                        campoCNPJ.classList.add('is-invalid');
+                        exibirErroCampo(campoCNPJ, 'erro-cnpj-js', data.mensagem);
+                        
+                        // PRENDE O TAB NO CAMPO DO CNPJ E SELECIONA O TEXTO
+                        setTimeout(() => {
+                            campoCNPJ.focus();
+                            campoCNPJ.select();
+                        }, 10);
+                    } else {
+                        campoCNPJ.classList.add('is-valid');
+                    }
+                });
+        }
+    }
+});
+
+function exibirErroCampo(campo, idErro, textoErro) {
+    const divErro = document.createElement('div');
+    divErro.id = idErro;
+    divErro.className = 'text-danger small fw-bold mt-1';
+    divErro.style.color = '#dc3545';
+    divErro.innerText = textoErro;
+    campo.parentNode.appendChild(divErro);
+}
+
+// =========================================================================
+// 6. CÓDIGO DO CEP COM BORDA VERDE/VERMELHA NO TAB
+// =========================================================================
+document.getElementById('id_cep_loja').addEventListener('blur', function() {
+    const campoCEP = this;
+    const cep = campoCEP.value.replace(/\D/g, '');
+    
+    const erroAntigoCEP = document.getElementById('erro-cep-js');
+    if (erroAntigoCEP) erroAntigoCEP.remove();
+    campoCEP.classList.remove('is-valid', 'is-invalid');
+
+    if (cep.length === 8) {
+        const urlBusca = "{% url 'buscar_cep_local' %}?cep=" + cep;
+        fetch(urlBusca)
+            .then(response => {
+                if (!response.ok) throw new Error("Erro de comunicação.");
+                return response.json();
+            })
+            .then(data => {
+                if (!data.erro) {
+                    document.getElementById('id_endereco_loja').value = data.logradouro;
+                    document.getElementById('id_bairro_loja').value = data.bairro;
+                    document.getElementById('id_cidade_loja').value = data.localidade;
+                    const selectEstado = document.getElementById('id_estado');
+                    if (selectEstado) selectEstado.value = data.uf;
+                    
+                    campoCEP.classList.add('is-valid');
+                } else {
+                    campoCEP.classList.add('is-invalid');
+                    exibirErroCampo(campoCEP, 'erro-cep-js', data.mensagem);
+                }
+            });
+    } else if (cep.length > 0) {
+        campoCEP.classList.add('is-invalid');
+        exibirErroCampo(campoCEP, 'erro-cep-js', 'O CEP deve conter exatamente 8 dígitos.');
+    }
+});
+
+// =========================================================================
+// 7. VALIDAÇÃO GLOBAL AO SUBMETER - TOTALMENTE PROTEGIDO CONTRA ERROS 1062 (ATUALIZADO 🌟)
+// =========================================================================
+document.getElementById('formCadastroLoja').addEventListener('submit', function(event) {
+    const campoCNPJ = document.getElementById('id_cnpj_loja');
+    const campoCodigo = document.getElementById('id_codempresa');
+    
+    let formularioValido = true;
+
+    // Trava do Código da Empresa
+    // Procure por este trecho dentro do evento 'submit' do formulário:
+    if (campoCodigo) {
+        const valorCod = campoCodigo.value.trim();
+        
+        // Verifica se está vazio ou se contém letras
+        if (!valorCod || !/^\d+$/.test(valorCod) || codigoJaExiste) {
+            formularioValido = false;
+            campoCodigo.classList.add('is-invalid');
+            campoCodigo.classList.remove('is-valid');
+            campoCodigo.focus();
+        } else {
+            // Se estiver tudo certo, garante que a borda continue verde e não limpa nada!
+            campoCodigo.classList.add('is-valid');
+            campoCodigo.classList.remove('is-invalid');
+        }
+    }
+
+    // Trava do CNPJ (Se falhar no cálculo matemático OU se já existir no banco)
+    if (campoCNPJ) {
+        if (!algoritmoValidarCNPJ(campoCNPJ.value) || cnpjJaExiste) {
+            formularioValido = false;
+            campoCNPJ.classList.add('is-invalid');
+            if (formularioValido) campoCNPJ.focus();
+        }
+    }
+
+    if (!formularioValido) {
+        event.preventDefault(); // CANCELA TOTALMENTE O ENVIO E PROÍBE RECARREGAR COM ERRO 1062!
+        alert('Não é possível salvar o cadastro. Por favor, regularize as informações que possuem alerta vermelho.');
+    }
+});
+</script>
+
+
+{% endblock %}

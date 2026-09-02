@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Estuando HTML</title>
+</head>
+<body>
+
+  <style>
+
+body, html{
+  background-color: #f8f9fa;
+}
+ .header, .footer {
+  position: fixed;
+  width: 100%;
+  height: 60px;
+  background: #222;
+  color: white;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  /* Transição idêntica à do conteúdo central */
+  transition: margin-left .5s; 
+}
+
+.header { top: 0; }
+.footer { bottom: 0; }
+
+.sidebar {
+  height: 100%;
+  width: 0;
+  position: fixed;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  background-color: #ccc;
+  /*background-color: #111; */
+  overflow-x: hidden;
+  transition: 0.5s;
+  padding-top: 80px;
+}
+
+#main {
+  background: #f8f9fa;;
+  transition: margin-left .5s;
+  padding: 80px 20px;
+}
+.openbtn{
+  top: 62px;
+  position: fixed;
+}
+
+h4{
+  position: absolute;
+  float: left;
+  left: 0px;
+  top: 0;
+  text-align: left;
+  color: white;
+}
+
+.versao{
+  position: absolute;
+  float: right;
+  right: 0px;
+  top: 0;
+  text-align: right;
+  color: blue;
+}
+ 
+  </style>
+
+
+<!-- Adicionamos IDs para que o JS possa movê-los -->
+<div id="myHeader" class="header">
+  <h4>Texto do Topo</h4>
+  <h5 class="versao">Versão</h5>
+</div>
+
+<div id="mySidebar" class="sidebar">
+  <a href="#">Link 1</a>
+  <a href="#">Link 2</a>
+  <a href="#">Link 3</a>
+</div>
+
+<div id="main">
+  <button class="openbtn" onclick="toggleNav()">☰</button>  
+  <h2>Conteúdo Central</h2>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+  <hr>
+  <p>conteúdo da página conteúdo da página</p>
+  <p>conteúdo da página conteúdo da página</p>
+
+
+
+
+  <p style="height: 1200px;">O conteúdo, o topo e o rodapé agora se movem juntos!</p>
+</div>
+
+<div id="myFooter" class="footer">Texto do Rodapé</div>
+
+
+</body>
+</html>
+
+
+<script>
+
+let isOpen = false;
+
+function toggleNav() {
+  const sidebarWidth = isOpen ? "0" : "250px";
+  
+  // Move a Sidebar
+  document.getElementById("mySidebar").style.width = sidebarWidth;
+  
+  // Empurra o conteúdo, o header e o footer
+  document.getElementById("main").style.marginLeft = sidebarWidth;
+  document.getElementById("myHeader").style.marginLeft = sidebarWidth;
+  document.getElementById("myFooter").style.marginLeft = sidebarWidth;
+  
+  isOpen = !isOpen;
+}
+
+</script>

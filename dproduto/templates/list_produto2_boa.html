@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet"
+href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.page-title{
+    font-size:2rem;
+    font-weight:700;
+}
+
+.card-resumo{
+    border:none;
+    border-radius:15px;
+    transition:.2s;
+}
+
+.card-resumo:hover{
+    transform:translateY(-3px);
+}
+
+.card-resumo .numero{
+    font-size:2rem;
+    font-weight:700;
+}
+
+.table td{
+    vertical-align:middle;
+}
+
+.produto-nome{
+    font-weight:600;
+    color:#0d6efd;
+}
+
+.produto-info{
+    font-size:.85rem;
+    color:#6c757d;
+}
+
+.badge-estoque{
+    font-size:.90rem;
+}
+
+.btn-acao{
+    width:34px;
+    height:34px;
+    padding:0;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.card-table{
+    border:none;
+    border-radius:15px;
+}
+
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- CABEÇALHO -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1 class="page-title">
+                Produtos
+            </h1>
+
+            <small class="text-muted">
+                Cadastro e gerenciamento de produtos
+            </small>
+
+        </div>
+
+        <a href="{% url 'cadastro_produto' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+            Novo Produto
+
+        </a>
+
+    </div>
+
+
+    <!-- CARDS -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm card-resumo">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Total Produtos
+                    </small>
+
+                    <div class="numero text-primary">
+                        {{ total_produtos }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm card-resumo">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Estoque
+                    </small>
+
+                    <div class="numero text-success">
+                        {{ total_estoque }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm card-resumo">
+
+                <div class="card-body">
+
+                    <small class="text-muted">
+                        Defeitos
+                    </small>
+
+                    <div class="numero text-danger">
+                        {{ total_defeito }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABELA -->
+
+    <div class="card shadow-sm card-table">
+
+        <div class="card-body">
+
+            <table
+                id="tabelaProdutos"
+                class="table table-hover table-striped">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Código</th>
+                        <th>Descrição</th>
+                        <th>Marca</th>
+                        <th>Estoque</th>
+                        <th>Defeito</th>
+                        <th width="140">
+                            Ações
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for produto in produtos %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>
+                                {{ produto.codprod }}
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            <div class="produto-nome">
+                                {{ produto.descricao }}
+                            </div>
+
+                            <div class="produto-info">
+                                {{ produto.fabrica.codfabrica }}
+                                {{ produto.fabrica.razaosocial }}
+
+                                {% if produto.referencia %}
+                                    • Ref: {{ produto.referencia }}
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {{ produto.marca }}
+
+                        </td>
+
+                        <td>
+
+                            {% if produto.total_defeito <= 5 %}
+
+                                <span class="badge bg-danger badge-estoque">
+
+                                    {{ produto.total.defeito }}
+
+                                </span>
+
+                            {% elif produto.total_defeito <= 20 %}
+
+                                <span class="badge bg-warning text-dark badge-estoque">
+
+                                    {{ produto.total_defeito }}
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-success badge-estoque">
+
+                                    {{ produto.total_defeito }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="badge bg-secondary">
+
+                                {{ produto.defeito_total }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <a href="#"
+                               class="btn btn-info btn-sm btn-acao"
+                               title="Detalhes">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                            <a href="#"
+                               class="btn btn-warning btn-sm btn-acao"
+                               title="Editar">
+
+                                <i class="bi bi-pencil"></i>
+
+                            </a>
+
+                            <a href="#"
+                               class="btn btn-danger btn-sm btn-acao"
+                               title="Excluir">
+
+                                <i class="bi bi-trash"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+
+$(document).ready(function(){
+
+    $('#tabelaProdutos').DataTable({
+
+        pageLength:25,
+
+        responsive:true,
+
+        language:{
+            url:'https://cdn.datatables.net/plug-ins/1.13.8/i18n/pt-BR.json'
+        },
+
+        order:[
+            [0,'desc']
+        ]
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

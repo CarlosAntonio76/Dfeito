@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+
+{% block content %}
+
+
+     <div class="container-cor-marca-tamanho">
+        <div class="containercormarcatamanho">
+
+            <h3>Cadastro de Tamanhos</h3>
+            <p class="subtitle">CADASTRO</p>
+            <form action="{% url 'cadtam' %}" method="POST">{% csrf_token %}
+
+              {% include "parciais/_messagens.html" %}
+
+              <a href="{% url 'listtam' %}" class="fechar">X</a>
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label for="tamamho">Tamanho<span class="cobrig">*</span></label>
+                  <input type="text" class="form-control" name="tamanho" placeholder="Ex.: 33...34...GR...MD...">
+                </div>
+             </div>
+             <br>
+               <button type="submit" class="btn btn-primary">Salvar</button>
+                <button type="reset" class="btn btn-secondary">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+
+{% endblock %}

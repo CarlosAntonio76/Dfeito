@@ -1,0 +1,241 @@
+body {
+    padding-top: 56px;
+    background: #f4f6f9;
+    font-family: Arial, sans-serif;
+}
+
+/* Sidebar */
+#sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #ddd;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+#sidebar.collapsed {
+    margin-left: -240px;
+}
+
+.logo {
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+}
+
+.menu li {
+    margin-bottom: 10px;
+}
+
+.menu a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.submenu {
+    list-style: none;
+    padding-left: 15px;
+    display: none;
+}
+
+.submenu li {
+    margin: 5px 0;
+}
+
+/* Content */
+#content {
+    flex-grow: 1;
+    padding: 20px;
+}
+
+/* Cards */
+.card-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+
+
+/* temas novo */
+
+body.dark {
+    background: #0f172a;
+    color: #e5e7eb;
+}
+
+body.dark .card-box {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+body.dark #sidebar {
+    background: #020617;
+    border-color: #1e293b;
+}
+
+body.dark .navbar {
+    background: #020617 !important;
+}
+
+
+
+/* novo */
+/* =========================
+   MENU LATERAL - TEMA ESCURO
+   ========================= */
+
+body.dark #sidebar {
+    background-color: #020617;
+    color: #e5e7eb;
+}
+
+/* Links do menu */
+body.dark #sidebar a {
+    color: #cbd5f5;
+}
+
+body.dark #sidebar a:hover {
+    color: #ffffff;
+}
+
+/* Títulos do menu (Cadastros, Lançamentos, Aparência) */
+body.dark #sidebar .menu-title {
+    color: #94a3b8;
+}
+
+/* =========================
+   SETINHAS (ARROWS) DO MENU
+   ========================= */
+
+/* Ícone/setinha padrão */
+#sidebar .menu-toggle::after {
+    content: "▾";
+    float: right;
+    transition: transform 0.2s ease;
+}
+
+/* Quando menu estiver aberto */
+#sidebar .menu-toggle.active::after {
+    transform: rotate(180deg);
+}
+
+/* Setinha no tema escuro */
+body.dark #sidebar .menu-toggle::after {
+    color: #cbd5f5;
+}
+
+/* =========================
+   SUBMENUS
+   ========================= */
+
+#sidebar .submenu {
+    display: none;
+    padding-left: 12px;
+}
+
+#sidebar .submenu a {
+    font-size: 0.9rem;
+    color: #94a3b8;
+}
+
+#sidebar .submenu a:hover {
+    color: #ffffff;
+}
+
+/* Submenu ativo */
+#sidebar .submenu.show {
+    display: block;
+}
+
+/* =========================
+   AJUSTE DE CONTRASTE
+   ========================= */
+
+body.dark #sidebar hr {
+    border-color: #1e293b;
+}
+
+
+
+
+/* mais um novissimo mais novo */
+/* =========================
+   TEMA ESCURO – CARDS
+   ========================= */
+
+body.dark .card {
+    /*background: linear-gradient(180deg, #020617, #020617); */
+    background: linear-gradient(180deg, #b3b8ce, #dddee0);
+    color: #e5e7eb;
+    border: 1px solid #1e293b;
+}
+
+body.dark .card h6,
+body.dark .card h5,
+body.dark .card h4 {
+    color: #f8fafc;
+}
+
+/* =========================
+   TEMA ESCURO – INPUTS / SELECTS
+   ========================= */
+
+body.dark .form-control,
+body.dark .form-select {
+    background-color: #020617;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+}
+
+body.dark .form-control::placeholder {
+    color: #94a3b8;
+}
+
+body.dark .form-control:focus,
+body.dark .form-select:focus {
+    background-color: #020617;
+    color: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: none;
+}
+
+/* =========================
+   TEMA ESCURO – TOPBAR (USUÁRIO / VERSÃO)
+   ========================= */
+
+body.dark .topbar,
+body.dark .topbar span,
+body.dark .topbar small {
+    color: #e5e7eb;
+}
+
+/* Ajuste específico do texto do usuário */
+body.dark .topbar .user-info {
+    color: #f8fafc;
+    font-weight: 500;
+}
+
+/* =========================
+   BOTÕES NO DARK
+   ========================= */
+
+body.dark .btn-primary {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+body.dark .btn-secondary {
+    background-color: #475569;
+    border-color: #475569;
+}
+
+
+/* fim novissimo */

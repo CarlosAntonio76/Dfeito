@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="containerr_r mt-4">
+    <div class="card shadow">
+        <!-- Cabeçalho com Título e Botão de Novo -->
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-middle p-3">
+            <h3 class="card-title mb-0 align-self-center">📋 Painel Geral de Defeitos</h3>
+            <a href="{% url 'dlancar:criar_pedido' %}" class="btn btn-success font-weight-bold">
+                <i class="fas fa-plus"></i> + Novo Lançamento
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-info btn-sm font-weight-bold">
+                <i class="fas sm"></i> Dahsboard
+            </a>
+        </div>
+        
+        <div class="card-body">
+            <!-- Barra de Filtros Padronizada com Nomes Curtos -->
+            <form method="get" class="row g-2 mb-4 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small font-weight-bold text-secondary">Buscar por número de controle ou empresa</label>
+                    <input type="text" name="q" class="form-control" placeholder="Digite aqui..." value="{{ termo_busca }}">
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label small font-weight-bold text-secondary">Data Inicial</label>
+                    <!-- Ajustado name para 'di' -->
+                    <input type="date" name="di" class="form-control" value="{{ data_inicial }}">
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label small font-weight-bold text-secondary">Data Final</label>
+                    <!-- Ajustado name para 'df' -->
+                    <input type="date" name="df" class="form-control" value="{{ data_final }}">
+                </div>
+                
+                <div class="col-md-4">
+                    <button class="btn btn-primary px-4 me-1" type="submit">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                    <a href="{% url 'dlancar:lista_defeitos' %}" class="btn btn-secondary px-4">
+                        Limpar
+                    </a>
+                </div>
+            </form>
+
+
+            <!-- Tabela Grid Geral -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover align-middle">
+                    <thead class="table-secondary text-center">
+                        <tr>
+                            <th style="width: 15%;">Controle</th>
+                            <th style="width: 15%;">Data Lançamento</th>
+                            <th style="width: 35%;">Empresa (Razão Social)</th>
+                            <th style="width: 15%;">Usuário</th>
+                            <th style="width: 15%;">Total</th>
+                            <th style="width: 20%;">Ações Disponíveis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in defeitos %}
+                        <tr>
+                            <td class="text-center font-weight-bold">
+                                <!-- DEV-{{ d.data_lancamento|date:"dm" }}-{{ d.pk|stringformat:"03d" }} -->
+                                {{ d.numero }}
+                            </td>
+                            <td class="text-center">{{ d.data_lancamento|date:"d/m/Y H:i" }}</td>
+                            <!-- AJUSTADO AQUI: Exibe a Razão Social da Empresa -->
+                            <td>{{ d.empresa.razaosocial }}</td>
+                            <td class="text-center text-muted">
+                                {{ d.usuario.get_full_name|default:d.usuario.username }}
+                            </td>
+
+                            <td>R$ {{ d.total|floatformat:2 }}</td>
+
+
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'dlancar:pedido_detalhe' d.pk %}" class="btn btn-sm btn-info text-white" title="Ver Detalhes">
+                                        👁️ Ver
+                                    </a>
+                                    <a href="{% url 'dlancar:editar_pedido' d.pk %}" class="btn btn-sm btn-warning font-weight-bold" title="Alterar Lançamento">
+                                        ✏️ Editar
+                                    </a>
+                                    <a href="{% url 'dlancar:exportar_defeito_pdf' d.pk %}" class="btn btn-sm btn-danger" target="_blank" title="Gerar Relatório PDF">
+                                        📄 PDF
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center p-4 text-muted">
+                                Nenhum lançamento de defeito encontrado.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CONTROLE DE PAGINAÇÃO (BOOTSTRAP) -->
+            <!-- CONTROLE DE PAGINAÇÃO SEGURO -->
+            {% if defeitos.has_other_pages %}
+            <nav aria-label="Navegação de páginas" class="d-flex justify-content-center mt-4">
+                <ul class="pagination">
+                    
+                    {% if defeitos.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ defeitos.previous_page_number }}{% if termo_busca %}&q={{ termo_busca }}{% endif %}{% if data_inicial %}&di={{ data_inicial }}{% endif %}{% if data_final %}&df={{ data_final }}{% endif %}">&laquo; Anterior</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">&laquo; Anterior</span></li>
+                    {% endif %}
+
+                    {% for num in defeitos.paginator.page_range %}
+                        {% if defeitos.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if termo_busca %}&q={{ termo_busca }}{% endif %}{% if data_inicial %}&di={{ data_inicial }}{% endif %}{% if data_final %}&df={{ data_final }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if defeitos.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ defeitos.next_page_number }}{% if termo_busca %}&q={{ termo_busca }}{% endif %}{% if data_inicial %}&di={{ data_inicial }}{% endif %}{% if data_final %}&df={{ data_final }}{% endif %}">Próxima &raquo;</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Próxima &raquo;</span></li>
+                    {% endif %}
+                    
+                </ul>
+            </nav>
+            {% endif %}
+
+{% endblock %}
+

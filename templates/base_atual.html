@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+ 
+
+    <!-- jQuery e Select2 -->
+    <!-- JS -->
+    <!-- JS -->
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- jQuery e Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- pode apgar estes de baixo-->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+
+
+    <!-- dados novos -->
+    <!-- <link rel="stylesheet" href="{% static '/css/stilo2.css' %}"> -->
+    <link rel="stylesheet" href="{% static '/css/stilo.css' %}">
+    <link rel="stylesheet" href="{% static '/css/stilo2.css' %}">
+
+
+
+    <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" rel="stylesheet">
+    <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.css">
+
+    <title>{% block 'titulo' %}D.feito{% endblock  %}</title>
+
+</head>
+<body>
+
+    <div class="preloader" id="preloader">
+        <div class="loader" id="loader"></div>
+    </div> 
+
+<div class="dashboard">
+    <aside class="sidebar">
+
+
+        <div class="sidebar-header">
+            <img width="130px" height="50" src="{% static '/img/amjocabe.png' %}" alt="Logo_menu_login"></a>
+            <h4><a href="{% url 'dashboard' %}"><span class="material-icons">home</span></a></h4>
+        </div>
+
+
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+
+                 <li><a href="{% url 'listusuarios' %}">Usuários</a></li>
+
+                    <li>
+                        <a href="#" class="cadastros">
+                        <span class='material-icons ico'>person_add</span>
+                        <span class="link-cadastros">Cadastros<span class="material-icons seta1">arrow_right</span>
+                        </a>
+                    </li>
+
+                    <ul class="itens-cadastros">
+                        <li>
+                            <a href="{% url 'listloja' %}" class="reservado">
+                             <span class="material-icons str">store</span>
+                             <span class="itens-cad">Lojas</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{% url 'dfabrica:listfabrica' %}" class="reservado">
+                             <span class="material-icons str">add_circle</span>
+                             <span class="itens-cad">Fornecedores</span>
+                            </a>
+                        </li>
+
+                         <li>
+                            <a href="{% url 'listcores' %}" class="reservado">
+                             <span class="material-icons str">add_circle</span>
+                             <span class="itens-cad">Cores</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{% url 'listtam' %}" class="reservado">
+                             <span class="material-icons str">add_circle</span>
+                             <span class="itens-cad">Tamanhos</span>
+                            </a>
+                        </li>
+
+                         <li>
+                            <a href="{% url 'listmarca' %}" class="reservado">
+                             <span class="material-icons str">add_circle</span>
+                             <span class="itens-cad">Marcas</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{% url 'listproduto' %}" class="reservado">
+                             <span class="material-icons str">add_circle</span>
+                             <span class="itens-cad">Produtos</span>
+                            </a>
+                        </li>
+
+                       
+                    </ul>
+                
+                    <!-- MENU LANÇA DEFEITOS -->
+
+                        <li>
+                            <a href="#" class="lanca-defeito">
+                                <span class='material-icons ico'>person_add</span>
+                                <span class="link-cadastros">Lançar Defeito<span class="material-icons seta2">arrow_right</span>
+                            </a>
+                        </li>
+
+                        <ul class="itens-defeito">
+                            <li>
+                                <a href="{% url 'dlancar:criar_pedido' %}" class="reservado">
+                                <span class="material-icons str">add_circle</span>
+                                <span class="itens-cad">Lança Defeitos</span>
+                                </a>
+                            </li>
+
+                             <li>
+                                <a href="#" class="reservado">
+                                <span class="material-icons str">add_circle</span>
+                                <span class="itens-cad">Exclui Defeitos</span>
+                                </a>
+                            </li>
+
+                        </ul>
+
+                <li><a href="#">Graficos</a></li>
+                <li><a href="{% url 'dfabrica:relatorio_vendas_pdf' %}">Relatórios</a></li>
+                <li><a href="#">Atualizações</a></li>
+                <li><a href="#">Blog</a></li>
+                <li><a href="#">Configurações</a></li>
+                
+                <hr>
+                <li><a href="{% url 'sair' %}">Sair</a></li>               
+
+
+            </ul>
+            
+        </nav>
+        
+        <footer>
+            <p class="desenvolvedor">Desenvolvedor:</p><span class="autor">Carlos Paixão</span>
+            <p class="autorais">&copy; 2025 Todos os direitos reservados</p>
+        </footer>
+        
+
+    </aside>
+
+    <main class="content">
+        
+        <div class="sidebar-navbar">
+            <h1 class="empresa-nome">«»</h1>
+            
+            <h3 class="versao-sistema">
+                <span class="versaos">V1.0.0-Teste</span>
+            </h3>
+
+            {% if user.is_authenticated %}
+                <button class="btn-sair">
+                    <a href="{% url 'sair' %}"><span class="sair">Sair</span></a>
+                </button>
+
+                <h5 id="user2">Usuário.:</h5><span class="usuario2">{{ user.first_name }}</span>
+            {% else %}
+                <h5 id="user2">Usuário.:</h5><span class="usuario2">Não logado.</span>
+            {% endif %}
+
+
+        </div>
+
+            <!-- Menu -->
+        <button class="menu-button" aria-label="Menu">
+            <div class="menu-icon">
+                <div class="line"></div>
+                <div class="line"></div>
+                <div class="line"></div>
+            </div>
+        </button>
+
+        <div class="conteudo">
+
+            <!-- Conteúdo principal do dashboard -->
+                
+            {% block css %}{% endblock css %}
+
+            {% block 'body' %} {% endblock %}
+            {% block js %} {% endblock js %}
+
+        </div>
+
+    </main>
+
+</div>
+
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <script>
+
+        const sidebar = document.querySelector('.sidebar');
+        const content = document.querySelector('.content');
+        const menuButton = document.querySelector('.menu-icon');
+        const menuIconx = document.querySelector('.menu-icon');
+
+
+        menuButton.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        menuIconx.classList.toggle('open')
+        content.classList.toggle('sidebar-open');
+        });
+
+        /* Submenus */
+        $('.cadastros').click(function(){
+            $('.sidebar-nav .itens-cadastros').toggleClass('mostra');
+        });
+
+        $('.lanca-defeito').click(function(){
+            $('.sidebar-nav .itens-defeito').toggleClass('mostra');
+        });
+                  
+                  
+        $('.cadastros').click(function(){
+            $('.sidebar-nav .seta1').toggleClass('gira');
+        });
+
+        $('.lanca-defeito').click(function(){
+            $('.sidebar-nav .seta2').toggleClass('gira');
+        });
+
+              
+
+        /* Deixa selecionado quando clicado */
+        //Seleciona os itens clicado
+        var menuItem = document.querySelectorAll('.itens-cad')
+
+        function selectLink(){
+            menuItem.forEach((item)=>
+                item.classList.remove('ativo')
+            )
+            this.classList.add('ativo')
+        }
+
+        menuItem.forEach((item)=>
+            item.addEventListener('click', selectLink)
+        )
+
+
+        /* preload */
+        let elem_preloader = document.getElementById("preloader");
+        let elem_loader = document.getElementById("loader");
+        console.log("Testing... Ok"); 
+
+
+        setTimeout(function() {
+        elem_preloader.classList.remove("preloader");
+        elem_loader.classList.remove("loader");
+        }, 160);
+
+
+    </script>
+
+</body>
+</html>

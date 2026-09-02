@@ -1,0 +1,26 @@
+<style>
+.produto-inativo {
+  position: relative;
+  display: inline-block;
+}
+
+.produto-inativo::before {
+  content: "\26D4"; /* Código unicode do símbolo de proibido */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.5rem;
+  z-index: 10;
+}
+
+.produto-inativo img {
+  opacity: 0.5;
+}
+
+</style>
+
+
+<div class="produto-inativo">
+  <img src="caminho-da-imagem.jpg" alt="Produto Esgotado">
+</div>

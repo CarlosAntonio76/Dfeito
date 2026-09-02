@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.Feito - Cadastro de Produtos</title>
+    <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+</head>
+
+
+<!--
+Bom
+https://boosted.orange.com/docs/4.0/components/forms/
+ -->
+
+{% block content %}
+
+   <div class="container-empresas">
+      <div class="containerlj">
+
+      {% include "parciais/_messagens.html" %}
+
+
+      <h3>Cadastro de Produtos</h3>
+      <p class="subtitle">CADASTRO</p>
+      <form action="{% url 'cadastro_produto' %}" method="POST">{% csrf_token %}
+        <a href="{% url 'listproduto' %}" class="fechar">X</a>
+
+          <div class="form-row">
+             <div class="form-group col-md-3">
+                <label for="inputFabrica">Empresa<span class="cobrig">*</span></label>
+                  <select name="empresa" class="form-control" name="empresa">
+                    <option selected>Escolher...</option>
+                    {% for e in empresa.all %}
+                      <option value="{{ e.id }}">{{ e.razaosocial }} / {{ e.nomefantasia }}</option>
+                    {% endfor %}
+                  </select>
+              </div>
+
+            <div class="form-group col-md-3">
+              <label for="inputCodigo">Código Produto <span class="cobrig">*</span></label>
+              <input type="text" class="form-control" name="codprod" placeholder="Código ..." required>
+            </div>
+
+            <div class="form-group col-md-8">
+              <label for="inputDescricao">Descrição <span class="cobrig">*</span></label>
+              <input type="text" class="form-control" name="descricao" placeholder="Descricao ..." required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-4">
+                <label for="inputReferencia">Referência <span class="cobrig">*</span></label>
+                <input type="text" class="form-control" name="referencia" placeholder="Referencia ..." required>
+              </div>
+
+            <div class="form-group col-md-4">
+               <label for="inputUnidade">Unidade<span class="cobrig">*</span></label>
+                  <select name="unidade" class="form-control" name="unidade">
+                    <option selected>Escolher...</option>
+                    {% for vr, desc in unidade_choices %}
+                       <option value="{{ vr }}">{{ desc }}</option>
+                      {% endfor %}
+                  </select>
+            </div>
+          </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                 <label for="inputFabrica">Fábrica<span class="cobrig">*</span></label>
+                    <select name="fabrica" class="form-control" name="fabrica">
+                      <option selected>Escolher...</option>
+                      {% for f in fab.all %}
+                       <option value="{{ f.id }}">{{ f.razaosocial }} / {{ f.nomefantasia }}</option>
+                      {% endfor %}
+                    </select>
+               </div>
+
+                <div class="form-group col-md-3">
+                   <label for="inputFabrica">Cor<span class="cobrig">*</span></label>
+                     <select name="cor" class="form-control">
+                       <option selected>Escolher...</option>
+                       {% for c in cr.all %}
+                         <option value="{{ c.id }}">{{ c.nome_cor }}</option>             
+                       {% endfor %}
+                     </select>
+                </div>
+
+             <div class="form-group col-md-6">
+               <label for="inputFabrica">Marca<span class="cobrig">*</span></label>
+                 <select name="marca" class="form-control" name="marca">
+                   <option selected>Escolher...</option>
+                   {% for m in marc.all %}
+                     <option value="{{ m.id }}">{{ m.nome_marca }}</option>             
+                   {% endfor %}
+                 </select>
+            </div>
+
+            <div class="form-group col-md-3">
+               <label for="inputFabrica">Tamanho<span class="cobrig">*</span></label>
+                 <select name="cor" class="form-control">
+                   <option selected>Escolher...</option>
+                   {% for t in tam.all %}
+                     <option value="{{ t.id }}">{{ t.tamanho }}</option>             
+                   {% endfor %}
+                 </select>
+            </div>
+           
+            <div class="form-row">
+               <div class="form-group col-md-6">
+                <label for="inputPrecoCusto">Preço Custo</label>
+                <input type="number" min="0" max="10000" step=".01" class="form-control" name="precoc" placeholder="Custo ...">
+              </div>
+
+              <div class="form-group col-md-6">
+                <label for="inputPrecoVenda">Preço Venda</label>
+                <input type="number" min="0" max="10000" step=".01" class="form-control" name="precov" placeholder="Venda ...">
+              </div>
+           </div>
+         </div>
+
+         <!-- <div class="form-group"> -->
+            <div class="form-group col-md-4">
+              <label for="data">Data Cadastro</label>
+              <input type="date" class="form-control" id="data_atual" name="data">
+            </div>
+          <!-- </div> -->
+
+          <button type="submit" class="btn btn-primary">Salvar</button>
+          <button type="reset" class="btn btn-secondary">Cancelar</button>
+      </form>
+
+  <script>
+    /* Retorna data atual */
+    document.getElementById('data_atual').value = new Date().toISOString().slice(0, 10);
+  </script>
+
+
+{% endblock %}

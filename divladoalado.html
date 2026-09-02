@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+</head>
+
+<style>
+  .container {
+  display: flex; /* Ativa o Flexbox */
+  flex-wrap: wrap; /* Permite que os itens quebrem linha se não couberem */
+  gap: 20px; /* Espaçamento entre as divs */
+  justify-content: center; /* Centraliza as divs na tela */
+  padding: 20px;
+}
+
+.box {
+  background-color: #3498db;
+  color: white;
+  
+  /* Tamanho Fixo */
+  /*width: 300px;
+  height: 300px; 
+  width: 430px;
+  height: 290px; */
+
+  height: 350px;
+  overflow: hidden;
+  min-width: 400px;
+  margin-left: 5px;
+  margin-right: 5px;
+  box-sizing: border-box;
+  background-color: #FFF;
+  transition: .7s box-shadow ease;
+  box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+
+  
+  /* Centralizar texto dentro da box */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  border-radius: 10px;
+}
+
+/* Responsividade: Abaixo de 980px (3x300px + gaps), empilha as boxes */
+@media (max-width: 980px) {
+  .box {
+    width: 100%; /* Ocupa a largura total em telas pequenas */
+  }
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+  <div class="box">Box 1</div>
+  <div class="box">Box 2</div>
+  <div class="box">Box 3</div>
+  <div class="box">Box 4</div>
+  <div class="box">Box 5</div>
+  <div class="box">Box 6</div>
+</div>
+
+
+</body>
+</html>

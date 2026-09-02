@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Lojas{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 px-4">
+    
+    <!-- Cabeçalho com Título e Linha de Ações Principais -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-6">
+            <h2 class="m-0 fw-bold">Lista de Lojas</h2>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+            <a href="{% url 'cadloja' %}" class="btn btn-primary px-4">
+                <i class="bi bi-plus-lg"></i> Adicionar Loja
+            </a>
+        </div>
+    </div>
+
+    <!-- Barra de Busca Alinhada e Compacta -->
+    <div class="row mb-3">
+        <div class="col-md-4 ms-auto">
+            <form action="{% url 'listloja' %}" method="GET" class="input-group">
+                <input type="search" name="busca" class="form-control" value="{{ request.GET.busca }}" placeholder="Faça sua busca...">
+                
+                {% if request.GET.busca %}
+                    <a href="{% url 'listloja' %}" class="btn btn-outline-secondary d-flex align-items-center justify-content-center" title="Limpar busca">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+                
+                <button type="submit" class="btn btn-dark">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de Lojas Estilizada -->
+    <div class="card shadow-sm p-3">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0"> 
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 10%;">Código</th>
+                        <th style="width: 30%;">Razão Social</th>
+                        <th style="width: 25%;">Nome Fantasia</th>
+                        <th style="width: 20%;">CNPJ <i class="bi bi-arrow-down-up small text-muted"></i></th> 
+                        <th style="width: 15%; text-align: center;">Ações</th>
+                    </tr>
+                </thead> 
+                <tbody>
+                    {% for list_loja in page_obj %}
+                    <tr>
+                        <td class="fw-bold">{{ list_loja.codempresa }}</td>
+                        <td>
+                            <a href="{% url 'detalhe_loja' list_loja.pk %}" class="text-decoration-none fw-semibold">
+                                {{ list_loja.razaosocial }}
+                            </a>
+                        </td>
+                        <td>{{ list_loja.nomefantasia }}</td>
+                        <td class="text-muted">{{ list_loja.cnpj_loja }}</td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'detalhe_loja' list_loja.pk %}" class="btn btn-info btn-sm text-white" title="Detalhes">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
+                                <a href="{% url 'altloja' list_loja.id %}" class="btn btn-warning btn-sm text-white" title="Editar">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+                                <a href="{% url 'excluiloja' list_loja.id %}" class="btn btn-danger btn-sm" title="Excluir">
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Nenhuma loja cadastrada ou encontrada.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table> 
+        </div>
+    </div>
+
+    <!-- Paginação -->
+    <div class="mt-4">
+        {% include 'pagination.html' %} 
+    </div>
+
+</div>
+{% endblock %}

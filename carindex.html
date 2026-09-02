@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.5.1.js" integrity="sha256-QWo7LDvxbWT2tbbQ97B53yJnYU3WhH/C8ycbRAkjPDc=" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <title>Document</title>
+</head>
+<body>
+
+<style>
+*,
+    ::after,
+    ::before {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+
+}
+body{
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Roboto', sans-serif;
+    line-height: 1.42857143;
+    /*background-color: #f8f9fa; */
+     background-color: rgb(245, 245, 245);
+}
+.dashboard {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+}
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 290px;
+    height: 100%;
+    background: linear-gradient(343deg,rgb(238, 250, 238) 0%, rgb(243, 245, 243) 10%);
+    /*background: linear-gradient(343deg,rgb(30, 114, 30) 0%, rgba(38, 150, 71, 1) 10%);  */
+    left: -290px;
+    overflow-y: scroll;
+    overflow-x: hidden;         
+    /*scrollbar-color: rgb(95, 150, 90) rgb(176, 214, 176);   */
+    scrollbar-color: rgb(195, 197, 195) rgb(231, 235, 231);   
+    transition: all 0.5s ease;
+    padding-bottom: 80px;
+    z-index: 10;  
+}
+.sidebar .sidebar-nav ~ footer{
+    left: -290px;
+}
+.sidebar.open .sidebar-nav ~ footer{     
+    left: 0;
+}
+.sidebar.open {
+    left: 0;
+}
+
+/* conteudo */
+.content {
+    flex-grow: 1;
+    padding-left: 0px; /* era 20px */
+    transition: padding-left 0.3s ease;
+}
+
+.content.sidebar-open {
+    padding-left: 290px;
+}
+
+/* Cabecalho do menu */
+.sidebar-header{
+    padding: 10px;
+    background-color: #e2e4e9;
+    color:#313030;    
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+/*
+.sidebar-header {
+  padding: 35px;
+  background-color: rgb(1, 68, 40);
+  color:rgb(152, 240, 209);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}*/
+
+/* Titulo menu */
+.sidebar-header h3{
+    margin-left: 50px;
+    font-size: 28px;
+    font-weight: 900;
+    text-shadow: 1px 1px 2px rgb(8, 95, 8);
+}
+
+/* Icone hamburguer */
+.menu-button {
+    position: absolute;
+    top: 2px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    }
+.content .sidebar-navbar ~ .menu-button{
+    position: absolute;
+    margin-top: 20px;
+    margin-left: 8px;
+    align-items: center;
+}
+
+
+/* Icone home */
+.sidebar-header .material-icons{
+    position: absolute;
+    top: 20px;
+    color: #03be61;
+    font-size: 24px;
+    cursor: pointer;
+    right: 8px;
+}
+
+
+.sidebar-nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+/* Cor/tamanho Menu principal */
+.sidebar-nav li a {
+  display: block;
+  margin-top: 10px;
+  margin-left: 10px;
+  padding: 15px 20px;
+  text-decoration: none;
+  font-size: 14px;
+  color: rgb(46, 45, 45);
+
+}
+
+/*Cor background menu principal */
+.sidebar-nav li a:hover {
+    background-color: #c7f1da;
+    transition: 0.6s;
+}
+
+/* Teste cor background menu principal com content icon */
+.sidebar-nav li a:hover::before {
+    position: absolute;
+    margin-left: -18px;
+    font-size: 25px;
+    color: black;
+    transition: 0.6s;
+    content: '°'
+}
+
+
+/* Cor e tamanho barra sub-menu quando selecionado */
+.sidebar-nav .itens-cad.ativo{
+    font-size: 18px;
+    background-color: #96f1a7;
+    color: rgb(63, 63, 63);
+    transition: 0.6s;
+
+} 
+/* Icone SETA MAO ao clicar sub-menu */
+.sidebar-nav .itens-cad.ativo::before{
+    position: absolute;
+    margin-left: -20px;
+    margin-top: -2px;
+    font-size: 20px;
+    color: #ffff;
+    transition: 0.6s;
+    content: "\00261B";
+}
+
+
+/* teste icone hamburguer */
+.menu-icon {
+    width: 30px;
+    height: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s ease-in-out;
+}
+/* Animação para o 'X' */
+.menu-icon.open::before {
+    margin-top: 1px;
+    margin-left: -6px;
+    color: rgb(235, 12, 12);
+    font-size: 20px;
+    /*content: "☰"; */
+    content: "X"
+}
+
+
+/* Icone do menu hamburguer */
+.line {
+    width: 100%;
+    height: 2px;
+    background-color: rgb(46, 3, 236);
+    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+
+
+.menu-icon.open .line:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+}
+
+.menu-icon.open .line:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-icon.open .line:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+}
+
+/* Seta1 branca menu sem expandir */
+.material-icons.seta1{
+    position: absolute;
+    font-size: 30px;
+    right: 30px;
+    color: black;
+    /*color: rgb(250, 244, 244);*/         
+}
+
+/* Seta2 branca menu sem expandir */
+.material-icons.seta2{
+    position: absolute;
+    font-size: 30px;
+    right: 30px;
+    color: black;
+    /*color: rgb(250, 244, 244);*/         
+}
+
+/* Seta verde ao clicar para expandir o menu */
+.material-icons.gira {
+    color: rgb(3, 204, 20);
+    font-size: 30px;
+    transform: rotate(90deg);
+}
+/* Cor icone dos menus quero submenu também */
+.sidebar-nav .ico{
+    color: rgb(2, 2, 48);
+}
+    
+/* Submenus */
+.sidebar-nav .itens-cadastros{
+    display: none;
+}
+.sidebar-nav .itens-defeito{
+    display: none;
+}
+.sidebar-nav .itens-defeito.mostra{
+    display: block;
+}
+
+.sidebar-nav .itens-cadastros.mostra{
+    display: block;
+}
+/* Itens do submenu */
+.sidebar-nav .itens-cad{
+    margin-left: 45px;
+    font-size: 14px;
+    font-weight: 500;
+    color: black;
+    /*color: #e6e4f1;*/
+    transition: 0.6s;
+    /* novo teste */
+    border-bottom: 1px solid rgb(11, 117, 37);
+
+}
+.cads{
+    position: absolute;
+    margin-top: 20px;
+    margin-left: 2px;
+    font-size: 22px;
+    color: black;
+    /*color: #fff;*/
+}
+.itens-cad .str{
+    position: absolute;
+    left: 10px;
+    font-size: 22px;
+    color: #060549;
+}
+/* Conteudo da pagina */
+.content ~ .conteudo{
+    position: absolute;
+    flex-grow: 2; /* teste */
+    padding-left: 5px;
+    padding: 15px;
+    background-color: #eef3f0;
+    min-width: 100%;
+    min-height: 100%;
+}
+@media (max-width: 768px) {
+  .content ~ .conteudo {
+    position: absolute;
+    background-color: rgb(209, 222, 226);
+    width: 100%;
+    height: 100%;
+  }
+}
+/*teste */
+.link-cadastros{
+    font-weight: 700;
+    font-family:Arial, Helvetica, sans-serif;
+    color: #333;
+    /*color:rgb(229, 240, 240); */
+}
+
+.sidebar-nav ~ footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 275px;
+    height: 45px;
+    border: none;  
+    background-color: #eeeff0;
+    color: #111111;
+    text-align: center;
+}
+
+.sidebar-nav ~ footer .autor{
+    color: #026447;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+.sidebar-nav ~ footer p{
+    font-size: 12px;
+    font-weight: 200;
+    color: rgb(44, 58, 54);
+}
+
+.content .sidebar-navbar{
+    position: relative;
+    width: 100%;
+    height: 60px;
+    left: 0px;
+    background-color: #eef0f3; 
+    color:#021a0e;
+    text-align: center;
+}
+.content .sidebar-navbar #user2{
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    color: rgb(1, 17, 51);
+}
+.content #user2 .usuario2{
+    position: relative;
+    margin-right: 0px;
+    color: rgb(51, 58, 68);
+}
+.content .versao-sistema{
+    position: absolute;
+    right: 20px;
+    top: 34px;
+}
+.content .versao-sistema > .versaos{
+    position: relative;
+    color:rgb(99, 99, 99);
+    font-family:Arial, Helvetica, sans-serif;
+    font-size: 10px;
+}
+.content .sidebar-navbar .empresa-nome{
+    position: relative;
+    top: 8px;
+    text-align: center;
+    color: #222b38;
+    font-weight: 200;
+}
+
+</style>
+
+    <div class="dashboard">
+        <aside class="sidebar">
+
+
+            <div class="sidebar-header">
+                <img src="amjocabe.png" alt="Logo sistema" width="90%" height="100%">
+                <!--<h3>MENU</h3> -->
+                <h4><a href="carindex.html"><span class="material-icons">home</span></a></h4>
+            </div>
+
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#">Dashboard</a></li>
+
+                     <li>
+                        <a href="#" class="cadastros">
+                            <span class='material-icons ico'>person_add</span>
+                            <span class="link-cadastros">Cadastros<span class="material-icons seta1">arrow_right</span>
+                        </a>
+                    </li>
+
+                        <ul class="itens-cadastros">
+                            <li><a class="itens-cad" href="#"><span class="material-icons str">store</span>Lojas</a></li>
+                            <li><a class="itens-cad" href="#"><span class="material-icons str">add_circle</span>Fornecedores</a></li>
+                            <li><a class="itens-cad" href="#">Marcas</a></li>
+                            <li><a class="itens-cad" href="#">Cores</a></li>
+                            <li><a class="itens-cad" href="#">Tamanhos</a></li>
+                            <li><a class="itens-cad" href="#">Produtos</a></li>
+                            <li><a class="itens-cad" href="#">Reservado</a></li>
+                        </ul>
+                    </li>
+
+                      <li>
+                        <a href="#" class="lanca-defeito">
+                            <span class='material-icons ico'>person_add</span>
+                            <span class="link-cadastros">Lançar Defeito<span class="material-icons seta2">arrow_right</span>
+                        </a>
+                    </li>
+
+                        <ul class="itens-defeito">
+                            <li><a class="itens-cad" href="#"><span class="material-icons str">store</span>Lojas2</a></li>
+                            <li><a class="itens-cad" href="#"><span class="material-icons str">add_circle</span>Fornecedores2</a></li>
+                            <li><a class="itens-cad" href="#">Marcas2</a></li>
+                            <li><a class="itens-cad" href="#">Cores2</a></li>
+                            <li><a class="itens-cad" href="#">Tamanhos2</a></li>
+                            <li><a class="itens-cad" href="#">Produtos2</a></li>
+                            <li><a class="itens-cad" href="#">Reservado2</a></li>
+                        </ul>
+
+
+                    <li><a href="#">Lançar Defeito</a></li>
+                    <li><a href="#">Relatórios</a></li>
+                    <li><a href="#">Atualizações</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Configurações</a></li>
+                    
+
+                </ul>
+             
+            </nav>
+
+            
+            <footer>
+                <p>Desenvolvedor: <span class="autor">Carlos Paixão</span></p>
+                <p>&copy; 2025 Todos os direitos reservados</p>
+            </footer>
+            
+
+        </aside>
+    
+        <main class="content">
+            
+            <div class="sidebar-navbar">
+                <h1 class="empresa-nome">Amjocabe</h1>
+                
+                <h3 class="versao-sistema">
+                    <span class="versaos">V1.0.0-Teste</span>
+                </h3>
+                
+                <h5 id="user2">Usuário.: <span class="usuario2">Carlos</span></h5>
+            </div>
+
+             <!-- Menu -->
+            <button class="menu-button" aria-label="Menu">
+                <div class="menu-icon">
+                    <div class="line"></div>
+                    <div class="line"></div>
+                    <div class="line"></div>
+                </div>
+            </button>
+
+            <div class="conteudo">
+                <!-- Conteúdo principal do dashboard -->
+                <h1>Bem-vindo ao Dashboard</h1>
+                <p>Aqui vai o conteúdo principal do seu dashboard.</p>
+            </div>
+
+        </main>
+
+        
+    </div>
+
+    <script>
+
+        const sidebar = document.querySelector('.sidebar');
+        const content = document.querySelector('.content');
+        const menuButton = document.querySelector('.menu-icon');
+        const menuIconx = document.querySelector('.menu-icon');
+
+
+        menuButton.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        menuIconx.classList.toggle('open')
+        content.classList.toggle('sidebar-open');
+        });
+
+        /* Submenus */
+        $('.cadastros').click(function(){
+            $('.sidebar-nav .itens-cadastros').toggleClass('mostra');
+        });
+
+        $('.lanca-defeito').click(function(){
+            $('.sidebar-nav .itens-defeito').toggleClass('mostra');
+        });
+                  
+                  
+        $('.cadastros').click(function(){
+            $('.sidebar-nav .seta1').toggleClass('gira');
+        });
+
+        $('.lanca-defeito').click(function(){
+            $('.sidebar-nav .seta2').toggleClass('gira');
+        });
+
+              
+
+        /* Deixa selecionado quando clicado */
+        //Seleciona os itens clicado
+        var menuItem = document.querySelectorAll('.itens-cad')
+
+        function selectLink(){
+            menuItem.forEach((item)=>
+                item.classList.remove('ativo')
+            )
+            this.classList.add('ativo')
+        }
+
+        menuItem.forEach((item)=>
+            item.addEventListener('click', selectLink)
+        )
+    </script>
+
+</body>
+</html>

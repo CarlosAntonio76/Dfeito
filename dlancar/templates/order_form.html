@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Novo Pedido</title>
+  <style>
+    table, th, td {
+      border: 1px solid #ccc;
+      border-collapse: collapse;
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Criar Pedido</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <table>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Quantidade</th>
+          <th>Preço unitário</th>
+          <th>Subtotal</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="formset-container">
+        {{ formset.management_form }}
+        {% for form in formset %}
+        <tr class="formset-form">
+          <td>{{ form.produto }}</td>
+          <td>{{ form.qtde_defeito }}</td>
+          <td>{{ form.precoc }}</td>
+          <td><span class="subtotal">0.00</span></td>
+          <td><button type="button" class="remove-item">Remover</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p><strong>Total geral: R$ <span id="total-geral">0.00</span></strong></p>
+
+    <!-- formulário vazio escondido -->
+    <div id="empty-form" style="display:none;">
+      <tr class="formset-form">
+        <td>__product__</td>
+        <td>__quantity__</td>
+        <td>__unit_price__</td>
+        <td><span class="subtotal">0.00</span></td>
+        <td><button type="button" class="remove-item">Remover</button></td>
+      </tr>
+    </div>
+
+    <button type="button" id="add-item">Adicionar item</button>
+    <button type="submit">Salvar pedido</button>
+  </form>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const addBtn = document.getElementById("add-item");
+    const totalForms = document.getElementById("id_form-TOTAL_FORMS");
+    const container = document.getElementById("formset-container");
+
+    // Monta o template vazio substituindo corretamente
+    const emptyFormHtml = `
+      <tr class="formset-form">
+        <td>${`{{ formset.empty_form.product }}`}</td>
+        <td>${`{{ formset.empty_form.quantity }}`}</td>
+        <td>${`{{ formset.empty_form.unit_price }}`}</td>
+        <td><span class="subtotal">0.00</span></td>
+        <td><button type="button" class="remove-item">Remover</button></td>
+      </tr>
+    `;
+
+    // Atualiza subtotal e total
+    function updateTotals() {
+      let total = 0;
+      document.querySelectorAll("#formset-container tr").forEach(row => {
+        const qtyInput = row.querySelector("input[name$='qtde_defeito']");
+        const priceInput = row.querySelector("input[name$='precoc']");
+        const subtotalSpan = row.querySelector(".subtotal");
+
+        if (qtyInput && priceInput && subtotalSpan) {
+          const qty = parseFloat(qtyInput.value) || 0;
+          const price = parseFloat(priceInput.value) || 0;
+          const subtotal = qty * price;
+          subtotalSpan.textContent = subtotal.toFixed(2);
+          total += subtotal;
+        }
+      });
+      document.getElementById("total-geral").textContent = total.toFixed(2);
+    }
+
+    // Checa se já existe produto selecionado
+    function isProductDuplicate(selectEl) {
+      const selected = selectEl.value;
+      let count = 0;
+      document.querySelectorAll("select[name$='product']").forEach(sel => {
+        if (sel.value === selected && selected !== "") {
+          count++;
+        }
+      });
+      return count > 1;
+    }
+
+    // Adiciona nova linha
+    addBtn.addEventListener("click", function () {
+      const formNum = parseInt(totalForms.value, 10);
+      let newForm = emptyFormHtml.replace(/__prefix__/g, formNum);
+      container.insertAdjacentHTML("beforeend", newForm);
+      totalForms.value = formNum + 1;
+    });
+
+    // Eventos dinâmicos
+    container.addEventListener("input", function (e) {
+      if (e.target.name && (e.target.name.includes("qtde_defeito") || e.target.name.includes("precoc"))) {
+        updateTotals();
+      }
+      if (e.target.tagName === "SELECT" && e.target.name.includes("product")) {
+        if (isProductDuplicate(e.target)) {
+          alert("Esse produto já foi adicionado!");
+          e.target.value = "";
+        }
+      }
+    });
+
+    // Remover linha
+    container.addEventListener("click", function (e) {
+      if (e.target.classList.contains("remove-item")) {
+        e.target.closest("tr").remove();
+        updateTotals();
+      }
+    });
+
+    // Atualiza totais ao carregar
+    updateTotals();
+  });
+  </script>
+</body>
+</html>

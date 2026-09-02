@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+
+{% block content %}
+
+<div class="containerr_r mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">📊 Dashboard Analítico de Defeitos</h2>
+        <a href="{% url 'dlancar:lista_defeitos' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar para Listagem
+        </a>
+    </div>
+
+    <!-- Barra de Filtros Otimizada (Datas + Usuário Gerencial) -->
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label font-weight-bold text-secondary">Data Inicial</label>
+                    <input type="date" name="di" class="form-control" value="{{ data_inicial }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label font-weight-bold text-secondary">Data Final</label>
+                    <input type="date" name="df" class="form-control" value="{{ data_final }}">
+                </div>
+
+                <!-- EXCLUSIVO ADMIN: O campo select de usuários só aparece para o Administrador Geral -->
+                {% if request.user.is_superuser %}
+                <div class="col-md-3">
+                    <label class="form-label font-weight-bold text-dark">Filtrar por Funcionário</label>
+                    <select name="usuario_filtro" class="form-control form-select">
+                        <option value="todos" {% if usuario_filtrado == "todos" or not usuario_filtrado %}selected{% endif %}>-- Todos os Usuários --</option>
+                        {% for u in usuarios_lista %}
+                            <option value="{{ u.pk }}" {% if usuario_filtrado == u.pk|stringformat:"s" %}selected{% endif %}>
+                                {{ u.get_full_name|default:u.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100 mb-1">Filtrar Indicadores</button>
+                    <a href="{% url 'dlancar:dashboard_defeitos' %}" class="btn btn-outline-secondary w-100">Limpar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Barra de Filtros por Período de Datas
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label font-weight-bold text-secondary">Data Inicial</label>
+                    <input type="date" name="di" class="form-control" value="{{ data_inicial }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label font-weight-bold text-secondary">Data Final</label>
+                    <input type="date" name="df" class="form-control" value="{{ data_final }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary px-4 me-1">Filtrar Indicadores</button>
+                    <a href="{% url 'dlancar:dashboard_defeitos' %}" class="btn btn-outline-secondary px-4">Limpar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+-->
+    <!-- Linha dos Gráficos Lado a Lado -->
+    <div class="row">
+        <!-- Card do Gráfico de Motivos -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-dark text-white font-weight-bold">
+                    🎯 Principais Motivos de Defeitos
+                </div>
+                <div class="card-body d-flex justify-content-center align-items-center position-relative" style="min-height: 320px;">
+                    <!-- Mensagem de Aviso Oculta por Padrão -->
+                    <div id="aviso-motivos" class="text-center text-muted p-4 d-none">
+                        <i class="fas fa-chart-pie fa-2x mb-2 text-warning"></i>
+                        <p class="mb-0 font-weight-bold">Não existem dados para serem exibidos para este período.</p>
+                    </div>
+                    <!-- Área do Gráfico -->
+                    <div id="container-motivos" style="width: 100%; max-width: 300px; position: relative;">
+                        <canvas id="graficoMotivosManual"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card do Gráfico de Produtos -->
+        <div class="col-md-7 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-dark text-white font-weight-bold">
+                    👟 Top 10 Produtos Mais Reclamados
+                </div>
+                <div class="card-body d-flex justify-content-center align-items-center position-relative" style="min-height: 320px;">
+                    <!-- Mensagem de Aviso Oculta por Padrão -->
+                    <div id="aviso-produtos" class="text-center text-muted p-4 d-none w-100">
+                        <i class="fas fa-boxes fa-2x mb-2 text-info"></i>
+                        <p class="mb-0 font-weight-bold">Não existem dados para serem exibidos para este período.</p>
+                    </div>
+                    <!-- Área do Gráfico -->
+                    <div id="container-produtos" class="w-100" style="position: relative;">
+                        <canvas id="graficoProdutosManual"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var graficosCriados = false;
+
+    function inicializarPainelGrafico() {
+        if (typeof Chart !== 'undefined' && !graficosCriados) {
+            try {
+                // Captura e valida as strings JSON vindas com escapejs
+                var dadosMotivos = JSON.parse('{{ graf_motivos|escapejs }}');
+                var dadosProdutos = JSON.parse('{{ graf_produtos|escapejs }}');
+
+                // 1. GERENCIAMENTO VISUAL DO GRÁFICO DE MOTIVOS (PIZZA)
+                var ctxM = document.getElementById("graficoMotivosManual");
+                var avisoM = document.getElementById("aviso-motivos");
+                var containerM = document.getElementById("container-motivos");
+
+                if (dadosMotivos && dadosMotivos.data && dadosMotivos.data.length > 0 && ctxM) {
+                    new Chart(ctxM.getContext('2d'), {
+                        type: 'pie',
+                        data: {
+                            labels: dadosMotivos.labels,
+                            datasets: [{
+                                data: dadosMotivos.data,
+                                backgroundColor: ['#dc3545', '#ffc107', '#0dcaf0', '#198754', '#6c757d', '#6610f2', '#fd7e14']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: { legend: { position: 'bottom' } }
+                        }
+                    });
+                } else {
+                    // Se não houver dados reais, esconde o canvas e mostra a mensagem de erro textualmente
+                    if (containerM) containerM.classList.add('d-none');
+                    if (avisoM) avisoM.classList.remove('d-none');
+                }
+
+                // 2. GERENCIAMENTO VISUAL DO GRÁFICO DE PRODUTOS (BARRAS HORIZONTAIS)
+                var ctxP = document.getElementById("graficoProdutosManual");
+                var avisoP = document.getElementById("aviso-produtos");
+                var containerP = document.getElementById("container-produtos");
+
+                if (dadosProdutos && dadosProdutos.data && dadosProdutos.data.length > 0 && ctxP) {
+                // 3. CONSTRUÇÃO DO GRÁFICO DE BARRAS HORIZONTAIS (PRODUTOS)    
+                    new Chart(ctxP.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: dadosProdutos.labels,
+                            datasets: [{
+                                label: 'Quantidade de Defeitos',
+                                data: dadosProdutos.data,
+                                backgroundColor: ['#2563eb', '#16a34a', '#facc15', '#404427',
+                                '#FF00FF', '#00FF00', '#00FFFF'],
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                } else {
+                    // Se não houver dados reais, esconde o canvas e mostra a mensagem de erro textualmente
+                    if (containerP) containerP.classList.add('d-none');
+                    if (avisoP) avisoP.classList.remove('d-none');
+                }
+
+                graficosCriados = true;
+
+            } catch (erro) {
+                console.log("Sincronizando dados com o banco... By Carlos");
+            }
+        }
+    } 
+   
+
+    // Executa e monitora em segundo plano para renderizar no tempo correto
+    inicializarPainelGrafico();
+    var monitorGrafico = setInterval(function() {
+        inicializarPainelGrafico();
+        if (graficosCriados) clearInterval(monitorGrafico);
+    }, 250);
+})();
+
+</script>
+
+{% endblock %}

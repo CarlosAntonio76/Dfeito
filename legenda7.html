@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Legenda 7</title>
+</head>
+<body>
+
+<style><meta charset="utf-8">
+.card-container { position: relative; display: inline-block; }
+.legenda {
+    visibility: hidden;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #333;
+    color: #fff;
+    padding: 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    z-index: 100;
+}
+
+/* Classes que o JS vai alternar */
+.pos-direita { left: 105%; }
+.pos-esquerda { right: 105%; }
+
+
+
+</style>
+
+
+<div class="card-container" onmouseenter="ajustarLegenda(this)">
+    <div class="card">Conteúdo do Card</div>
+    <span class="legenda">Informação Extra</span>
+
+    <span>Tete</span>
+    
+</div>
+
+
+</body>
+</html>
+
+
+<script>
+	function ajustarLegenda(container) {
+    const legenda = container.querySelector('.legenda');
+    const rect = container.getBoundingClientRect();
+    const larguraLegenda = 150; // Ajuste conforme necessário
+
+    // Verifica se o card está muito perto da borda direita da janela
+    if (window.innerWidth - rect.right < larguraLegenda) {
+        legenda.classList.remove('pos-direita');
+        legenda.classList.add('pos-esquerda');
+    } else {
+        legenda.classList.remove('pos-esquerda');
+        legenda.classList.add('pos-direita');
+    }
+    legenda.style.visibility = 'visible';
+}
+
+</script>

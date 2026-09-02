@@ -1,0 +1,68 @@
+{% extends 'base_login.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="esconde-fundo">
+    <div class="container-login">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alertMessage {{message.tags}}">
+                <span class="closeBtn" onclick="this.parentElement.style.display='none';">×</span>
+                <strong>Mensagem.</strong> {{ message }}
+            </div>              
+            {% endfor %}
+        {% endif %}
+
+        <h1>Bem-vindo</h1>
+        <p class="subtitle">Faça seu cadastro</p>
+        <form action="{% url 'cadusuario' %}" method="POST" class="formCadusuario"> {% csrf_token %}
+            <div class="form-group">
+                <label for="nomeusuario">Usuário</label>
+                <input type="text" name="nomeusuario" autofocus required id="nomeusuario" placeholder="Digite nome do usuário" />
+            </div>
+            
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" name="email" id="email" placeholder="Digite seu e-mail" required />
+            </div>
+
+            <!-- NOVO CAMPO: Seleção de Loja/Empresa -->
+            <!-- CAMPO ATUALIZADO: Seleção de Múltiplas Lojas -->
+            <div class="form-group">
+                <label for="lojas">Lojas / Empresas (Segure CTRL para selecionar mais de uma)</label>
+                <select name="lojas" id="lojas" required class="form-control" multiple style="height: 100px;">
+                    {% for loja in lojas %}
+                        <option value="{{ loja.id }}">{{ loja }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label for="senhausuario">Senha</label>
+                <input type="password" name="senhausuario" id="senhausuario" placeholder="Digite sua senha" required />
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmar_senha">Repita a Senha</label>
+                <input type="password" name="confirmar_senha" id="confirmar_senha" placeholder="Repita sua senha" required />
+            </div>
+            
+            <button class="btn-entrar" type="submit">Salvar</button>
+        </form>
+        
+        {% if user.is_authenticated %}
+            <div class="footer">
+                <p>Usuário logado: {{ user.first_name }} - Deus seja louvado!</p>
+                <a href="{% url 'dashboard' %}">Voltar</a>
+            </div>
+        {% else %}
+            <div class="footer">
+                <p>Já tenho uma conta. <a href="{% url 'logar' %}">Logar</a></p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

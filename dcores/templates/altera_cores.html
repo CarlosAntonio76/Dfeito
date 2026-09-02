@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+{% block content %}
+
+     <div class="container-cor-marca-tamamho" id="alteracao">
+       <div class="containercormarcatamanho">
+
+
+          <h1>Cadastro de Coress</h1>
+          <p class="subtitle">ALTERAÇÃO</p>
+          <form action="{% url 'altcores' altcor.id %}" method="POST">{% csrf_token %}
+
+            {% include "parciais/_messagens.html" %}
+
+            <a href="{% url 'listcores' %}" class="fechar">X</a>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="nomecor">Nome Cor<span class="cobrig">*</span></label>
+                <input type="text" class="form-control" name="nome_cor" value="{{altcor.nome_cor}}">
+              </div>
+            </div>
+             <br>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="reset" class="btn btnReset">Cancelar</button>
+
+          </form>
+        </div>
+      </div>
+
+</html>
+
+{% endblock %}    

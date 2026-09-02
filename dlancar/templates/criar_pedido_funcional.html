@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'body' %}
+
+
+    <h3>Novo Defeito </h3>
+
+    <form method="post">
+
+        
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+
+
+        {% csrf_token %}
+        {{ form.non_field_errors }} 
+
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Empresa:</label>
+                {{ form.empresa }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Data:</label>
+                <input type="text" class="form-control" 
+                   value="{{ form.initial.data_lancamento|date:'d/m/Y H:i' }}" readonly>
+                {{ form.data_lancamento.as_hidden }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Usuário:</label>
+                <input type="text" class="form-control" value="{{ request.user.first_name }}" readonly>
+                {{ form.usuario }}
+            </div>
+        </div>
+
+        <table class="table table-bordered" id="itens-table">
+            <thead>
+                <tr>
+                    <th>Produto (ID ou Nome)</th>
+                    <th>Qtd</th>
+                    <th>Preço</th>
+                    <th>Subtotal</th>
+                    <th>Motivo do Defeito</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ formset.management_form }}
+                <!-- itens adicionados via JS -->
+            </tbody>
+        </table>
+
+        <button type="button" class="btn btn-primary" id="add-item">Adicionar Item</button>
+
+        <h4 class="mt-4">Total: R$ <span id="total-geral">0.00</span></h4>
+
+        <button type="submit" class="btn btn-success mt-3">Salvar Pedido</button>
+    </form>
+
+    <!-- Datalist global para produtos -->
+    <datalist id="produtos">
+        {% for produto in produtos %}
+            <option value="{{ produto.codprod}} - {{ produto.descricao }}" 
+                    data-id="{{ produto.id }}" 
+                    data-preco="{{ produto.precoc|floatformat:'2u' }}">
+        {% endfor %}
+    </datalist>
+
+    <script>
+        const addItemBtn = document.getElementById("add-item");
+        const itensTable = document.querySelector("#itens-table tbody");
+        const totalForms = document.querySelector("#id_itens-TOTAL_FORMS");
+        const totalField = document.getElementById("total-geral");
+
+        function atualizarSubtotal(row) {
+            const qtd = parseFloat(row.querySelector("input[name$='quantidade']").value) || 0;
+            const preco = parseFloat(row.querySelector("input[name$='preco']").value) || 0;
+            row.querySelector(".subtotal").value = (qtd * preco).toFixed(2);
+            atualizarTotal();
+        }
+
+        function atualizarTotal() {
+            let total = 0;
+            document.querySelectorAll(".subtotal").forEach(inp => {
+                total += parseFloat(inp.value) || 0;
+            });
+            totalField.textContent = total.toFixed(2);
+        }
+
+        addItemBtn.addEventListener("click", () => {
+            const formIdx = totalForms.value;
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>
+                    <input list="produtos" name="itens-${formIdx}-produto_descricao" 
+                           class="form-control produto-input" autocomplete="off">
+                    <input type="hidden" name="itens-${formIdx}-produto" class="produto-id">
+                </td>
+                <td><input type="number" name="itens-${formIdx}-quantidade" value="1" class="form-control"></td>
+                <td><input type="text" name="itens-${formIdx}-preco" class="form-control" readonly></td>
+
+                <td><input type="text" class="form-control subtotal" readonly></td>
+                <td><button type="button" class="btn btn-danger btn-sm remove-item">X</button></td>
+            `;
+            itensTable.appendChild(row);
+            totalForms.value = parseInt(formIdx) + 1;
+
+            const produtoInput = row.querySelector(".produto-input");
+            const produtoIdInput = row.querySelector(".produto-id");
+            const qtdInput = row.querySelector("input[name$='quantidade']");
+            const precoInput = row.querySelector("input[name$='preco']");
+
+            const motivoInput = row.querySelector("input[name$='motivo']");
+
+            // Ao selecionar produto no datalist
+            produtoInput.addEventListener("change", () => {
+                const opt = Array.from(document.querySelectorAll("#produtos option"))
+                    .find(o => o.value === produtoInput.value);
+
+                if (opt) {
+                    const produtoId = opt.dataset.id;
+                    const preco = parseFloat(opt.dataset.preco) || 0;
+
+                    // Bloquear repetição
+                    const repetido = Array.from(document.querySelectorAll(".produto-id"))
+                        .some(hidden => hidden !== produtoIdInput && hidden.value === produtoId);
+
+                    if (repetido) {
+                        alert("Este produto já foi adicionado!");
+                        produtoInput.value = "";
+                        produtoIdInput.value = "";
+                        precoInput.value = "";
+                        atualizarSubtotal(row);
+                        return;
+                    }
+
+                    produtoIdInput.value = produtoId;
+                    precoInput.value = preco.toFixed(2);
+                    atualizarSubtotal(row);
+                } else {
+                    produtoIdInput.value = "";
+                    precoInput.value = "";
+                    atualizarSubtotal(row);
+                }
+            });
+
+            qtdInput.addEventListener("input", () => atualizarSubtotal(row));
+
+            row.querySelector(".remove-item").addEventListener("click", () => {
+                row.remove();
+                atualizarTotal();
+            });
+        });
+    </script>
+
+{% endblock 'body' %}

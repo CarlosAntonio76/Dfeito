@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.Feito - Cadastro de Lojas</title>
+    <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+</head>
+
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+{% block 'body' %}
+
+
+     <div class="container2" id="myModal">
+        <div class="containerlj">
+
+        {% include "parciais/_messagens.html" %}
+
+            <h1>Cadastro de Fábricas</h1>
+            <p class="subtitle">CADASTRO fabTemplate</p>
+            <form action="{% url 'cadfabrica' %}" method="POST">{% csrf_token %}
+              <a href="#" class="fechar">X</a>
+
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label for="razaosocial">Razão Social <span class="cobrig">*</span></label>
+                  <input type="text" class="form-control" name="razaosocial" id="razaosocial" placeholder="Razao Social">
+                </div>
+                <div class="form-group col-md-6">
+                  <label for="nomefantasia">Nome Fantasia <span class="cobrig">*</span></label>
+                  <input type="text" class="form-control" name="nomefantasia" placeholder="Nome Fantasia">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inputAddress">CNPJ</label>
+                <input type="text" class="form-control" name="cnpjfabrica" placeholder="CNPJ">
+              </div>
+              <div class="form-group">
+                <label for="inputAddress2">Endereço</label>
+                <input type="text" class="form-control" name="enderecofabrica" placeholder="Rua...">
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label for="inputCity">Cidade</label>
+                  <input type="text" class="form-control" name="cidadefabrica" placeholder="Cidade">
+                </div>
+                <div class="form-group col-md-4">
+                  <label for="inputEstado">Estado</label>
+                  <select name="estadofabrica" class="form-control">
+                    <option selected>Escolher...</option>
+                    <option>MG</option>
+                    <option>SP</option>
+                    <option>RJ</option>
+                    <option>RS</option>
+                    <option>SC</option>
+                    <option>BA</option>
+                    <option>PB</option>
+                    <option>SE</option>
+                    <option>GO</option>
+                    <option>RR</option>
+                    <option>PR</option>
+                    <option>PI</option>
+                    <option>DF</option>
+                    <option>AL</option>
+                    <option>AM</option>
+                    <option>MA</option>
+                    <option>MT</option>
+                    <option>MS</option>
+                    <option>RN</option>
+                    <option>TO</option>
+                  </select>
+                </div>
+                <div class="form-group col-md-2">
+                  <label for="inputCEP">CEP</label>
+                  <input type="text" class="form-control" name="cepfabrica">
+                </div>
+              </div>
+               <br>
+              <button type="submit" class="btn btn-primary">Salvar</button>
+              <button type="reset" class="btn btnReset">Cancelar</button>
+
+            </form>
+        </div>
+    </div>
+
+
+{% endblock %}

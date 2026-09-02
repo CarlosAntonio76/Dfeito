@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>Teste JS</title>
+</head>
+<body>
+<button id="add-item">Adicionar Item</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  console.log("✅ DOM carregado");
+  const btn = document.getElementById("add-item");
+  console.log("🔍 Botão encontrado?", !!btn);
+  btn.addEventListener("click", function(){
+    console.log("🟢 Clique detectado!");
+    alert("Botão funcionando!");
+  });
+});
+</script>
+</body>
+</html>

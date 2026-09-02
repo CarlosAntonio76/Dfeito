@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_class %}{% endblock %}
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+{% block content %}
+
+<div id="overlay-form" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:transparent;z-index:1000"></div>
+
+<style>
+.is-invalid { border-color:#dc3545!important; }
+.is-valid { border-color:#28a745!important; }
+.card { max-height:85vh; overflow-y:auto; }
+</style>
+
+
+<div class="form-container" style="position:relative;z-index:2000;">
+<div class="card shadow" style="max-width:900px;margin:0 auto;">
+
+
+<div class="card-header bg-white sticky-top border-bottom py-3">
+    <h4 class="m-0">Cadastro de Fábrica</h4>
+</div>
+
+{% if messages %}
+<div class="p-3">
+{% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+</div>
+{% endif %}
+
+<div class="card-body p-4">
+<form method="POST" id="formFabrica">{% csrf_token %}
+
+<div class="row">
+    <div class="col-md-6 mb-3"><label class="form-label">Razão Social</label>{{ form.razaosocial }}</div>
+    <div class="col-md-6 mb-3"><label class="form-label">Nome Fantasia</label>{{ form.nomefantasia }}</div>
+
+    <div class="col-md-4 mb-3"><label class="form-label">CNPJ</label>{{ form.cnpj_fabrica }}</div>
+    <div class="col-md-3 mb-3"><label class="form-label">CEP</label>{{ form.cep_fabrica }}</div>
+    <div class="col-md-5 mb-3"><label class="form-label">Endereço</label>{{ form.endereco_fabrica }}</div>
+
+    <div class="col-md-4 mb-3"><label class="form-label">Bairro</label>{{ form.bairro_fabrica }}</div>
+    <div class="col-md-4 mb-3"><label class="form-label">Cidade</label>{{ form.cidade_fabrica }}</div>
+    <div class="col-md-2 mb-3"><label class="form-label">UF</label>{{ form.estado }}</div>
+
+    <div class="col-md-4 mb-3"><label class="form-label">Telefone</label>{{ form.tel_fabrica }}</div>
+    <div class="col-md-4 mb-3"><label class="form-label">Inscrição Estadual</label>{{ form.ie_fabrica }}</div>
+</div>
+
+<button type="submit" class="btn btn-primary mt-3">Salvar</button>
+<a href="{% url 'dfabrica:listfabrica' %}" class="btn btn-secondary mt-3">Fechar</a>
+
+</form>
+</div>
+</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+setTimeout(()=>{document.querySelectorAll('.alert').forEach(a=>new bootstrap.Alert(a).close());},8000);
+
+const campoCep = document.querySelector('#id_cep_fabrica');
+const campoCnpj = document.querySelector('#id_cnpj_fabrica');
+const campoEnd = document.querySelector('#id_endereco_fabrica');
+const campoCid = document.querySelector('#id_cidade_fabrica');
+const campoUF = document.querySelector('#id_estado');
+const campoBairro = document.querySelector('#id_bairro_fabrica');
+const campoTel = document.querySelector('#id_tel_fabrica');
+const campoIE = document.querySelector('#id_ie_fabrica');
+
+if(campoTel){campoTel.addEventListener('input',function(){let v=this.value.replace(/\D/g,'');if(v.length>11)v=v.slice(0,11);this.value=(v.length<=10)?v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3'):v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3');});}
+
+if(campoIE){campoIE.addEventListener('input',function(){let v=this.value.replace(/\D/g,'');if(v.length>12)v=v.slice(0,12);this.value=v;});}
+
+campoCep.addEventListener('input',function(){let v=this.value.replace(/\D/g,'');if(v.length>8)v=v.slice(0,8);this.value=(v.length>5)?v.replace(/(\d{5})(\d{1,3})/,'$1-$2'):v;});
+
+campoCep.addEventListener('blur',function(){let campo=$(this);let cep=campo.val().replace(/\D/g,'');campo.removeClass('is-invalid is-valid');$('#erro-cep').remove();if(cep.length!==8){campo.addClass('is-invalid');campo.after('<small id="erro-cep" class="text-danger">CEP inválido.</small>');return;}$.getJSON(`https://viacep.com.br/ws/${cep}/json/`,data=>{if(!('erro'in data)){campo.addClass('is-valid');if(campoEnd)campoEnd.value=data.logradouro;if(campoCid)campoCid.value=data.localidade;if(campoUF)campoUF.value=data.uf;if(campoBairro)campoBairro.value=data.bairro;}else{campo.addClass('is-invalid');campo.after('<small id="erro-cep" class="text-danger">CEP não encontrado.</small>');}}).fail(()=>{campo.addClass('is-invalid');campo.after('<small id="erro-cep" class="text-danger">Erro ao consultar CEP.</small>');});});
+
+campoCnpj.addEventListener('input',function(){let v=this.value.replace(/\D/g,'');if(v.length>14)v=v.slice(0,14);this.value=v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d)/,'$1-$2');});
+
+campoCnpj.addEventListener('blur',function(){let campo=$(this);let c=campo.val().replace(/\D/g,'');campo.removeClass('is-invalid is-valid');$('#erro-cnpj').remove();function validar(cnpj){if(cnpj.length!==14)return false;if(/^(\d)\1+$/.test(cnpj))return false;let t=cnpj.length-2,n=cnpj.substring(0,t),d=cnpj.substring(t),s=0,p=t-7;for(let i=t;i>=1;i--){s+=n.charAt(t-i)*p--;if(p<2)p=9;}let r=s%11<2?0:11-(s%11);if(r!=d.charAt(0))return false;t++;n=cnpj.substring(0,t);s=0;p=t-7;for(let i=t;i>=1;i--){s+=n.charAt(t-i)*p--;if(p<2)p=9;}r=s%11<2?0:11-(s%11);return r==d.charAt(1);}if(!validar(c)){campo.addClass('is-invalid');campo.after('<small id="erro-cnpj" class="text-danger">CNPJ inválido.</small>');}else campo.addClass('is-valid');});
+</script>
+
+{% endblock %}

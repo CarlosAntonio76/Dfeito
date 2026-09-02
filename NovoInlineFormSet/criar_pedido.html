@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>Novo Pedido de Compra</h2>
+  <form method="post" id="form-pedido">
+    {% csrf_token %}
+
+    <div class="card mb-4">
+      <div class="card-header">Itens do Pedido</div>
+      <div class="card-body">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Quantidade</th>
+              <th>Preço (R$)</th>
+              <th>Subtotal (R$)</th>
+              <th>Remover</th>
+            </tr>
+          </thead>
+          <tbody id="itens-container">
+            <!-- Os itens serão adicionados aqui pelo JS -->
+          </tbody>
+        </table>
+        <button type="button" class="btn btn-success" id="adicionar-item">Adicionar Item</button>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body text-end">
+        <h4>Total Geral: R$ <span id="total-geral">0.00</span></h4>
+      </div>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Salvar Pedido</button>
+  </form>
+
+  <!-- Template para um novo item de formulário -->
+  <template id="form-template">
+    <tr class="item-row">
+      <td>
+        <select name="form-__prefix__-produto" class="form-control produto-select" required>
+          <option value="">---------</option>
+          {% for produto in produtos %}
+            <option value="{{ produto.id }}" data-preco="{{ produto.preco }}">{{ produto.nome }}</option>
+          {% endfor %}
+        </select>
+      </td>
+      <td>
+        <input type="number" name="form-__prefix__-quantidade" value="1" min="1" class="form-control quantidade-input" required>
+      </td>
+      <td class="preco-unitario">0.00</td>
+      <td class="subtotal">0.00</td>
+      <td>
+        <button type="button" class="btn btn-danger btn-sm remover-item">Remover</button>
+        <input type="checkbox" name="form-__prefix__-DELETE" id="id_form-__prefix__-DELETE" class="d-none">
+      </td>
+    </tr>
+  </template>
+  
+  {{ formset.management_form }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const itensContainer = document.getElementById('itens-container');
+  const addButton = document.getElementById('adicionar-item');
+  const formTemplate = document.getElementById('form-template');
+  const managementForm = document.getElementById('id_form-TOTAL_FORMS');
+  const totalGeralElement = document.getElementById('total-geral');
+
+  // Adiciona o primeiro item na inicialização se não houver nenhum
+  if (itensContainer.children.length === 0) {
+    adicionarItem();
+  }
+
+  // Adicionar um novo item ao pedido
+  addButton.addEventListener('click', adicionarItem);
+
+  // Manipular eventos de mudança de produto e quantidade
+  itensContainer.addEventListener('change', (event) => {
+    if (event.target.classList.contains('produto-select')) {
+      handleProductChange(event.target);
+    }
+  });
+
+  itensContainer.addEventListener('input', (event) => {
+    if (event.target.classList.contains('quantidade-input')) {
+      handleQuantityChange(event.target);
+    }
+  });
+
+  // Remover um item do pedido
+  itensContainer.addEventListener('click', (event) => {
+    if (event.target.classList.contains('remover-item')) {
+      handleRemoveItem(event.target);
+    }
+  });
+  
+  // Adicionar um novo item à tabela
+  function adicionarItem() {
+    let totalForms = parseInt(managementForm.value);
+    const newRow = formTemplate.content.cloneNode(true);
+    const newRowElements = newRow.querySelectorAll('[name]');
+    
+    newRowElements.forEach(element => {
+      element.name = element.name.replace('__prefix__', totalForms);
+      element.id = element.id.replace('__prefix__', totalForms);
+    });
+
+    itensContainer.appendChild(newRow);
+    managementForm.value = totalForms + 1;
+  }
+
+  // Lidar com a mudança de produto
+  function handleProductChange(selectElement) {
+    const selectedProduct = selectElement.value;
+    const itemRows = itensContainer.querySelectorAll('.item-row');
+    let isDuplicate = false;
+
+    itemRows.forEach(row => {
+      const otherSelect = row.querySelector('.produto-select');
+      const deleteCheckbox = row.querySelector('[name$="-DELETE"]');
+      if (otherSelect !== selectElement && otherSelect.value === selectedProduct && !deleteCheckbox.checked) {
+        isDuplicate = true;
+      }
+    });
+
+    if (isDuplicate) {
+      alert("Este item já foi adicionado ao pedido.");
+      selectElement.value = ''; // Limpa a seleção
+      return;
+    }
+
+    const preco = parseFloat(selectElement.options[selectElement.selectedIndex].dataset.preco);
+    const row = selectElement.closest('.item-row');
+    row.querySelector('.preco-unitario').textContent = preco.toFixed(2);
+    calcularItem(row);
+  }
+
+  // Lidar com a mudança de quantidade
+  function handleQuantityChange(inputElement) {
+    const row = inputElement.closest('.item-row');
+    calcularItem(row);
+  }
+
+  // Lidar com a remoção de item
+  function handleRemoveItem(buttonElement) {
+    const row = buttonElement.closest('.item-row');
+    const deleteCheckbox = row.querySelector('[name$="-DELETE"]');
+    if (deleteCheckbox) {
+      deleteCheckbox.checked = true;
+      row.style.display = 'none';
+      calcularTotais();
+    }
+  }
+
+  // Função para calcular o subtotal de um item
+  function calcularItem(row) {
+    const preco = parseFloat(row.querySelector('.preco-unitario').textContent);
+    const quantidade = parseInt(row.querySelector('.quantidade-input').value) || 0;
+    const subtotal = preco * quantidade;
+    row.querySelector('.subtotal').textContent = subtotal.toFixed(2);
+    calcularTotais();
+  }
+
+  // Função para calcular o total geral
+  function calcularTotais() {
+    let totalGeral = 0;
+    itensContainer.querySelectorAll('.item-row').forEach(row => {
+      const deleteCheckbox = row.querySelector('[name$="-DELETE"]');
+      if (row.style.display !== 'none' && (!deleteCheckbox || !deleteCheckbox.checked)) {
+        const subtotalText = row.querySelector('.subtotal').textContent;
+        totalGeral += parseFloat(subtotalText) || 0;
+      }
+    });
+    totalGeralElement.textContent = totalGeral.toFixed(2);
+  }
+});
+</script>
+{% endblock %}

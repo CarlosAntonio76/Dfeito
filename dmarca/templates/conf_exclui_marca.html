@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}D.feito{% endblock %}
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+
+{% block 'body' %}
+
+        
+        <section id="exclui-lojas">
+
+            {% include "parciais/_messagens.html" %}
+
+            <form class="form-exclui" action="" method="POST">{% csrf_token %}
+                <h2 class="texto-exclui">Exclusão de marcas</h2>
+                <p class="confirma_exclusao">Confirma exclusão desta marca?</p>
+                <br>
+                <ul>
+                    <li class="nome-loja-excluir">{{ excluimc.id }} - {{ excluimc.nome_marca }}</li>
+                </ul>
+                <br>
+             
+                <input type="submit" value="Excluir" class="btn-excluir">
+                <button class="btn-voltar"><a href="{% url 'listmarca' %}">Cancelar</a></button>
+            </form>
+        </section>
+
+    {% endblock %}

@@ -1,0 +1,200 @@
+<!-- order_form.html -->
+{% extends "base.html" %}
+{% load static %}
+<!-- {% load widget_tweaks %} -->
+
+<!-- https://github.com/rg3915/django-inlineformset-tutorial/blob/main/backend/ecommerce/templates/ecommerce/order_form.html -->
+
+{% block css %}
+
+  <style>
+    .form-control {
+      margin: 8px;
+    }
+    .legend {
+      border-bottom: 1px solid #e5e5e5;
+      margin-left: 40px;
+    }
+  </style>
+
+{% endblock css %}
+
+{% block 'body' %}
+
+  <div class="row">
+    <div class="cols">
+      <form method="POST" novalidate>
+        {% csrf_token %}
+
+        <legend class="legend">Controle de Defeitos</legend>
+
+        <div class="row">
+          <div class="col-sm-12">
+
+            <div class="form-inline">
+
+              <label> {{ form.controle.label }} </label>
+              {% render_field form.controle class="form-control" %}
+              <hr>
+
+              <label> {{ form.data_lancamento.label }} </label>
+              {% render_field form.data_lancamento class="form-control" %}
+
+
+              <label> {{ form.provider.label }} </label>
+              <select id="main-provider" name="main-provider" class="form-control"
+                hx-get="/ecommerce/product/filter_by_provider/"
+                hx-target="[data-field=product]"
+                hx-swap="outerHTML"
+                onchange="setTimeout(() => {
+                  filter_products();
+                  reorderItems();
+                  }, 500) "
+              >
+                <option value="0">----------</option>
+                {% for provider in providers %}
+                  {% if form.instance.provider == provider %}
+                    <option value="{{ provider.pk }}" selected>{{ provider }} </option>
+                  {% else %}
+                    <option value="{{ provider.pk }}">{{ provider }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+
+            </div>
+
+            {{ formset.management_form }}
+
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-sm-12">
+
+            <legend class="legend">Itens ↓</legend>
+
+            <div id="order" class="form-inline">
+
+              {% for order_item_form in formset %}
+
+                <div id="item-{{ forloop.counter0 }}" class="form-group">
+                
+                <!-- <div id="item-{{ forloop.counter0 }}" class="form-group"> -->
+                  {{ order_item_form.controle }}
+                  {{ order_item_form.id }}
+                  
+                  
+                  {{ order_item_form.produto.label }}
+                  {% render_field order_item_form.produto class="form-control" hx-get="../product/price/" hx-target="#id_items-0-precoc" hx-swap="outerHTML" %}
+                  
+
+                  {{ order_item_form.qtde_defeito.label }}
+                  {{ order_item_form.qtde_defeito }}
+
+                  {{ order_item_form.precoc.label }}
+                  {{ order_item_form.precoc }}
+
+                  {% if order_item_form.id.value %}
+                    <span
+                      class="span-is-link no ml-2 remove-row"
+                      hx-delete="{% url 'dlancar:order_item_delete' order_item_form.id.value %}"
+                      hx-confirm="Deseja mesmo deletar o item {{order_item_form.id.value}}?"
+                      hx-target="#item-{{ forloop.counter0 }}"
+                      hx-swap="outerHTML"
+                    >
+                      <i class="fa fa-times fa-lg"></i>
+                    </span>
+                  {% else %}
+                    <span class="span-is-link no ml-2" onclick="removeRow()">
+                      <i class="fa fa-times fa-lg"></i>
+                    </span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+
+            </div>
+
+          </div>
+        </div>
+
+        <span
+          id="addItem"
+          class="btn btn-info mt-2"
+          hx-get="{% url 'dlancar:add_row_order_itens_hx' %}"
+          hx-target="#order"
+          hx-swap="beforeend"
+          hx-include="[name=main-provider]"
+        >
+          <i class="fa fa-plus"></i>
+          Adicionar
+        </span>
+
+        <div class="row float-right">
+          <div class="col-sm-12 mt-2">
+            <div class="form-inline buttons">
+              <button class="btn btn-primary" type="submit">
+                <i class="fa fa-floppy-o"></i>
+                Salvar
+              </button>
+              <a
+                id="btn-close"
+                href="{% url 'dlancar:listdefeito' %}"
+                class="btn btn-primary"
+                style="display: none"
+              >
+                <i class="fa fa-close"></i>
+                Fechar
+              </a>
+              <a
+                href="{% url 'dlancar:listdefeito' %}"
+                class="btn btn-danger ml-2"
+              >
+                <i class="fa fa-times"></i>
+                Cancelar
+              </a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+{% endblock 'body' %}
+
+{% block js %}
+
+  <script
+    src="{% static 'js/main.js' %}"
+    defer
+    data-user="{{ request.user }}"
+    data-buttonadd="#addItem"
+    data-divitems="order"
+    data-main="order"
+    data-fields="{{ formset_fields }}"
+  ></script>
+  <!--
+  divitems="order"                É o id dos campos do inlineform.
+  main="order"                    É o nome do campo FK do model OrderItems, ou seja, order é FK para Order.
+  fields="{{ formset_fields }}"   Lista com o nome dos campos do inlineform.
+  -->
+
+  <script>
+    // Necessário por causa do delete
+    document.body.addEventListener('htmx:configRequest', (event) => {
+      event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+    });
+
+    function filter_products(){
+      first = document.querySelector('[data-field="produto"]');
+      if (first !== undefined){
+        Array.from(document.querySelectorAll('[data-field="produto"]'))
+          .forEach((item, i) => {
+          item.innerHTML = first.innerHTML
+        });
+      }
+
+    }
+
+  </script>
+
+{% endblock js %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lista de produtos{% endblock %}
+
+{% block content %}
+
+ <div class="container-pp">
+ <br>
+ <br>
+ <br>   
+
+<br>
+<h2 class="h2_listafabricas">Lista de produtos</h2>
+<a href="{% url 'cadastro_produto' %}" class="btnAddfabrica">+Adicionar</a>
+
+    <div>
+    <a class="btnVoltarfabrica" href="{% url 'dashboard' %}">X</a>
+    </div>
+
+<br>
+<br>
+<hr>
+    <div class="containertable">
+        <table id="dtable" class="display table table-sm table-striped table-hover">
+            <thead class="thead">
+                <tr>
+                    <th>Código</th>
+                    <th>Descrição/Fábrica</th>
+                    <th>Referência</th>
+                    <th>Preço Custo</th>
+                    <th>Preço Venda</th>
+                    <tH>Marca</th>
+                    <th>Defeito</th>
+                    <th>Ação</th>
+                </tr>
+            </thead> 
+            <tbody>
+                {% for pr in prd %}
+                <tr>
+                    <td>
+                        {{ pr.codprod }}
+                    </td>
+                 
+                    <td>
+                        <a href="#">{{ pr.descricao }}</a>
+                        <br>
+
+                        {% if not pr.fabrica__nomefantasia %}    
+                            <td classe="sem-fabrica">Sem fábrica</td>
+                        {% else %}
+                             <span class="nfabrica">{{ pr.fabrica__codfabrica }} -</span>
+                             <span class="nfabrica">{{ pr.fabrica__razaosocial }} -</span>
+                        
+                        {% endif %}                   
+                
+                    </td>
+
+                    <td>{{ pr.referencia }}</td>
+                    <td>{{ pr.precoc }}</td>
+
+                    <td>{{ pr.precov }}</td>                   
+
+                    {% if not pr.marca__nome_marca %}
+                       <td classe="sem-marca">Sem fábrica</td>                  
+                    {% else %}
+                        <td>{{ pr.marca__nome_marca }}</td>
+                    {% endif %}
+
+                    <td>{{ pr.estoque }}</td>
+
+                    <td>
+                        <a href="#">Detalhes</a>&nbsp;&nbsp;
+                        <a href="#">Alterar</a>&nbsp;&nbsp;
+                        <a href="#" class="excluiprod">Excluir</a>
+                    </td>
+                
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table> 
+
+      <script src="https://jquery.com"></script>
+      <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+      <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+      <script>
+          $(document).ready( function () {
+          $('#dtable').dataTable( {
+              "language": {
+              "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/pt-BR.json"
+              }
+          });
+          $('.display').dataTable();
+          } );
+
+     </script>
+
+    </div>
+</div>
+
+
+{% include 'pagination.html' %} 
+       
+{% endblock %}
+

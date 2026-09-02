@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'body' %}
+
+
+  <style>
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 6px; border: 1px solid #ddd; }
+    .right { text-align: right; }
+    .btn { padding:6px 10px; cursor:pointer; }
+  </style>
+
+<div class="container">
+
+  <h2>Novo Pedido</h2>
+
+  <form method="post" id="order-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {{ formset.management_form }}
+
+    <table id="items-table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Qtd</th>
+          <th>Preço unit.</th>
+          <th>Subtotal</th>
+          <th>Remover</th>
+        </tr>
+      </thead>
+      <tbody>
+        {# linhas já existentes (edição) renderizadas pelo Django #}
+        {% for f in formset %}
+          <tr class="item-form">
+            <td>{{ f.produto }}</td>
+            <td>{{ f.qtde_defeito }}</td>
+            <td>{{ f.precoc }}</td>
+            <td>{{ f.subtotal }}</td>
+            <td>
+              {# Django renders a DELETE input for existing forms; mantemos, mas escondemos e criamos botão #}
+              {{ f.DELETE }}
+              <button type="button" class="remove-existing btn">Remover</button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="right"><strong>Total:</strong></td>
+          <td class="right"><input type="text" id="order-total" readonly value="0.00"></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- área de adicionar item rápido: select com data-price + quantidade -->
+    <p>
+      <select id="product-select">
+        <option value="">-- Escolha um produto --</option>
+        {% for p in products %}
+          <option value="{{ p.id }}" data-price="{{ p.precoc }}" data-code="{{ p.codprod }}">
+            {{ p.codprod }} - {{ p.descricao }} (R$ {{ p.precoc }})
+          </option>
+        {% endfor %}
+      </select>
+
+      <input id="add-qty" type="number" min="1" value="1" style="width:70px">
+      <button type="button" id="add-item" class="btn">Adicionar item</button>
+    </p>
+
+    <button type="submit" class="btn">Salvar Pedido</button>
+  </form>
+
+  <!-- TEMPLATE de formulário vazio (usamos manualmente para garantir data-price) -->
+  <template id="empty-form-template">
+    <tr class="item-form">
+      <td>
+        <select name="__prefix__-product" class="product-field">  <!-- Era -product -->
+          <option value="">-- Escolha --</option>
+          {% for p in products %}
+            <option value="{{ p.id }}" data-price="{{ p.precoc }}" data-code="{{ p.codprod }}">
+              {{ p.codprod }} - {{ p.descricao }}
+            </option>
+          {% endfor %}
+        </select>
+      </td>
+
+      <td><input type="number" name="__prefix__-qtde_defeito" class="qty-field" min="1" value="1"></td>
+      <td><input type="number" name="__prefix__-precoc" class="price-field" step="0.01"></td>
+      <td><input type="number" name="__prefix__-subtotal" class="subtotal-field" readonly></td>
+      <td>
+        <button type="button" class="remove-new btn">X</button>
+      </td>
+    </tr>
+  </template>
+
+  </div>
+
+  <script>
+    // elementos
+    const addBtn = document.getElementById('add-item');
+    const productSelect = document.getElementById('product-select');
+    const addQty = document.getElementById('add-qty');
+    const tbody = document.querySelector('#items-table tbody');
+    const totalForms = document.getElementById('id_{{ formset.prefix }}-TOTAL_FORMS');
+    const emptyTemplate = document.getElementById('empty-form-template').content;
+    const orderTotal = document.getElementById('order-total');
+
+
+    // monta mapa PRODUCTS a partir do select de adicionar (evita necessidade de fetch)
+    const PRODUCTS = {};
+    Array.from(productSelect.options).forEach(opt => {
+      if (!opt.value) return;
+      PRODUCTS[opt.value] = {
+        price: opt.dataset.price || '0.00', 
+        code: opt.dataset.code || '',
+        text: opt.textContent.trim()
+      };
+    });
+
+    // adiciona data-price nas options dos selects que o Django gerou (edição) era -product
+    document.querySelectorAll('select[name$="-product"]').forEach(sel=>{
+      Array.from(sel.options).forEach(opt=>{
+        if (PRODUCTS[opt.value]) opt.dataset.price = PRODUCTS[opt.value].price;
+      });
+    });
+
+    // utility
+    function toNumber(v){ return parseFloat(v) || 0; }
+
+    function recalcRow(row){
+      const qty = toNumber(row.querySelector('.qty-field')?.value || row.querySelector('input[name$="-qtde_defeito"]')?.value);
+      const price = toNumber(row.querySelector('.price-field')?.value || row.querySelector('input[name$="-precoc"]')?.value);
+      const subtotalInput = row.querySelector('.subtotal-field') || row.querySelector('input[name$="-subtotal"]');
+      if (subtotalInput) subtotalInput.value = (qty * price).toFixed(2);
+      recalcTotal();
+    }
+
+    function recalcTotal(){
+      let total = 0;
+      // somar todos os campos subtotal visíveis e não marcados para delete
+      document.querySelectorAll('tr.item-form').forEach(row=>{
+        // se row tem checkbox DELETE marcada, ignora
+        const delInput = row.querySelector('input[name$="-DELETE"]');
+        if (delInput && delInput.checked) return;
+        const sub = toNumber(row.querySelector('.subtotal-field')?.value || row.querySelector('input[name$="-subtotal"]')?.value);
+        total += sub;
+      });
+      orderTotal.value = total.toFixed(2);
+    }
+
+    function productAlreadyAdded(productId){
+      if (!productId) return false;
+      // percorre selects (existentes e novos) era -product
+      const selects = tbody.querySelectorAll('.product-field, select[name$="-product"]');
+      for (const s of selects){
+        if (s.value === productId) return true;
+      }
+      return false;
+    }
+
+    // ADD new row (novo formulário extra)
+    addBtn.addEventListener('click', () => {
+      const productId = productSelect.value;
+      if (!productId) { alert('Escolha um produto.'); return; }
+      if (productAlreadyAdded(productId)) { alert('Produto já adicionado.'); return; }
+
+      const qty = parseInt(addQty.value) || 1;
+      const price = PRODUCTS[productId].price || '0.00';
+
+      const index = parseInt(totalForms.value, 10);
+      const newRow = document.importNode(emptyTemplate, true);
+
+      // atualiza names / ids
+      newRow.querySelectorAll('[name]').forEach(el=>{
+        el.name = el.name.replace('__prefix__', index);
+      });
+      newRow.querySelectorAll('[id]').forEach(el=>{
+        el.id = el.id.replace('__prefix__', index);
+      });
+
+      // set values
+      newRow.querySelector('.product-field').value = productId;
+      newRow.querySelector('.qty-field').value = qty; 
+      newRow.querySelector('.price-field').value = parseFloat(price).toFixed(2);
+      newRow.querySelector('.subtotal-field').value = (qty * parseFloat(price)).toFixed(2); 
+
+      // listeners (qty/price)
+      newRow.querySelector('.qty-field').addEventListener('input', (e)=> recalcRow(e.target.closest('tr')));
+      newRow.querySelector('.price-field').addEventListener('input', (e)=> recalcRow(e.target.closest('tr')));
+
+      // remove (nova linha) -> remove DOM e decrementa TOTAL_FORMS
+      newRow.querySelector('.remove-new').addEventListener('click', (e)=>{
+        e.target.closest('tr').remove();
+        totalForms.value = String(parseInt(totalForms.value,10) - 1);
+        recalcTotal();
+      });
+
+      tbody.appendChild(newRow);
+      totalForms.value = String(index + 1);
+      recalcTotal();
+    });
+
+    // Configura botões remover para linhas já existentes:
+    // para forms existentes, Django renderiza input[name$="-DELETE"] — colocamos um botão que marca esse checkbox e oculta a linha (sem mexer em TOTAL_FORMS)
+    document.querySelectorAll('tr.item-form').forEach(row=>{
+      const delInput = row.querySelector('input[name$="-DELETE"]');
+      const removeBtn = row.querySelector('.remove-existing');
+      if (removeBtn){
+        removeBtn.addEventListener('click', ()=>{
+          if (delInput){
+            // marca para deleção (vai ser processado pelo formset no server)
+            delInput.checked = true;
+            row.classList.add('hidden');
+          } else {
+            // caso seja uma linha nova (sem DELETE), apenas remove do DOM e decrementa TOTAL_FORMS
+            row.remove();
+            totalForms.value = String(Math.max(0, parseInt(totalForms.value,10) - 1));
+          }
+          recalcTotal();
+        });
+      }
+
+      // adiciona listeners para recalcular quando o usuário editar campos já existentes
+      const qty = row.querySelector('input[name$="-qtde_defeito"]');
+      const price = row.querySelector('input[name$="-precoc"]');
+      if (qty) qty.addEventListener('input', ()=> recalcRow(row));
+      if (price) price.addEventListener('input', ()=> recalcRow(row));
+      // Também, se o select de produto mudar, auto-popula price - era -product
+      const prodSel = row.querySelector('select[name$="-product"]');
+      if (prodSel){
+        prodSel.addEventListener('change', (e)=>{
+          const pid = e.target.value;
+          const priceVal = PRODUCTS[pid] ? PRODUCTS[pid].price : '0.00';
+          const priceInput = row.querySelector('input[name$="-precoc"]') || row.querySelector('.price-field');
+          if (priceInput) priceInput.value = parseFloat(priceVal).toFixed(2);
+          recalcRow(row);
+        });
+      }
+    });
+
+    // também recalcula sempre quando houver mudanças globais
+    document.addEventListener('input', (e)=>{
+      if (!e.target) return;
+      if (e.target.matches('input[name$="-qtde_defeito"], input[name$="-precoc"], .qty-field, .price-field')){
+        const row = e.target.closest('tr');
+        if (row) recalcRow(row);
+      }
+      if (e.target.matches('select[name$="-product"], .product-field')){
+        const row = e.target.closest('tr');
+        if (row){
+          const pid = e.target.value;
+          const priceVal = PRODUCTS[pid] ? PRODUCTS[pid].price : '0.00';
+          const priceInput = row.querySelector('input[name$="-precoc"]') || row.querySelector('.price-field');
+          if (priceInput) priceInput.value = parseFloat(priceVal).toFixed(2);
+          recalcRow(row);
+        }
+      }
+    });
+
+    // recalcula total ao carregar
+    recalcTotal();
+  </script>
+
+{% endblock 'body' %}

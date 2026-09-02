@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <!-- Título da Tela -->
+    <div class="d-flex align-items-center mb-4">
+        <div class="bg-primary text-white rounded p-2 me-3 shadow-sm">
+            <i class="fas fa-paper-plane fa-lg"></i>
+        </div>
+        <div>
+            <h4 class="mb-0 fw-bold text-dark">Remessa para Fábrica</h4>
+            <p class="text-muted small mb-0">Envie os produtos com defeito gerando uma Nota Fiscal de remessa</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">Fechar</a>
+    
+    </div>
+
+    <!-- Mensagens de Alerta do Django -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" id="formEnvio">
+        {% csrf_token %}
+        <!-- Mudado de row g-4 para d-flex flex-wrap para garantir o comportamento correto ao lado do menu -->
+        <div class="d-flex flex-wrap gap-4 w-100">
+            
+            <!-- SEÇÃO DA ESQUERDA: Dados do Envio -->
+            <div style="flex: 1; min-width: 280px; max-width: 350px;">
+                <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+                    <h6 class="fw-bold text-secondary mb-4">📝 Dados do Romaneio / NF</h6>
+                    
+                    <!-- Campo Nota Fiscal -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Número da Nota Fiscal</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-file-invoice"></i></span>
+                            <input type="text" name="numero_nota" class="form-control border-start-0" placeholder="Ex: NF-002145" required>
+                        </div>
+                    </div>
+
+                    <!-- Campo Data de Envio -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">Data do Envio</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-calendar-alt"></i></span>
+                            <input type="date" name="data_envio" class="form-control border-start-0" value="{{ data_hoje }}" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold shadow-sm rounded-2">
+                        <i class="fas fa-check-circle me-1"></i> Confirmar Envio
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEÇÃO DA DIREITA: Seleção de Itens (Ocupa o resto do espaço disponível) -->
+            <div style="flex: 2; min-width: 500px;">
+                <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                        <h6 class="fw-bold text-secondary mb-0">📦 Produtos Prontos na Loja (<span id="totalContador">{{ itens_na_loja|length }}</span>)</h6>
+                        
+                        <!-- Barra de pesquisa rápida interna -->
+                        <div class="input-group" style="max-width: 280px;">
+                            <span class="input-group-text bg-light text-muted border-end-0 py-1.5"><i class="fas fa-search small"></i></span>
+                            <input type="text" id="buscaInput" class="form-control form-control-sm border-start-0 py-1.5" placeholder="Filtrar produto...">
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Itens -->
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0" id="tabelaItens">
+                            <thead class="table-light sticky-top" style="z-index: 1;">
+                                <tr class="small text-muted text-uppercase" style="font-size: 11px;">
+                                    <th width="40" class="text-center">
+                                        <input type="checkbox" id="selecionarTodos" class="form-check-input">
+                                    </th>
+                                    <th>Controle/Pedido</th>
+                                    <th>Produto / Descrição</th>
+                                    <th class="text-center">Qtd</th>
+                                    <th>Motivo do Defeito</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody style="font-size: 13px;">
+                                {% for item in itens_na_loja %}
+                                    <tr class="linha-produto">
+                                        <td class="text-center">
+                                            <input type="checkbox" name="itens_defeito" value="{{ item.id }}" class="form-check-input check-item">
+                                        </td>
+                                        <td class="fw-bold text-primary">{{ item.pedido.numero }}</td>
+                                        <td>
+                                            <div class="fw-semibold text-dark text-uppercase">{{ item.produto.produto__descricao|default:item.produto }}</div>
+                                            <span class="text-muted text-xs d-block" style="font-size: 11px;">ID do Item: #{{ item.id }}</span>
+                                        </td>
+                                        <td class="text-center fw-bold text-secondary bg-light rounded">{{ item.quantidade|stringformat:"02d" }}</td>
+                                        <td class="text-muted">{{ item.motivo.descricao|default:item.motivo }}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill fw-semibold" style="font-size: 11px;">
+                                                <i class="fas fa-store me-1"></i> Na Loja
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5 text-muted">
+                                            <i class="fas fa-boxes fa-2x d-block mb-2 text-black-50"></i>
+                                            Nenhum produto com status <strong>"Na Loja"</strong> pendente de envio.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script>
+    // 1. Lógica do Checkbox "Selecionar Todos"
+    document.getElementById('selecionarTodos').addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.check-item');
+        checkboxes.forEach(cb => {
+            if (cb.closest('tr').style.display !== 'none') {
+                cb.checked = this.checked;
+            }
+        });
+    });
+
+    // 2. Filtro de pesquisa instantâneo CORRIGIDO
+    document.getElementById('buscaInput').addEventListener('input', function() {
+        const termo = this.value.toLowerCase().trim();
+        const linhas = document.querySelectorAll('.linha-produto');
+        
+        linhas.forEach(linha => {
+            const textoLinha = linha.textContent.toLowerCase(); // CORRIGIDO: de 'line' para 'linha'
+            if (textoLinha.includes(termo)) {
+                linha.style.display = '';
+            } else {
+                linha.style.display = 'none';
+                const chk = linha.querySelector('.check-item');
+                if(chk) chk.checked = false;
+            }
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,623 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<br>
+
+<h6>Controle de produtos com <span class="dfeito">Defeito</span></h6>
+
+<div class="row g-1">
+  <div class="card g-3 mb-3">
+      <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+
+         <div class="col-md-3">
+            <label class="form-label">Empresa</label>
+
+            <select name="empresa" class="form-select">
+
+                {% if request.user.is_superuser or empresas|length > 1 %}
+                    <option value="">Todas</option>
+                {% endif %}
+
+                {% for e in empresas %}
+                    <option value="{{ e.id }}"
+                        {% if request.GET.empresa == e.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ e.razaosocial }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+     
+
+          <div class="col-md-3">
+              <label class="form-label">Fábrica</label>
+              <select name="fabrica" class="form-select">
+                  <option value="">Todas</option>
+                  {% for f in fabricas %}
+                    <option value="{{ f.id }}" {% if request.GET.fabrica and request.GET.fabrica|stringformat:"s" == f.id|stringformat:"s" %}selected{% endif %}>{{ f.razaosocial }}</option>
+                  {% endfor %}
+              </select>
+          </div>
+
+          <div class="col-md-2">
+              <label class="form-label">Marca</label>
+              <select name="marca" class="form-select">
+                  <option value="">Todas</option>
+                  {% for m in marcas %}
+                  <option value="{{ m.id }}" {% if request.GET.marca and request.GET.marca|stringformat:"s" == m.id|stringformat:"s" %}selected{% endif %}>{{ m.nome_marca }}</option>
+                  {% endfor %}
+              </select>
+          </div>
+
+          <!-- 📅 DATA INICIAL -->
+          <div class="col-md-2">
+              <label class="form-label">Data Inicial</label>
+               <input type="date" name="data_ini" class="form-control form-control-sm" value="{{ request.GET.data_ini }}">
+          </div>
+
+          <!-- 📅 DATA FINAL -->
+          <div class="col-md-2">
+              <label class="form-label">Data Final</label>
+              <input type="date" name="data_fim" class="form-control form-control-sm" value="{{ request.GET.data_fim }}">
+          </div>
+
+          <div class="mt-3 d-flex gap-2">
+              <button type="submit" class="btn btn-primary">Aplicar</button>
+              <a href="{% url 'dashboard' %}" class="btn btn-secondary">Reset</a>
+              <a href="{% url 'relatorio_defeitos_pdf' %}" id="btnRelatorioPDF" class="btn btn-danger" target="_blank">📄 Relatório PDF</a>
+          </div>
+
+        </form>
+      </div>
+  </div>
+
+
+<!-- Cards -->
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Total Itens</small>
+        <h3 class="mb-0">{{ total_itens }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Empresas</small>
+        <h3 class="mb-0">{{ total_empresas }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Fábricas</small>
+        <h3 class="mb-0">{{ total_fabricas }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <small class="text-card">Marcas</small>
+        <h3 class="mb-0">{{ total_marcas }}</h3>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+<br>       
+<h6> Itens </h6>
+
+<!-- Inicio gráficos 1-->
+<div class="container-fluid mt-4">
+    <div class="row g-2">
+        <!-- Card 1 -->
+        <div class="col-12 col-md-6 col-lg-4"> 
+          {% if tem_dados_graficos %}
+            <div class="grafcard h-100">
+                <h6 class="text-center">Itens por Empresa</h6>
+                <canvas id="grafEmpresa" width="250" height="100"></canvas>
+            </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Itens por Empresa</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+        <!-- Card 2 -->
+        <div class="col-12 col-md-6 col-lg-4">
+          {% if tem_dados_graficos %}
+            <div class="grafcard h-100">
+              <h6 class="text-center">Itens por Fábrica (Top 5)</h6>
+              <canvas id="grafFabrica" width="250" height="100"></canvas>
+            </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Itens por Fábrica</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+        <!-- Card 3 -->
+        <div class="col-12 col-md-6 col-lg-4">
+          {% if tem_dados_graficos %}
+            <div class="grafcard h-100">
+                <h6 class="text-center">Itens por Marca (TOP 5)</h6>
+                <canvas id="grafMarca" width="250" height="100"></canvas>
+            </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Itens por Marca</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+    </div>
+</div>
+
+<br>
+<hr class="divide-graficos">
+<h6> Médias </h6>
+
+<!-- Gráficos 2 -->
+<div class="container-fluid mt-4">
+    <div class="row g-2">
+        <!-- Card 1 -->
+        <div class="col-12 col-md-6 col-lg-4">
+            {% if tem_dados_graficos %}
+              <div class="grafcard h-100">
+                  <h6 class="text-center">Media Itens por Empresa</h6>
+                  <canvas id="grafMediaEmpresa" width="250" height="100"></canvas>
+              </div>
+            {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Média Itens por Empresa (Top 5)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+        <!-- Card 2 -->
+        <div class="col-12 col-md-6 col-lg-4">
+          {% if tem_dados_graficos %}
+              <div class="grafcard h-100">
+                  <h6 class="text-center">Média Itens por Fábrica (Top 5)</h6>
+                  <canvas id="grafMediaFabrica" width="250" height="100"></canvas>
+              </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Média Itens por Fábrica (Top 5)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+        <!-- Card 3 -->
+        <div class="col-12 col-md-6 col-lg-4">
+          {% if tem_dados_graficos %}
+            <div class="grafcard h-100">
+                <h6 class="texto-card-ranking">Média itens por Marca (TOP 5)</h6>
+                <canvas id="grafMediaMarca" width="250" height="100"></canvas>
+            </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Média Itens por Marca (Top 5)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Grafico 3 -->
+<br><br>       
+<hr class="divide-graficos">
+<h6> Rankings </h6>
+
+<div class="container-fluid mt-4">
+    <div class="row g-2">
+        <!-- Card 1 -->
+        <div class="col-12 col-md-6 col-lg-4">
+          {% if tem_dados_graficos %}
+              <div class="grafcard h-100">
+                  <h6 class="texto-card-ranking">Ranking itens com defeito (TOP 3)</h6>
+                  <canvas id="grafRanking" width="250" height="100"></canvas>
+              </div>
+          {% else %}
+            <div class="card p-3 h-100">
+              <li class="list-group-item text-center text-muted">
+                  <h6>Ranking itens com defeito (TOP 3)</h6>
+                  <br>
+                  <p>Nenhuma informação encontrada</p>
+              </li>
+            </div>          
+          {% endif %}
+        </div>
+
+ 
+ 
+        <!-- Card 2 ranring produtos mais defeito  -->
+        <!-- Card 2 ranking produtos mais defeito  -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cardranking h-100">
+            <h6 class="text-center">
+              <div class="container-icone-texto">
+                 <div class="tooltip-container">
+                    <span><i class="fa fa-info-circle tinfo" aria-hidden="true"></i></span>
+                    <span class="tooltip-text">💡 "Ranking" - exibe os três primeiros produtos com mais defeito</span>
+                  </div>
+                  <span class="texto-card-ranking">Ranking dos produtos com mais defeito</span>
+                  <div class="tooltip-container">
+                      <span>📝</span>
+                      <span class="tooltip-text">💡 Relatório ranking dos produtos com mais defeito</span>
+                  </div>
+              </div>
+            </h6>
+            <ul class="list-group list-group-flush ull">
+                <!-- Usamos uma variável global para fazer a contagem real de competição -->
+                {% for prd in ranking_produtos %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center minha-lista2">
+                        <span class="d-flex align-items-center">
+                            
+                            <!-- ÍCONE DE TROFÉU/MEDALHA COM NÚMERO DENTRO (CORRIGIDO PARA FA v4) -->
+                          <div class="position-relative d-inline-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px;">
+                              {% if forloop.counter == 1 %}
+                                  <i class="fa fa-trophy text-warning" style="font-size: 42px;"></i>
+                                  <span class="position-absolute fw-bold text-dark" style="font-size: 16px; top: -4px;">1º</span>
+                              {% elif forloop.counter == 2 %}
+                                  {% if prd.total_quantidade == ranking_produtos.0.total_quantidade %}
+                                      <i class="fa fa-trophy text-warning" style="font-size: 42px;"></i>
+                                      <span class="position-absolute fw-bold text-dark" style="font-size: 16px; top: -4px;">1º</span>
+                                  {% else %}
+                                      <!-- Usando o troféu na cor prata de forma segura -->
+                                      <i class="fa fa-trophy" style="font-size: 42px; color: #a1a1aa;"></i>
+                                      <span class="position-absolute fw-bold text-dark" style="font-size: 16px; top: -4px;">2º</span>
+                                  {% endif %}
+                              {% elif forloop.counter == 3 %}
+                                  <!-- Usando o selo de certificado que funciona na v4 e parece uma medalha de bronze -->
+                                  <i class="fa fa-certificate" style="font-size: 42px; color: #cd7f32;"></i>
+                                  <span class="position-absolute fw-bold text-white" style="font-size: 16px; top: 1px; left: 8px;">3º</span>
+                              {% else %}
+                                  <strong class="me-1">{{ forloop.counter }}º</strong>
+                              {% endif %}
+                          </div>
+
+                            {{ prd.produto__descricao }}
+                        </span>
+                        <span class="badge bg-primary">
+                            {{ prd.total_quantidade|stringformat:"02d" }}
+                            <p class="bg-unidade">{{ prd.produto__unidade }}</p>
+                        </span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-center text-muted">Nenhum produto encontrado</li>
+                {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+
+        <!-- Card 3 rangin defeitos por empresa -->
+        <!-- Card 3 rangin defeitos por empresa -->
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cardranking h-100">
+            <h6 class="text-center">       
+              <div class="container-icone-texto">
+                <div class="tooltip-container">
+                    <span><i class="fa fa-info-circle tinfo" aria-hidden="true"></i></span>
+                    <span class="tooltip-text">💡 "Ranking" - exibe o ranking de defeito por empresa</span>
+                </div>
+                <span class="texto-card-ranking2">Ranking de defeito por empresas</span>
+                <div class="container-hover">
+                    <span>📝</span>
+                    <span class="tooltip-left">💡 Relatório ranking de defeito por empresa</span>
+                </div>
+              </div>
+            </h6>
+            <ul class="list-group list-group-flush" id="ull">
+                <!-- Percorre a lista original diretamente para obter a contagem real -->
+                {% for prd in ranking_produtos_empresa %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center minha-lista2">
+                        <span class="d-flex align-items-center">
+                            
+                            <!-- ÍCONE DE TROFÉU/MEDALHA COM NÚMERO DENTRO (PADRÃO v4) -->
+                            <div class="position-relative d-inline-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px;">
+                                {% if forloop.counter == 1 %}
+                                    <i class="fa fa-trophy text-warning" style="font-size: 42px;"></i>
+                                    <span class="position-absolute fw-bold text-dark" style="font-size: 16px; top: -4px;">1º</span>
+                                {% elif forloop.counter == 2 %}
+                                    <!-- Valida empate com a primeira empresa da lista -->
+                                    {% if prd.total_quantidade_emp == ranking_produtos_empresa.0.total_quantidade_emp %}
+                                        <i class="fa fa-trophy text-warning" style="font-size: 42pxpx;"></i>
+                                        <span class="position-absolute fw-bold text-dark" style="font-size: 16px; top: -4px;">1º</span>
+                                    {% else %}
+                                        <i class="fa fa-trophy" style="font-size: 42px; color: #a1a1aa;"></i>
+                                        <span class="position-absolute fw-bold text-dark" style="font-size: 16px; top: -4px;">2º</span>
+                                    {% endif %}
+                                {% elif forloop.counter == 3 %}
+                                    <i class="fa fa-certificate" style="font-size: 42px; color: #cd7f32;"></i>
+                                    <span class="position-absolute fw-bold text-white" style="font-size: 16px; top: 1px; left: 8px;">3º</span>
+                                {% else %}
+                                    <strong class="me-1">{{ forloop.counter }}º</strong>
+                                {% endif %}
+                            </div>
+
+                            {{ prd.produto__empresa__razaosocial }}
+                        </span>
+                        <span class="badge bg-primary">
+                            {{ prd.total_quantidade_emp|stringformat:"02d" }}
+                            <p class="bg-unidade">{{ prd.produto__unidade }}</p>
+                        </span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-center text-muted">Nenhum produto encontrado</li>
+                {% endfor %}
+            </ul>
+          </div>
+       </div>
+
+<!-- Reservados para novos gráficos 07/08/2026 -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6>Reservado (TOP 3...5)</h6>
+            <canvas id="grafMediaMarca" width="250" height="100"></canvas>
+        </div>
+    </div>
+
+     <!-- Reservado -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6>Reservado2 (TOP 3...5)</h6>
+            <canvas id="grafMediaMarca" width="250" height="100"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const grafEmpresa = JSON.parse('{{ graf_empresa|escapejs }}');
+
+if (grafEmpresa && grafEmpresa.data.length) {
+  new Chart(document.getElementById("grafEmpresa"), {
+    type: 'bar',
+    data: {
+      labels: grafEmpresa.labels,
+      datasets: [{
+        data: grafEmpresa.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+</script>
+
+
+<!-- meida itens empresa -->
+<script>
+const grafMediaEmpresa = JSON.parse('{{ graf_media_empresa|escapejs }}');
+
+if (grafMediaEmpresa && grafMediaEmpresa.data.length) {
+  new Chart(document.getElementById("grafMediaEmpresa"), {
+    type: 'bar',
+    data: {
+      labels: grafMediaEmpresa.labels,
+      datasets: [{
+        data: grafMediaEmpresa.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+</script>
+
+<!-- fim media itens empresa -->
+
+<script>
+  const grafFabrica = JSON.parse('{{ graf_fabrica|escapejs }}');
+  new Chart(document.getElementById("grafFabrica"), {
+    type: 'bar',
+    data: {
+      labels: grafFabrica.labels,
+      datasets: [{
+        data: grafFabrica.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } 
+    }
+  }
+});
+
+</script>
+
+
+<!--  media itens por fábrica -->
+<script>
+const grafMediaFabrica = JSON.parse('{{ graf_media_fabrica|escapejs }}');
+
+  new Chart(document.getElementById("grafMediaFabrica"), {
+    type: 'bar',
+    data: {
+      labels: grafMediaFabrica.labels,
+      datasets: [{
+        data: grafMediaFabrica.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } 
+    }
+  }
+});
+</script>
+
+
+<!-- Inicio Gráfico Media por marca -->
+<script>
+const grafMediaMarca = JSON.parse('{{ graf_media_marca|escapejs }}');
+
+  new Chart(document.getElementById("grafMediaMarca"), {
+    type: 'bar',
+    data: {
+      labels: grafMediaMarca.labels,
+      datasets: [{
+        data: grafMediaMarca.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } 
+    }
+  }
+});
+</script>
+
+<!-- Fim Gráfico Média por marca -->
+
+
+<script>
+const grafMarca = JSON.parse('{{ graf_marca|escapejs }}');
+
+if (grafMarca && grafMarca.data.length) {
+  new Chart(document.getElementById("grafMarca"), {
+    type: 'bar',
+    data: {
+      labels: grafMarca.labels,
+      datasets: [{
+        data: grafMarca.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#e20202'],
+        borderRadius: 6
+      }]
+    },
+   options: {
+    plugins: {
+        legend: {
+            labels: {
+                color: "#e5e7eb"
+            }
+        }
+    },
+    scales: {
+        x: {
+            ticks: { color: "#9ca3af" },
+            grid: { color: "rgba(255,255,255,0.05)" }
+        },
+        y: {
+            ticks: { color: "#9ca3af" },
+            grid: { color: "rgba(255,255,255,0.05)" }
+        }
+    }
+}
+
+  });
+}
+</script>
+ 
+
+<!-- Gráfico Ranking produtos com mais defeito -->
+<script>
+const grafRanking = JSON.parse('{{ graf_ranking|escapejs }}');
+
+if (grafRanking && grafRanking.data.length) {
+  new Chart(document.getElementById("grafRanking"), {
+    type: 'bar',
+    data: {
+      labels: grafRanking.labels,
+      datasets: [{
+        data: grafRanking.data,
+        backgroundColor: ['#2563eb', '#16a34a', '#facc15'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+</script>
+
+
+<!-- 22/08/2026 teste relatoio em pdf -->
+<script>
+document.getElementById("btnRelatorioPDF").addEventListener("click", function () {
+
+    const empresa = document.querySelector('[name="empresa"]').value;
+    const fabrica = document.querySelector('[name="fabrica"]').value;
+    const marca = document.querySelector('[name="marca"]').value;
+    const dataIni = document.querySelector('[name="data_ini"]').value;
+    const dataFim = document.querySelector('[name="data_fim"]').value;
+
+    const params = new URLSearchParams();
+
+    params.set("empresa", empresa);
+    params.set("fabrica", fabrica);
+    params.set("marca", marca);
+    params.set("data_ini", dataIni);
+    params.set("data_fim", dataFim);
+
+    this.href =
+        "{% url 'relatorio_defeitos_pdf' %}" +
+        "?" +
+        params.toString();
+});
+</script>
+
+
+
+{% endblock %}

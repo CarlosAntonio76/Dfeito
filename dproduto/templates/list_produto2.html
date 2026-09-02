@@ -1,0 +1,711 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+
+
+<!-- lendo.... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+  {% block content %}
+
+
+  <!-- <link rel="stylesheet"href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"> img botao acao list-->
+
+
+<style>
+
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.page-title{
+    font-size:2rem;
+    font-weight:500;
+}
+
+
+.card-resumo .card-body{
+    padding: 1rem;
+}
+
+.card-resumo .numero{
+    font-size: 1.8rem;
+}
+
+
+.card-table{
+    border:none;
+    border-radius:15px;
+}
+
+.table td{
+    vertical-align:middle;
+    font-size: 12px; /* Novo 23/06/2026 */
+}
+
+/* todo novo este 23/06/2026 */
+.table th{
+    vertical-alert: middle;
+    font-size: 12px;
+}
+.produto-nome{
+    font-weight:600;
+    color:#0d6efd;
+}
+
+.produto-info{
+    font-size:.85rem;
+    color:#6c757d;
+}
+
+.btn-acao{
+    width:34px;
+    height:34px;
+    padding:0;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+}
+
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- CABEÇALHO -->
+
+<div class="page-header">
+
+    <div>
+        <h4 class="page-title">
+            Listagem dos Produtos
+        </h4>
+    </div>
+
+    <a href="{% url 'cadastro_produto' %}"
+       class="btn btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+        Novo Produto
+
+    </a>
+
+</div>
+
+<!-- CARDS -->
+
+<div class="row mb-4">
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm card-resumo">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Produtos
+                </small>
+
+                <div class="numero text-primary">
+                    {{ total_produtos|intcomma }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm card-resumo">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Estoque
+                </small>
+
+                <div class="numero text-success">
+                    {{ total_estoque|intcomma }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm card-resumo">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Defeitos
+                </small>
+
+                <div class="numero text-danger">
+                    {{ total_defeito }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm card-resumo">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Ocorrências
+                </small>
+
+                <div class="numero text-warning">
+                    {{ total_ocorrencias }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!--
+<small>Registros por Página</small>
+-->
+<!-- BUSCA -->
+
+<div class="card shadow-sm mb-3">
+
+    <div class="card-body py-2"> <!-- era py-3 -->
+
+        <form method="GET">
+
+            <div class="row g-2 align-items-center">
+
+                <div class="col-md-2">
+
+                     <span class="form-label tt">
+                        Registros por página
+                     </span>
+
+                    <select
+                        name="per_page"
+                        class="form-select"
+                        onchange="this.form.submit()">
+
+                        <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                        <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+                        <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                        <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+                        <option value="200" {% if per_page == 200 %}selected{% endif %}>200</option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-8">
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Pesquisar código, descrição ou referência..."
+                        value="{{ busca }}">
+
+                </div>
+
+                
+                <div class="col-md-2 d-grid">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary">
+
+                        <i class="bi bi-search"></i>
+                        Buscar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- teste pesquisa estoque 12/06/2026 -->
+<div class="mb-3">
+
+    <a href="?filtro=todos&per_page={{ per_page }}&q={{ busca }}"
+       class="btn btn-sm {% if filtro == 'todos' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Todos
+    </a>
+
+    <a href="?filtro=estoque&per_page={{ per_page }}&q={{ busca }}"
+       class="btn btn-sm {% if filtro == 'estoque' %}btn-success{% else %}btn-outline-success{% endif %}">
+        Com Estoque
+    </a>
+
+    <a href="?filtro=semestoque&per_page={{ per_page }}&q={{ busca }}"
+       class="btn btn-sm {% if filtro == 'semestoque' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+        Sem Estoque
+    </a>
+
+     <a href="?filtro=defeito&per_page={{ per_page }}&q={{ busca }}"
+       class="btn btn-sm {% if filtro == 'defeito' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+        Com Defeito
+    </a>
+
+    <a href="?filtro=semdefeito&per_page={{ per_page }}&q={{ busca }}"
+       class="btn btn-sm {% if filtro == 'semdefeito' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+        Sem Defeito
+    </a>
+
+    <a href="?filtro=ranking&per_page={{ per_page }}&q={{ busca }}"
+       class="btn btn-sm {% if filtro == 'ranking' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+        Ranking Defeitos
+    </a>
+
+    <a href="?filtro=situacao&per_page={{ per_page }}&q={{ busca }}"
+       class="btn btn-sm {% if filtro == 'situacao' %}btn-light{% else %}btn-outline-dark{% endif %}">
+        Inativos
+    </a>
+
+</div>
+
+<!-- fim teste pesquisa estoque 12/06/2026 -->
+
+<div class="alert alert-light border mb-3 py-2">
+<!-- <div class="alert alert-light border shadow-sm mb-3"> -->
+
+    <i class="bi bi-info-circle-fill text-primary"></i>
+
+    Exibindo
+
+    <strong>{{ produtos.start_index }}</strong>
+
+    até
+
+    <strong>{{ produtos.end_index }}</strong>
+
+    de
+
+    <strong>{{ produtos.paginator.count }}</strong>
+
+    produtos cadastrados.
+
+</div>
+
+<!-- TABELA -->
+
+<div class="card shadow-sm card-table">
+
+    <div class="card-body p-0">
+
+        <table class="table table-hover mb-0">
+
+        <!-- <table class="table table-hover mb-0"> -->
+
+            <thead class="table-dark">
+
+                <tr>
+                    <th>
+                        <a class="text-white text-decoration-none"
+                            href="?ordenar={% if ordenar == 'codprod' %}-codprod{% else %}codprod{% endif %}&filtro={{ filtro }}&q={{ busca }}&per_page={{ per_page }}">
+
+                            Código
+                            {% if ordenar == 'codprod' %}
+                                <i class="bi bi-arrow-up-short sort-active"></i>
+
+                            {% elif ordenar == '-codprod' %}
+                                <i class="bi bi-arrow-down-short sort-active"></i>
+
+                            {% else %}
+                                <i class="bi bi-arrow-down-up sort-icon"></i>
+                            {% endif %}
+
+                        </a>
+                    </th>
+                    <th>
+                        <a class="text-white text-decoration-none"
+                            href="?ordenar={% if ordenar == 'descricao' %}-descricao{% else %}descricao{% endif %}&filtro={{ filtro }}&q={{ busca }}&per_page={{ per_page }}">
+                            
+                            Descrição
+                            {% if ordenar == 'descricao' %}
+                                <i class="bi bi-arrow-up-short sort-active"></i>
+
+                            {% elif ordenar == '-descricao' %}
+                                <i class="bi bi-arrow-down-short sort-active"></i>
+
+                            {% else %}
+                                <i class="bi bi-arrow-down-up sort-icon"></i>
+                            {% endif %}
+
+                        </a>
+                    </th>
+
+                    <th>
+                        <a class="text-white text-decoration-none"
+                            href="?ordenar={% if ordenar == 'empresa__codempresa' %}-empresa__codempresa{% else %}empresa__codempresa{% endif %}&filtro={{ filtro }}&q={{ busca }}&per_page={{ per_page }}">
+                            
+                            Lj
+                            {% if ordenar == 'empresa__codempresa' %}
+                                <i class="bi bi-arrow-up-short sort-active"></i>
+
+                            {% elif ordenar == '-empresa__codempresa' %}
+                                <i class="bi bi-arrow-down-short sort-active"></i>
+
+                            {% else %}
+                                <i class="bi bi-arrow-down-up sort-icon"></i>
+                            {% endif %}
+
+                        </a>
+                    </th>
+
+                    <th>
+                        <a class="text-white text-decoration-none"
+                            href="?ordenar={% if ordenar == 'marca__nome_marca' %}-marca__nome_marca{% else %}marca__nome_marca{% endif %}&filtro={{ filtro }}&q={{ busca }}&per_page={{ per_page }}">
+
+                            Marca
+                            {% if ordenar == 'marca__nome_marca' %}
+                                <i class="bi bi-arrow-up-short sort-active"></i>
+
+                            {% elif ordenar == '-marca__nome_marca' %}
+                                <i class="bi bi-arrow-down-short sort-active"></i>
+
+                            {% else %}
+                                <i class="bi bi-arrow-down-up sort-icon"></i>
+                            {% endif %}
+
+                        </a>
+                    </th>
+
+                    <th>
+                        <a class="text-white text-decoration-none"
+                            href="?ordenar={% if ordenar == 'estoque' %}-estoque{% else %}estoque{% endif %}&filtro={{ filtro }}&q={{ busca }}&per_page={{ per_page }}">
+
+                            Estoque
+                            {% if ordenar == 'estoque' %}
+                                <i class="bi bi-arrow-up-short sort-active"></i>
+
+                            {% elif ordenar == '-estoque' %}
+                                <i class="bi bi-arrow-down-short sort-active"></i>
+
+                            {% else %}
+                                <i class="bi bi-arrow-down-up sort-icon"></i>
+                            {% endif %}
+                            
+
+                        </a>
+                    </th>
+                    <th>
+                        <a class="text-white text-decoration-none"
+                            href="?ordenar={% if ordenar == 'qtd_defeitos' %}-qtd_defeitos{% else %}qtd_defeitos{% endif %}&filtro={{ filtro }}&q={{ busca }}&per_page={{ per_page }}">
+
+                            Defeitos
+                            {% if ordenar == 'qtd_defeitos' %}
+                                <i class="bi bi-arrow-up-short sort-active"></i>
+
+                            {% elif ordenar == '-qtd_defeitos' %}
+                                <i class="bi bi-arrow-down-short sort-active"></i>
+
+                            {% else %}
+                                <i class="bi bi-arrow-down-up sort-icon"></i>
+                            {% endif %}
+
+
+                        </a>
+                    </th>
+
+                    <th>
+                        <a class="text-white text-decoration-none"
+                            href="?ordenar={% if ordenar == 'ocorrencias' %}-ocorrencias{% else %}ocorrencias{% endif %}&filtro={{ filtro }}&q={{ busca }}&per_page={{ per_page }}">
+
+                            Ocorrências
+                            {% if ordenar == 'ocorrencias' %}
+                                <i class="bi bi-arrow-up-short sort-active"></i>
+
+                            {% elif ordenar == '-ocorrencias' %}
+                                <i class="bi bi-arrow-down-short sort-active"></i>
+
+                            {% else %}
+                                <i class="bi bi-arrow-down-up sort-icon"></i>
+                            {% endif %}
+
+                        </a>
+                    </th>
+                    <th>Usuário</th> <!-- teste -->
+
+
+                    <!-- <th>Código</th> -->
+                    <!-- <th>Descrição</th> -->
+                    <!-- <th>Marca</th> -->
+                    <!-- <th>Estoque</th> -->
+                    <!-- <th>Defeitos</th> -->
+                    <!-- <th>Ocorrências</th> -->
+                    <th width="140">Ações</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody class="tbod">
+
+                {% for produto in produtos %}
+                <!-- LINHA 485 MODIFICADA: Libera a visualização se for Superusuário OU se o produto pertencer ao usuário logado -->
+                
+                {% if request.user.is_authenticated and request.user.is_superuser or produto.usuario == request.user %}
+
+
+                <tr class="trr">
+
+                    <td>
+
+                        <strong>
+                            {{ produto.codprod }}
+                        </strong>
+
+                    </td>
+
+                    <td>
+
+                        {% if produto.mostrar == False %}
+                            <div class="produto-nome">
+                                {{ produto.descricao }}
+                                <span class="prd-inativo">Inativo</span>
+                            </div>
+                        {% else %}
+                            <div class="produto-nome">
+                                {{ produto.descricao }}
+                            </div>
+                        {% endif %}
+
+
+                        <div class="produto-info">
+
+                            {% if produto.fabrica %}
+                                {{ produto.codfabrica }}
+                                {{ produto.fabrica.razaosocial }}
+                            {% endif %}
+
+                            {% if produto.referencia %}
+                                • Ref: {{ produto.referencia }}
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                     <td>
+                        {{ produto.empresa.codempresa }}
+                    </td>
+
+                    <td>
+
+                        {% if produto.marca %}
+                            {{ produto.marca.nome_marca }}
+                        {% endif %}
+
+                    </td>
+
+                   
+
+                    <td>
+
+                        {% if produto.estoque <= 5 %}
+
+                            <span class="badge bg-danger">
+                                {{ produto.estoque|default:0 }}
+                            </span>
+
+                        {% elif produto.estoque <= 20 %}
+
+                            <span class="badge bg-warning text-dark">
+                                {{ produto.estoque|default:0 }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-success">
+                                {{ produto.estoque|default:0 }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge bg-danger">
+                            {{ produto.qtd_defeitos }}
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge bg-secondary">
+                            {{ produto.ocorrencias }}
+                        </span>
+
+                    </td>
+
+                    
+                    <td>
+
+                        <span class="badge bg-secondary">
+                            {{ produto.usuario }}
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'detalhe_produto' produto.id %}"
+                            class="btn btn-info btn-sm">
+
+                            <i class="bi bi-eye"></i>
+
+                        </a>
+
+                        <a href="#"
+                           class="btn btn-warning btn-sm btn-acao"
+                           title="Editar">
+
+                            <i class="bi bi-pencil"></i>
+
+                        </a>
+
+                        <a href="#"
+                           class="btn btn-danger btn-sm btn-acao"
+                           title="Excluir">
+
+                            <i class="bi bi-trash"></i>
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endif %}
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="7" class="text-center py-4">
+
+                    <small>Nenhum produto encontrado para o usuário ({{ request.user.first_name }})</small>
+
+                    </td>
+
+                </tr>
+                
+
+             {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- PAGINAÇÃO -->
+
+<nav class="mt-4">
+
+    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+
+        {% if produtos.has_previous %}
+
+            <!-- PRIMEIRA -->
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="?page=1&per_page={{ per_page }}&q={{ busca }}&filtro={{ filtro }}&ordenar={{ ordenar }}">
+
+                <i class="bi bi-chevron-double-left"></i>
+                Primeira
+
+            </a>
+
+            <!-- ANTERIOR -->
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="?page={{ produtos.previous_page_number }}&per_page={{ per_page }}&q={{ busca }}&filtro={{ filtro }}&ordenar={{ ordenar }}">
+
+                <i class="bi bi-chevron-left"></i>
+                Anterior
+
+            </a>
+
+        {% endif %}
+
+        <!-- INFORMAÇÕES -->
+
+        <span class="badge bg-primary p-3">
+
+            Página {{ produtos.number }}
+            de {{ produtos.paginator.num_pages }}
+
+            &nbsp;|&nbsp;
+
+            {{ produtos.paginator.count|intcomma }}
+
+            Produtos Cadastrados
+
+        </span>
+
+        {% if produtos.has_next %}
+
+            <!-- PRÓXIMA -->
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="?page={{ produtos.next_page_number }}&per_page={{ per_page }}&q={{ busca }}&filtro={{ filtro }}&ordenar={{ ordenar }}">
+
+                Próxima
+
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+
+            <!-- ÚLTIMA -->
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="?page={{ produtos.paginator.num_pages }}&per_page={{ per_page }}&q={{ busca }}&filtro={{ filtro }}&ordenar={{ ordenar }}">
+
+                Última
+
+                <i class="bi bi-chevron-double-right"></i>
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+{% endblock %}

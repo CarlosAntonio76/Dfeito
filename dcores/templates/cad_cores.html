@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+<!-- lendo ... -->
+<div id="preloader">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando! Aguarde...</div>
+</div>    
+
+{% block content %}
+
+
+     <div class="container-cor-marca-tamanho">
+        <div class="containercormarcatamanho">
+
+            <h3>Cadastro de Cores</h3>
+            <p class="subtitle">CADASTRO</p>
+            <form action="{% url 'cadcores' %}" method="POST">{% csrf_token %}
+
+              {% include "parciais/_messagens.html" %}
+
+              <a href="{% url 'listcores' %}" class="fechar">X</a>
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label for="nomecor">Cor<span class="cobrig">*</span></label>
+                  <input type="text" class="form-control" name="nome_cor" placeholder="Nome da cor...">
+                </div>
+             </div>
+             <br>
+               <button type="submit" class="btn btn-primary">Salvar</button>
+                <button type="reset" class="btn btn-secondary">Cancelar</button>
+               <!-- <button type="reset" class="btn btnReset">Cancelar</button> -->
+            </form>
+        </div>
+    </div>
+
+
+{% endblock %}

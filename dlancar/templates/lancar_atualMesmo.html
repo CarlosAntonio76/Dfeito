@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block 'body' %}
+
+
+<h1>Novo Defeito</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+
+  <table id="formset">
+    <thead class="thead">
+        <tr>
+          <th>Produto</th>
+          <th>Qtde</th>
+          <th>Preço Custo</th>
+        </tr>
+    </thead> 
+
+    {{ formset.management_form }}
+    {% for form in formset %}
+      <tr class="formset_row">
+        <td>{{ form.produto }}</td>
+        <td>{{ form.qtde_defeito }}</td>
+        <td>{{ form.precoc }}</td>
+        <td>
+          {% if form.instance.pk %}
+            <label>Excluir {{ form.DELETE }}</label>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <button type="button" id="add-item">Adicionar Item</button>
+  <button type="submit">Salvar Pedido</button>
+</form>
+
+
+{% endblock 'body' %}
+

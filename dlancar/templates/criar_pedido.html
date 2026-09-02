@@ -1,0 +1,2110 @@
+{% extends 'base.html' %}
+{% load static %}
+ 
+<style>
+    body { background:#f6f7fb; padding:20px; }
+    .card { border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,0.08); }
+    .select2-container--default .select2-selection--single { height:38px; padding:4px 10px; }
+    .subtotal, #total-geral { font-weight:700; color:#0b6b3a; }
+    tfoot td { background:#eefaf0; }
+    input[readonly] { background-color: #f3f3f3; } /* novo para teste */
+</style>
+
+
+    <!-- lendo ... -->
+    <div id="preloader">
+        <div class="spinner"></div>
+        <div class="loading-text">Carregando! Aguarde...</div>
+    </div>    
+
+    {% block content %}
+
+
+<div class="container_vazio_teste">
+  <div class="card">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0">Novo Defeito</h5>
+    </div>
+    <div class="card-body">
+      <!-- Deixe apenas assim, sem o atributo action -->
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <br>
+        <h5>Inclui Defeitos</h5>
+        <hr>
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Empresa:</label>
+                {{ form.empresa }}
+            </div>
+          
+            <!-- 
+            <div class="col-md-4">
+                <label class="form-label">Data:</label>
+                <input type="text" class="form-control" 
+                   value="{{ form.initial.data_lancamento|date:'d/m/Y H:i' }}" readonly>
+                {{ form.data_lancamento.as_hidden }}
+            </div> -->
+
+            <div class="col-md-4">
+                <label class="form-label">Data:</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    value="{% now 'd/m/Y H:i' %}"
+                    readonly>
+                {{ form.data_lancamento.as_hidden }}
+            </div>
+
+
+            <div class="col-md-4">
+                <label class="form-label">Usuário:</label>
+                <input type="text" class="form-control" value="{{ request.user.first_name }}" readonly>
+                {{ form.usuario }}
+            </div>
+        </div>
+
+    <hr>
+
+        <div class="table-responsive" style="max-height:480px; overflow:auto;">
+          <table class="table table-bordered align-middle text-center" id="itens-table">
+            <thead class="table-light">
+              <tr>
+                <th style="min-width:280px">Produto (Código - Descrição)</th>
+                <th style="width:90px">Qtd</th>
+                <th style="width:120px">Preço (R$)</th>
+                <th style="width:130px">Subtotal (R$)</th>
+                <th style="width:250px">Motivo</th>
+                <th style="width:80px">Remover</th>
+              </tr>
+            </thead>
+
+            <tbody id="itens-body">
+              {{ formset.management_form }}
+              {# linhas do formset serão geradas por JS (clonando templates) #}
+            </tbody>
+
+            <tfoot>
+              <tr>
+                <td colspan="2" class="text-end"><strong>Total Geral:</strong></td>
+                <td colspan="1"></td>
+                <td colspan="1">
+                  <span id="total-geral">R$ 0,00</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="text-center">
+         <div class="col-md-5">
+           
+              <button type="button" id="add-item" class="btn btn-sm btn-success px-4">+ Adicionar Item</button>
+            
+              <button type="submit" class="btn btn-sm btn-primary px-4">Salvar Pedido</button>
+
+             <button type="button" id="limpar-pedido" class="btn btn-sm btn-warning px-4">
+                Limpar
+             </button>
+            
+              <a href="{% url 'dashboard' %}" class="btn btn-sm btn-danger px-4">Fechar</a>
+
+          </div> 
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- fim container -->
+
+<!-- hidden templates
+<select id="produtos-template" style="display:none;">
+  <option value="">---------</option>
+  {% for p in produtos %}
+    <option value="{{ p.id }}" data-preco="{{ p.precoc|floatformat:'.2' }}">
+       {{ p.codprod }} - {{ p.descricao }}
+    </option>
+  {% endfor %}
+</select> -->
+
+<!-- de cima anterior funcionanva -->
+<!-- 24/08/2026 -->
+<select id="produtos-template" style="display:none;">
+    <option value="">---------</option>
+</select>
+
+
+<select id="motivos-template" style="display:none;">
+  <option value="">---------</option>
+  {% for m in motivos %}
+    <option value="{{ m.id }}">{{ m.motivo }}</option>
+  {% endfor %}
+</select>
+
+<!-- Modal motivo -->
+<div class="modal fade" id="modalMotivo" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Novo Motivo</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Descrição</label>
+        <input id="novoMotivo" class="form-control" />
+        <div id="msgMotivo" class="text-danger small mt-2"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button id="btnSalvarMotivo" type="button" class="btn btn-success btn-sm">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- libs -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    console.log("JS iniciado");
+
+
+    // ============================================================
+    // ELEMENTOS PRINCIPAIS
+    // ============================================================
+
+    const tbody = document.getElementById("itens-body");
+    const addBtn = document.getElementById("add-item");
+    const produtosTemplate = document.getElementById("produtos-template");
+    const motivosTemplate = document.getElementById("motivos-template");
+    const totalGeralSpan = document.getElementById("total-geral");
+    const pedidoForm = document.getElementById("pedido-form");
+
+    if (!tbody) {
+        console.error("Elemento #itens-body não encontrado.");
+        return;
+    }
+
+    if (!produtosTemplate) {
+        console.error("Elemento #produtos-template não encontrado.");
+        return;
+    }
+
+
+    // ============================================================
+    // MODAL DE MOTIVO
+    // ============================================================
+
+    const modalMotivoEl = document.getElementById("modalMotivo");
+
+    let modalMotivo = null;
+
+    if (modalMotivoEl) {
+        modalMotivo = new bootstrap.Modal(modalMotivoEl);
+    }
+
+    const novoMotivoInput = document.getElementById("novoMotivo");
+    const msgMotivo = document.getElementById("msgMotivo");
+    const btnSalvarMotivo = document.getElementById("btnSalvarMotivo");
+
+    let currentMotivoSelect = null;
+
+
+    // ============================================================
+    // MANAGEMENT FORM DO FORMSET
+    // ============================================================
+
+    const totalFormsInput = document.querySelector(
+        'input[name$="-TOTAL_FORMS"]'
+    );
+
+
+    function getPrefix() {
+
+        if (!totalFormsInput) {
+            return "itens";
+        }
+
+        return totalFormsInput.name.replace("-TOTAL_FORMS", "");
+    }
+
+
+    const prefix = getPrefix();
+
+
+    function setTotalForms(numero) {
+
+        if (totalFormsInput) {
+            totalFormsInput.value = numero;
+        }
+    }
+
+
+    // ============================================================
+    // ATUALIZA OS ÍNDICES DO FORMSET
+    // ============================================================
+
+    function atualizarIndices() {
+
+        const rows = Array.from(
+            tbody.querySelectorAll("tr[data-row]")
+        );
+
+        rows.forEach(function (tr, index) {
+
+            tr.querySelectorAll("[data-name-base]").forEach(
+                function (elemento) {
+
+                    const base =
+                        elemento.getAttribute("data-name-base");
+
+                    if (base) {
+
+                        elemento.name =
+                            `${prefix}-${index}-${base}`;
+
+                    }
+
+                }
+            );
+
+        });
+
+        setTotalForms(rows.length);
+    }
+
+
+    // ============================================================
+    // FORMATA MOEDA
+    // ============================================================
+
+    function formatarMoeda(valor) {
+
+        valor = parseFloat(valor);
+
+        if (isNaN(valor)) {
+            valor = 0;
+        }
+
+        return valor.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    }
+
+
+    // ============================================================
+    // CONVERTE VALOR PARA NÚMERO
+    // ============================================================
+
+    function converterNumero(valor) {
+
+        if (valor === null || valor === undefined) {
+            return 0;
+        }
+
+        valor = String(valor).trim();
+
+        if (!valor) {
+            return 0;
+        }
+
+        // Caso venha no formato brasileiro:
+        // 1.234,56
+
+        if (valor.includes(",")) {
+
+            valor = valor
+                .replace(/\./g, "")
+                .replace(",", ".");
+        }
+
+        valor = valor.replace(/[^\d.-]/g, "");
+
+        const numero = parseFloat(valor);
+
+        return isNaN(numero) ? 0 : numero;
+    }
+
+
+    // ============================================================
+    // ATUALIZA SUBTOTAL DE UMA LINHA
+    // ============================================================
+
+    function atualizarSubtotal(tr) {
+
+        if (!tr) {
+            return;
+        }
+
+        const quantidadeInput = tr.querySelector(
+            '[data-name-base="quantidade"]'
+        );
+
+        const precoInput = tr.querySelector(
+            '[data-name-base="preco"]'
+        );
+
+        const subtotalElement = tr.querySelector(".subtotal");
+
+        if (
+            !quantidadeInput ||
+            !precoInput ||
+            !subtotalElement
+        ) {
+            return;
+        }
+
+        const quantidade = converterNumero(
+            quantidadeInput.value
+        );
+
+        const preco = converterNumero(
+            precoInput.value
+        );
+
+        const subtotal = quantidade * preco;
+
+        subtotalElement.textContent =
+            formatarMoeda(subtotal);
+    }
+
+
+    // ============================================================
+    // ATUALIZA TOTAL GERAL
+    // ============================================================
+
+    function atualizarTotalGeral() {
+
+        let total = 0;
+
+        tbody.querySelectorAll("tr[data-row]").forEach(
+            function (tr) {
+
+                const quantidadeInput = tr.querySelector(
+                    '[data-name-base="quantidade"]'
+                );
+
+                const precoInput = tr.querySelector(
+                    '[data-name-base="preco"]'
+                );
+
+                if (!quantidadeInput || !precoInput) {
+                    return;
+                }
+
+                const quantidade = converterNumero(
+                    quantidadeInput.value
+                );
+
+                const preco = converterNumero(
+                    precoInput.value
+                );
+
+                total += quantidade * preco;
+            }
+        );
+
+
+        if (totalGeralSpan) {
+
+            totalGeralSpan.textContent =
+                formatarMoeda(total);
+
+        }
+    }
+
+
+    // ============================================================
+    // ATUALIZA TOTAL DA LINHA + TOTAL GERAL
+    // ============================================================
+
+    function atualizarTotais(tr) {
+
+        atualizarSubtotal(tr);
+        atualizarTotalGeral();
+
+    }
+
+
+    // ============================================================
+    // VERIFICA SE PRODUTO JÁ FOI INSERIDO
+    // ============================================================
+
+    function produtoJaInserido(
+        produtoId,
+        selectAtual
+    ) {
+
+        if (!produtoId) {
+            return false;
+        }
+
+        const selects = tbody.querySelectorAll(
+            'select[data-name-base="produto"]'
+        );
+
+        for (const select of selects) {
+
+            if (select === selectAtual) {
+                continue;
+            }
+
+            if (
+                String(select.value) ===
+                String(produtoId)
+            ) {
+                return true;
+            }
+
+        }
+
+        return false;
+    }
+
+
+    // ============================================================
+    // CONFIGURA SELECT2 DO PRODUTO
+    //
+    // ESTA É A ÚNICA FUNÇÃO QUE INICIALIZA O SELECT2.
+    //
+    // Mantivemos toda a lógica original.
+    // Foram acrescentadas somente:
+    //
+    // 1. envio do empresa_id para o AJAX
+    // 2. bloqueio quando não existe empresa selecionada
+    //
+    // ============================================================
+
+    function configurarSelectProduto(selectElemento) {
+
+        if (!selectElemento) {
+            return;
+        }
+
+
+        const $select = $(selectElemento);
+
+
+        // Se já estiver inicializado, não inicializa novamente.
+
+        if ($select.hasClass("select2-hidden-accessible")) {
+            return;
+        }
+
+
+        // ========================================================
+        // SELECT DA EMPRESA
+        // ========================================================
+
+        const empresaSelect = document.querySelector(
+            '#id_empresa, select[name="empresa"]'
+        );
+
+
+        // ========================================================
+        // SELECT2
+        // ========================================================
+
+        $select.select2({
+
+            width: "100%",
+
+            placeholder: "Selecione ou digite...",
+
+            allowClear: true,
+
+            minimumInputLength: 2,
+
+
+            ajax: {
+
+                url: "{% url 'dlancar:buscar_produtos_ajax' %}",
+
+                dataType: "json",
+
+                delay: 250,
+
+
+                // ==================================================
+                // ENVIA EMPRESA + TERMO PARA O DJANGO
+                // ==================================================
+
+                data: function (params) {
+
+                    const empresaId =
+                        empresaSelect
+                            ? empresaSelect.value
+                            : "";
+
+                    return {
+
+                        q: params.term || "",
+
+                        empresa_id: empresaId
+
+                    };
+
+                },
+
+
+                processResults: function (data) {
+
+                    return {
+
+                        results:
+                            (data.results || []).map(
+                                function (item) {
+
+                                    return {
+
+                                        id: item.id,
+
+                                        text: item.text,
+
+                                        preco: item.preco
+
+                                    };
+
+                                }
+                            )
+
+                    };
+
+                },
+
+
+                cache: true
+
+            },
+
+
+            language: {
+
+                inputTooShort: function () {
+
+                    return "Digite pelo menos 2 caracteres.";
+
+                },
+
+
+                searching: function () {
+
+                    return "Pesquisando...";
+
+                },
+
+
+                noResults: function () {
+
+                    return "Nenhum produto encontrado.";
+
+                },
+
+
+                loadingMore: function () {
+
+                    return "Carregando...";
+
+                }
+
+            }
+
+        });
+
+
+        // ========================================================
+        // BLOQUEIA PRODUTO SEM EMPRESA
+        // ========================================================
+
+        $select.on(
+            "select2:opening",
+            function (event) {
+
+                const empresaId =
+                    empresaSelect
+                        ? empresaSelect.value
+                        : "";
+
+
+                if (!empresaId) {
+
+                    event.preventDefault();
+
+                    alert(
+                        "Favor escolher a empresa primeiro."
+                    );
+
+                }
+
+            }
+        );
+
+
+        // ========================================================
+        // PRODUTO SELECIONADO
+        // ========================================================
+
+        $select.on(
+            "select2:select",
+            function (event) {
+
+                const selectAtual = this;
+
+                const produto =
+                    event.params.data;
+
+
+                if (!produto || !produto.id) {
+                    return;
+                }
+
+
+                // ------------------------------------------------
+                // BLOQUEIA PRODUTO REPETIDO
+                // ------------------------------------------------
+
+                if (
+                    produtoJaInserido(
+                        produto.id,
+                        selectAtual
+                    )
+                ) {
+
+                    alert(
+                        "Este produto já foi inserido no lançamento."
+                    );
+
+                    // Limpa a seleção atual
+
+                    $select
+                        .val(null)
+                        .trigger("change");
+
+                    return;
+
+                }
+
+
+                // ------------------------------------------------
+                // LOCALIZA A LINHA
+                // ------------------------------------------------
+
+                const tr =
+                    selectAtual.closest("tr");
+
+
+                if (!tr) {
+                    return;
+                }
+
+
+                // ------------------------------------------------
+                // PREÇO DO PRODUTO
+                // ------------------------------------------------
+
+                const precoInput =
+                    tr.querySelector(
+                        '[data-name-base="preco"]'
+                    );
+
+
+                if (precoInput) {
+
+                    if (
+                        produto.preco !== undefined &&
+                        produto.preco !== null
+                    ) {
+
+                        let preco =
+                            converterNumero(
+                                produto.preco
+                            );
+
+
+                        precoInput.value =
+                            preco.toFixed(2);
+
+                    }
+
+                }
+
+
+                // ------------------------------------------------
+                // QUANTIDADE
+                // ------------------------------------------------
+
+                const quantidadeInput =
+                    tr.querySelector(
+                        '[data-name-base="quantidade"]'
+                    );
+
+
+                if (
+                    quantidadeInput &&
+                    !quantidadeInput.value
+                ) {
+
+                    quantidadeInput.value = 1;
+
+                }
+
+
+                // ------------------------------------------------
+                // ATUALIZA TOTAIS
+                // ------------------------------------------------
+
+                atualizarTotais(tr);
+
+            }
+        );
+
+
+        // ========================================================
+        // SE O USUÁRIO LIMPAR O PRODUTO
+        // ========================================================
+
+        $select.on(
+            "select2:clear",
+            function () {
+
+                const tr =
+                    this.closest("tr");
+
+
+                if (!tr) {
+                    return;
+                }
+
+
+                const precoInput =
+                    tr.querySelector(
+                        '[data-name-base="preco"]'
+                    );
+
+
+                if (precoInput) {
+
+                    precoInput.value = "";
+
+                }
+
+
+                atualizarTotais(tr);
+
+            }
+        );
+
+
+        // ========================================================
+        // MUDANÇA NORMAL DO SELECT
+        // ========================================================
+
+        $select.on(
+            "change",
+            function () {
+
+                const tr =
+                    this.closest("tr");
+
+
+                if (!tr) {
+                    return;
+                }
+
+
+                atualizarTotais(tr);
+
+            }
+        );
+
+    }
+
+
+    // ============================================================
+    // CONFIGURA SELECT2 DOS PRODUTOS EXISTENTES
+    //
+    // IMPORTANTE PARA A TELA DE EDIÇÃO.
+    //
+    // Não busca os 50 mil produtos.
+    // Apenas inicializa os Select2 que já estão na tela.
+    //
+    // ============================================================
+
+    function inicializarProdutosExistentes() {
+
+        tbody
+            .querySelectorAll(
+                'select[data-name-base="produto"]'
+            )
+            .forEach(
+                function (select) {
+
+                    configurarSelectProduto(select);
+
+                }
+            );
+
+    }
+
+
+    // ============================================================
+    // MOTIVOS
+    // ============================================================
+
+    function inicializarMotivos() {
+
+        const selects = Array.from(
+            tbody.querySelectorAll(
+                'select[data-name-base="motivo"]'
+            )
+        );
+
+
+        if (!selects.length) {
+            return;
+        }
+
+
+        // ========================================================
+        // Reúne todos os motivos existentes em todas as linhas
+        // ========================================================
+
+        const motivos = new Map();
+
+
+        selects.forEach(
+            function (select) {
+
+                Array.from(select.options)
+                    .forEach(
+                        function (option) {
+
+                            if (!option.value) {
+                                return;
+                            }
+
+
+                            if (
+                                !motivos.has(
+                                    String(option.value)
+                                )
+                            ) {
+
+                                motivos.set(
+                                    String(option.value),
+                                    {
+                                        value:
+                                            option.value,
+
+                                        text:
+                                            option.textContent
+                                    }
+                                );
+
+                            }
+
+                        }
+                    );
+
+            }
+        );
+
+
+        // ========================================================
+        // Coloca todos os motivos em todas as linhas
+        // ========================================================
+
+        selects.forEach(
+            function (select) {
+
+                motivos.forEach(
+                    function (motivo) {
+
+                        const existe =
+                            Array.from(
+                                select.options
+                            ).some(
+                                function (option) {
+
+                                    return (
+                                        String(option.value) ===
+                                        String(motivo.value)
+                                    );
+
+                                }
+                            );
+
+
+                        if (!existe) {
+
+                            const option =
+                                document.createElement(
+                                    "option"
+                                );
+
+                            option.value =
+                                motivo.value;
+
+                            option.textContent =
+                                motivo.text;
+
+                            select.appendChild(
+                                option
+                            );
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+    }
+
+
+    // ============================================================
+    // CRIA UMA NOVA LINHA
+    // ============================================================
+
+    function createRow() {
+
+        const tr =
+            document.createElement("tr");
+
+        tr.setAttribute(
+            "data-row",
+            "1"
+        );
+
+
+        // ========================================================
+        // PRODUTO
+        // ========================================================
+
+        const tdProd =
+            document.createElement("td");
+
+
+        const selProd =
+            produtosTemplate.cloneNode(true);
+
+
+        // Remove ID duplicado
+
+        selProd.removeAttribute("id");
+
+
+        // Exibe o elemento
+
+        selProd.style.display = "";
+
+
+        selProd.classList.add(
+            "produto-select"
+        );
+
+
+        selProd.setAttribute(
+            "data-name-base",
+            "produto"
+        );
+
+
+        // Limpa opções do template.
+        //
+        // O template deve ter somente:
+        // <option value="">---------</option>
+
+        while (selProd.options.length > 1) {
+
+            selProd.remove(1);
+
+        }
+
+
+        selProd.selectedIndex = 0;
+
+
+        tdProd.appendChild(selProd);
+
+
+        // ========================================================
+        // QUANTIDADE
+        // ========================================================
+
+        const tdQtd =
+            document.createElement("td");
+
+
+        const inputQtd =
+            document.createElement("input");
+
+
+        inputQtd.type = "number";
+
+        inputQtd.min = "1";
+
+        inputQtd.value = "1";
+
+
+        inputQtd.className =
+            "form-control campo-quantidade";
+
+
+        inputQtd.setAttribute(
+            "data-name-base",
+            "quantidade"
+        );
+
+
+        tdQtd.appendChild(inputQtd);
+
+
+        // ========================================================
+        // PREÇO
+        // ========================================================
+
+        const tdPreco =
+            document.createElement("td");
+
+
+        const inputPreco =
+            document.createElement("input");
+
+
+        inputPreco.type = "text";
+
+        inputPreco.className =
+            "form-control campo-preco";
+
+        // ADICIONE ESTAS DUAS LINHAS PARA ESTILIZAR - Novo em 26/08/2026 10:25hs:
+        inputPreco.classList.add("bg-light");
+        inputPreco.classList.add("text-muted");
+
+        inputPreco.setAttribute(
+            "data-name-base",
+            "preco"
+        );
+
+        // Bloqueia edição mas permite salvar - Novo em 26/08/2026 10:26hs:
+        inputPreco.readOnly = true;
+
+
+        tdPreco.appendChild(inputPreco);
+
+
+        // ========================================================
+        // SUBTOTAL
+        // ========================================================
+
+        const tdSubtotal =
+            document.createElement("td");
+
+
+        tdSubtotal.className =
+            "subtotal";
+
+
+        tdSubtotal.textContent =
+            "R$ 0,00";
+
+
+        // ========================================================
+        // MOTIVO
+        // ========================================================
+
+        const tdMotivo =
+            document.createElement("td");
+
+
+        // Container para manter Select + botão na mesma linha
+
+        const motivoContainer =
+            document.createElement("div");
+
+
+        motivoContainer.className =
+            "motivo-container";
+
+
+        // Select de motivo
+
+        const selMotivo =
+            motivosTemplate.cloneNode(true);
+
+
+        selMotivo.removeAttribute("id");
+
+        selMotivo.style.display = "";
+
+
+        selMotivo.classList.add(
+            "form-select",
+            "campo-motivo",
+            "motivo-select"
+        );
+
+
+        selMotivo.setAttribute(
+            "data-name-base",
+            "motivo"
+        );
+
+
+        // Botão novo motivo
+
+        const btnNovoMotivo =
+            document.createElement("button");
+
+
+        btnNovoMotivo.type = "button";
+
+
+        btnNovoMotivo.className =
+            "btn btn-success btn-sm btn-novo-motivo";
+
+
+        btnNovoMotivo.innerHTML =
+            "+";
+
+
+        btnNovoMotivo.title =
+            "Cadastrar novo motivo";
+
+
+        // Coloca os dois no container
+
+        motivoContainer.appendChild(
+            selMotivo
+        );
+
+        motivoContainer.appendChild(
+            btnNovoMotivo
+        );
+
+
+        // Coloca container dentro da célula
+
+        tdMotivo.appendChild(
+            motivoContainer
+        );
+
+
+        // ========================================================
+        // REMOVER
+        // ========================================================
+
+        const tdRemover =
+            document.createElement("td");
+
+
+        const btnRemover =
+            document.createElement("button");
+
+
+        btnRemover.type = "button";
+
+
+        btnRemover.className =
+            "btn btn-danger btn-sm remover-item";
+
+
+        btnRemover.innerHTML =
+            "🗑";
+
+
+        btnRemover.title =
+            "Remover item";
+
+
+        tdRemover.appendChild(
+            btnRemover
+        );
+
+
+        // ========================================================
+        // MONTA A LINHA
+        // ========================================================
+
+        tr.appendChild(tdProd);
+
+        tr.appendChild(tdQtd);
+
+        tr.appendChild(tdPreco);
+
+        tr.appendChild(tdSubtotal);
+
+        tr.appendChild(tdMotivo);
+
+        tr.appendChild(tdRemover);
+
+
+        tbody.appendChild(tr);
+
+
+        // ========================================================
+        // INICIALIZA SELECT2
+        // ========================================================
+
+        configurarSelectProduto(
+            selProd
+        );
+
+
+        // ========================================================
+        // EVENTOS DA QUANTIDADE
+        // ========================================================
+
+        inputQtd.addEventListener(
+            "input",
+            function () {
+
+                atualizarTotais(tr);
+
+            }
+        );
+
+
+        // ========================================================
+        // EVENTOS DO PREÇO
+        // ========================================================
+
+        inputPreco.addEventListener(
+            "input",
+            function () {
+
+                atualizarTotais(tr);
+
+            }
+        );
+
+
+        // ========================================================
+        // BOTÃO NOVO MOTIVO
+        // ========================================================
+
+        btnNovoMotivo.addEventListener(
+            "click",
+            function () {
+
+                currentMotivoSelect =
+                    selMotivo;
+
+
+                if (novoMotivoInput) {
+
+                    novoMotivoInput.value = "";
+
+                }
+
+
+                if (msgMotivo) {
+
+                    msgMotivo.textContent = "";
+
+                }
+
+
+                if (modalMotivo) {
+
+                    modalMotivo.show();
+
+                }
+
+            }
+        );
+
+
+        // ========================================================
+        // ATUALIZA ÍNDICES
+        // ========================================================
+
+        atualizarIndices();
+
+
+        // ========================================================
+        // ATUALIZA TOTAL
+        // ========================================================
+
+        atualizarTotais(tr);
+
+
+        return tr;
+
+    }
+
+
+    // ============================================================
+    // BOTÃO ADICIONAR ITEM
+    // ============================================================
+
+    if (addBtn) {
+
+        addBtn.addEventListener(
+            "click",
+            function (event) {
+
+                event.preventDefault();
+
+                createRow();
+
+            }
+        );
+
+    }
+
+
+    // ============================================================
+    // REMOVER ITEM
+    //
+    // Usa delegação de eventos para funcionar também
+    // nas linhas criadas posteriormente.
+    // ============================================================
+
+    tbody.addEventListener(
+        "click",
+        function (event) {
+
+            const btn =
+                event.target.closest(
+                    ".remover-item"
+                );
+
+
+            if (!btn) {
+                return;
+            }
+
+
+            event.preventDefault();
+
+
+            const tr =
+                btn.closest(
+                    "tr[data-row]"
+                );
+
+
+            if (!tr) {
+                return;
+            }
+
+
+            const rows =
+                tbody.querySelectorAll(
+                    "tr[data-row]"
+                );
+
+
+            // Se existir somente uma linha,
+            // limpa a linha ao invés de remover.
+
+            if (rows.length === 1) {
+
+                const produto =
+                    tr.querySelector(
+                        'select[data-name-base="produto"]'
+                    );
+
+
+                const quantidade =
+                    tr.querySelector(
+                        '[data-name-base="quantidade"]'
+                    );
+
+
+                const preco =
+                    tr.querySelector(
+                        '[data-name-base="preco"]'
+                    );
+
+
+                const motivo =
+                    tr.querySelector(
+                        'select[data-name-base="motivo"]'
+                    );
+
+
+                if (produto) {
+
+                    $(produto)
+                        .val(null)
+                        .trigger("change");
+
+                }
+
+
+                if (quantidade) {
+
+                    quantidade.value = "1";
+
+                }
+
+
+                if (preco) {
+
+                    preco.value = "";
+
+                }
+
+
+                if (motivo) {
+
+                    motivo.value = "";
+
+                }
+
+
+                atualizarTotais(tr);
+
+                return;
+
+            }
+
+
+            // Remove a linha
+
+            tr.remove();
+
+
+            // Atualiza índices
+
+            atualizarIndices();
+
+
+            // Atualiza total
+
+            atualizarTotalGeral();
+
+        }
+    );
+
+
+    // ============================================================
+    // CADASTRAR NOVO MOTIVO VIA AJAX
+    // ============================================================
+
+    if (btnSalvarMotivo) {
+
+        btnSalvarMotivo.addEventListener(
+            "click",
+            function () {
+
+                const texto =
+                    novoMotivoInput
+                        ? novoMotivoInput.value.trim()
+                        : "";
+
+
+                if (!texto) {
+
+                    if (msgMotivo) {
+
+                        msgMotivo.textContent =
+                            "Informe um motivo.";
+
+                    }
+
+                    return;
+
+                }
+
+
+                const csrfInput =
+                    document.querySelector(
+                        "[name=csrfmiddlewaretoken]"
+                    );
+
+
+                if (!csrfInput) {
+
+                    if (msgMotivo) {
+
+                        msgMotivo.textContent =
+                            "Token CSRF não encontrado.";
+
+                    }
+
+                    return;
+
+                }
+
+
+                fetch(
+                    "{% url 'dlancar:criar_motivo_ajax' %}",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/x-www-form-urlencoded",
+
+                            "X-CSRFToken":
+                                csrfInput.value
+                        },
+
+                        body:
+                            new URLSearchParams({
+                                motivo: texto
+                            })
+                    }
+                )
+
+                .then(
+                    function (response) {
+
+                        return response.json();
+
+                    }
+                )
+
+                .then(
+                    function (data) {
+
+                        if (!data.success) {
+
+                            if (msgMotivo) {
+
+                                msgMotivo.textContent =
+                                    data.error ||
+                                    "Erro ao cadastrar motivo.";
+
+                            }
+
+                            return;
+
+                        }
+
+
+                        // =================================================
+                        // ATUALIZA O TEMPLATE DE MOTIVOS
+                        // =================================================
+
+                        const motivosTemplate =
+                            document.getElementById(
+                                "motivos-template"
+                            );
+
+
+                        if (motivosTemplate) {
+
+                            const existeNoTemplate =
+                                Array.from(
+                                    motivosTemplate.options
+                                ).some(
+                                    function (option) {
+
+                                        return (
+                                            String(option.value) ===
+                                            String(data.motivo.id)
+                                        );
+
+                                    }
+                                );
+
+
+                            if (!existeNoTemplate) {
+
+                                const optionTemplate =
+                                    document.createElement(
+                                        "option"
+                                    );
+
+
+                                optionTemplate.value =
+                                    data.motivo.id;
+
+
+                                optionTemplate.textContent =
+                                    data.motivo.motivo;
+
+
+                                motivosTemplate.appendChild(
+                                    optionTemplate
+                                );
+
+                            }
+
+                        }
+
+
+                        // =================================================
+                        // ADICIONA O NOVO MOTIVO EM TODAS AS LINHAS
+                        // =================================================
+
+                        document
+                            .querySelectorAll(
+                                'select[data-name-base="motivo"]'
+                            )
+                            .forEach(
+                                function (select) {
+
+                                    // Evita duplicar o motivo
+
+                                    const existe =
+                                        Array.from(
+                                            select.options
+                                        ).some(
+                                            function (option) {
+
+                                                return (
+                                                    String(option.value) ===
+                                                    String(data.motivo.id)
+                                                );
+
+                                            }
+                                        );
+
+
+                                    if (!existe) {
+
+                                        const option =
+                                            document.createElement(
+                                                "option"
+                                            );
+
+
+                                        option.value =
+                                            data.motivo.id;
+
+
+                                        option.textContent =
+                                            data.motivo.motivo;
+
+
+                                        select.appendChild(
+                                            option
+                                        );
+
+                                    }
+
+                                }
+                            );
+
+
+                        // =================================================
+                        // SELECIONA O NOVO MOTIVO NA LINHA ATUAL
+                        // =================================================
+
+                        if (currentMotivoSelect) {
+
+                            currentMotivoSelect.value =
+                                data.motivo.id;
+
+
+                            $(currentMotivoSelect)
+                                .trigger("change");
+
+                        }
+
+
+                        // Limpa
+
+                        if (novoMotivoInput) {
+
+                            novoMotivoInput.value = "";
+
+                        }
+
+
+                        if (msgMotivo) {
+
+                            msgMotivo.textContent = "";
+
+                        }
+
+
+                        // Fecha modal
+
+                        if (modalMotivo) {
+
+                            modalMotivo.hide();
+
+                        }
+
+                    }
+                )
+
+                .catch(
+                    function (error) {
+
+                        console.error(
+                            "Erro ao cadastrar motivo:",
+                            error
+                        );
+
+
+                        if (msgMotivo) {
+
+                            msgMotivo.textContent =
+                                "Erro ao comunicar com o servidor.";
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+    }
+
+
+    // ============================================================
+    // EVENTOS DOS CAMPOS JÁ EXISTENTES
+    //
+    // Necessário principalmente na tela EDITAR.
+    // ============================================================
+
+    function configurarEventosDasLinhasExistentes() {
+
+        tbody
+            .querySelectorAll(
+                "tr[data-row]"
+            )
+            .forEach(
+                function (tr) {
+
+
+                    // -----------------------------------------------
+                    // QUANTIDADE
+                    // -----------------------------------------------
+
+                    const quantidade =
+                        tr.querySelector(
+                            '[data-name-base="quantidade"]'
+                        );
+
+
+                    if (quantidade) {
+
+                        quantidade.addEventListener(
+                            "input",
+                            function () {
+
+                                atualizarTotais(tr);
+
+                            }
+                        );
+
+                    }
+
+
+                    // -----------------------------------------------
+                    // PREÇO
+                    // -----------------------------------------------
+
+                    const preco =
+                        tr.querySelector(
+                            '[data-name-base="preco"]'
+                        );
+
+
+                    if (preco) {
+
+                        preco.addEventListener(
+                            "input",
+                            function () {
+
+                                atualizarTotais(tr);
+
+                            }
+                        );
+
+                    }
+
+
+                    // -----------------------------------------------
+                    // MOTIVO
+                    // -----------------------------------------------
+
+                    const motivo =
+                        tr.querySelector(
+                            'select[data-name-base="motivo"]'
+                        );
+
+
+                    if (motivo) {
+
+                        motivo.classList.add(
+                            "motivo-select"
+                        );
+
+                    }
+
+                }
+            );
+
+    }
+
+
+    // ============================================================
+    // FORMULÁRIO - ANTES DE ENVIAR
+    // ============================================================
+
+    if (pedidoForm) {
+
+        pedidoForm.addEventListener(
+            "submit",
+            function () {
+
+                // Atualiza índices
+
+                atualizarIndices();
+
+
+                // Atualiza todos os subtotais
+
+                tbody
+                    .querySelectorAll(
+                        "tr[data-row]"
+                    )
+                    .forEach(
+                        function (tr) {
+
+                            atualizarSubtotal(tr);
+
+                        }
+                    );
+
+
+                atualizarTotalGeral();
+
+            }
+        );
+
+    }
+
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+
+    console.log(
+        "Inicializando produtos existentes..."
+    );
+
+
+    // -----------------------------------------------
+    // Produtos que já vieram do formset
+    // -----------------------------------------------
+
+    inicializarProdutosExistentes();
+
+
+    // -----------------------------------------------
+    // Motivos existentes
+    // -----------------------------------------------
+
+    inicializarMotivos();
+
+
+    // -----------------------------------------------
+    // Eventos das linhas existentes
+    // -----------------------------------------------
+
+    configurarEventosDasLinhasExistentes();
+
+
+    // -----------------------------------------------
+    // IMPORTANTE:
+    //
+    // NOVO DEFEITO:
+    // cria uma primeira linha.
+    //
+    // EDITAR:
+    // NÃO cria uma linha extra.
+    // -----------------------------------------------
+
+    {% if not pedido %}
+
+        if (
+            tbody.querySelectorAll(
+                "tr[data-row]"
+            ).length === 0
+        ) {
+
+            createRow();
+
+        }
+
+    {% endif %}
+
+
+    // -----------------------------------------------
+    // Atualiza índices
+    // -----------------------------------------------
+
+    atualizarIndices();
+
+
+    // -----------------------------------------------
+    // Atualiza totais iniciais
+    // -----------------------------------------------
+
+    tbody
+        .querySelectorAll(
+            "tr[data-row]"
+        )
+        .forEach(
+            function (tr) {
+
+                atualizarSubtotal(tr);
+
+            }
+        );
+
+
+    atualizarTotalGeral();
+
+
+    console.log(
+        "JS finalizado com sucesso."
+    );
+
+/* teste 28/08/2026 */
+// ==========================================================
+// BOTÃO LIMPAR PEDIDO
+// ==========================================================
+
+const btnLimparPedido = document.getElementById("limpar-pedido");
+
+if (btnLimparPedido) {
+
+    btnLimparPedido.addEventListener("click", function () {
+
+        // ------------------------------------------------------
+        // Limpa a empresa
+        // ------------------------------------------------------
+
+        const empresa = document.getElementById("id_empresa");
+
+        if (empresa) {
+            empresa.value = "";
+            empresa.dispatchEvent(new Event("change", {
+                bubbles: true
+            }));
+        }
+
+        // ------------------------------------------------------
+        // Limpa todos os campos dos itens
+        // ------------------------------------------------------
+
+        const linhas = document.querySelectorAll(
+            "#itens-table tbody tr[data-row]"
+        );
+
+        linhas.forEach(function (tr) {
+
+            // Produto
+            const produto = tr.querySelector(
+                '[name$="-produto"]'
+            );
+
+            if (produto) {
+
+                produto.value = "";
+
+                produto.dispatchEvent(
+                    new Event("change", {
+                        bubbles: true
+                    })
+                );
+            }
+
+            // Quantidade
+            const quantidade = tr.querySelector(
+                '[name$="-quantidade"]'
+            );
+
+            if (quantidade) {
+                quantidade.value = "";
+            }
+
+            // Preço
+            const preco = tr.querySelector(
+                '[name$="-preco"]'
+            );
+
+            if (preco) {
+                preco.value = "";
+            }
+
+            // Motivo
+            const motivo = tr.querySelector(
+                '[name$="-motivo"]'
+            );
+
+            if (motivo) {
+
+                motivo.value = "";
+
+                motivo.dispatchEvent(
+                    new Event("change", {
+                        bubbles: true
+                    })
+                );
+            }
+
+            // Subtotal
+            const subtotal = tr.querySelector(
+                ".subtotal"
+            );
+
+            if (subtotal) {
+                subtotal.textContent = "R$ 0,00";
+            }
+
+            // Remove marcação de exclusão, se existir
+            const deleted = tr.querySelector(
+                '[name$="-DELETE"]'
+            );
+
+            if (deleted) {
+                deleted.checked = false;
+            }
+        });
+
+        // ------------------------------------------------------
+        // Zera o total geral
+        // ------------------------------------------------------
+
+        const totalGeral = document.getElementById(
+            "total-geral"
+        );
+
+        if (totalGeral) {
+            totalGeral.textContent = "R$ 0,00";
+        }
+
+        // ------------------------------------------------------
+        // Recalcula usando a função existente
+        // ------------------------------------------------------
+
+        if (typeof atualizarTotalGeral === "function") {
+            atualizarTotalGeral();
+        }
+
+        // Caso sua função tenha outro nome
+        else if (typeof atualizarTotal === "function") {
+            atualizarTotal();
+        }
+
+        console.log("Pedido limpo.");
+    });
+}
+
+});
+
+</script>
+
+{% endblock %}
