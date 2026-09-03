@@ -627,11 +627,346 @@ def exportar_defeito_pdf(request, pk):
     return response
 
 
+# 03/09/2026 - Editar novo com bloqueio se status diferente de NA
+@login_required(login_url='logar')
+@transaction.atomic
+def editar_pedido(request, pk):
+
+    pedido = get_object_or_404(
+        Defeito.objects.select_related(
+            "empresa",
+            "usuario"
+        ),
+        pk=pk
+    )
+
+    # ==========================================================
+    # PRODUTOS PERMITIDOS PARA O USUÁRIO
+    # ==========================================================
+
+    if (
+        request.user.is_superuser
+        or request.user.username.lower() == "administrador"
+    ):
+
+        produtos_permitidos = Produtos.objects.all()
+
+    else:
+
+        profile = getattr(
+            request.user,
+            "profile",
+            None
+        )
+
+        if profile:
+
+            empresas_permitidas = profile.empresas.all()
+
+            produtos_permitidos = Produtos.objects.filter(
+                empresa__in=empresas_permitidas
+            )
+
+        else:
+
+            produtos_permitidos = Produtos.objects.none()
+
+    # ==========================================================
+    # POST
+    # ==========================================================
+
+    if request.method == "POST":
+
+        post_data = request.POST.copy()
+
+        # ======================================================
+        # CORRIGE PREÇOS COM VÍRGULA
+        # ======================================================
+
+        for key, value in list(post_data.items()):
+
+            if key.startswith("itens-") and key.endswith("-preco"):
+
+                if isinstance(value, str):
+
+                    post_data[key] = value.replace(",", ".")
+
+        # ======================================================
+        # FORM PRINCIPAL
+        # ======================================================
+
+        form = PedidoForm(
+            post_data,
+            instance=pedido
+        )
+
+        # ======================================================
+        # FORMSET
+        # ======================================================
+
+        formset = PedidoItemFormSet(
+            post_data,
+            instance=pedido
+        )
+
+        # ======================================================
+        # CONFIGURA PRODUTOS DE CADA FORM
+        # ======================================================
+
+        for item_form in formset.forms:
+
+            # --------------------------------------------------
+            # PRODUTO ENVIADO NO POST
+            # --------------------------------------------------
+
+            produto_id = item_form.data.get(
+                item_form.add_prefix("produto")
+            )
+
+            if produto_id:
+
+                item_form.fields["produto"].queryset = (
+                    produtos_permitidos
+                    .filter(pk=produto_id)
+                    .select_related("empresa")
+                )
+
+            else:
+
+                produto_atual_id = getattr(
+                    item_form.instance,
+                    "produto_id",
+                    None
+                )
+
+                if produto_atual_id:
+
+                    item_form.fields["produto"].queryset = (
+                        produtos_permitidos
+                        .filter(pk=produto_atual_id)
+                        .select_related("empresa")
+                    )
+
+                else:
+
+                    item_form.fields["produto"].queryset = (
+                        Produtos.objects.none()
+                    )
+
+        # ======================================================
+        # VALIDAÇÕES
+        # ======================================================
+
+        form_valido = form.is_valid()
+        formset_valido = formset.is_valid()
+
+        # ======================================================
+        # PROTEÇÃO DE STATUS
+        #
+        # SOMENTE ITENS COM STATUS "NA" PODEM SER
+        # ALTERADOS OU EXCLUÍDOS.
+        # ======================================================
+
+        erro_status = False
+
+        if formset_valido:
+
+            for item_form in formset.forms:
+
+                # ----------------------------------------------
+                # ITEM NOVO
+                #
+                # Item sem pk ainda não existe no banco.
+                # Portanto pode ser incluído normalmente.
+                # ----------------------------------------------
+
+                if not item_form.instance.pk:
+                    continue
+
+                item = item_form.instance
+
+                # ----------------------------------------------
+                # STATUS DO ITEM
+                # ----------------------------------------------
+
+                status_item = (
+                    str(item.status).strip().upper()
+                    if item.status is not None
+                    else ""
+                )
+
+                # ----------------------------------------------
+                # ITENS DIFERENTES DE NA
+                # NÃO PODEM SER ALTERADOS OU EXCLUÍDOS
+                # ----------------------------------------------
+
+                if status_item != "NA":
+
+                    foi_excluido = item_form.cleaned_data.get(
+                        "DELETE",
+                        False
+                    )
+
+                    foi_alterado = item_form.has_changed()
+
+                    if foi_excluido or foi_alterado:
+
+                        erro_status = True
+
+                        item_form.add_error(
+                            None,
+                            (
+                                f"O item "
+                                f"'{item.produto}' "
+                                f"não pode ser alterado ou excluído "
+                                f"porque está com status "
+                                f"'{item.status}'."
+                            )
+                        )
+
+        # ======================================================
+        # DEBUG
+        # ======================================================
+
+        print("======================================")
+        print("DEBUG EDITAR PEDIDO")
+        print("======================================")
+
+        print("Pedido ID:", pedido.pk)
+
+        print("Form válido?", form_valido)
+        print("Formset válido?", formset_valido)
+
+        print("Erro de status?", erro_status)
+
+        print("Erros form:")
+        print(form.errors)
+
+        print("Erros formset:")
+        print(formset.errors)
+
+        print("Erros non form:")
+        print(formset.non_form_errors())
+
+        # ======================================================
+        # SALVAR
+        # ======================================================
+
+        if (
+            form_valido
+            and formset_valido
+            and not erro_status
+        ):
+
+            pedido = form.save(
+                commit=False
+            )
+
+            pedido.usuario = request.user
+
+            pedido.save()
+
+            formset.instance = pedido
+
+            formset.save()
+
+            messages.success(
+                request,
+                "Pedido alterado com sucesso!"
+            )
+
+            return redirect(
+                "dlancar:pedido_detalhe",
+                pk=pedido.pk
+            )
+
+        # ======================================================
+        # MENSAGEM DE ERRO
+        # ======================================================
+
+        if erro_status:
+
+            messages.error(
+                request,
+                (
+                    "Um ou mais itens não podem ser "
+                    "alterados ou excluídos porque "
+                    "possuem status diferente de NA."
+                )
+            )
+
+        else:
+
+            messages.error(
+                request,
+                "Corrija os erros antes de salvar as alterações."
+            )
+
+    # ==========================================================
+    # GET
+    # ==========================================================
+
+    else:
+
+        form = PedidoForm(
+            instance=pedido
+        )
+
+        formset = PedidoItemFormSet(
+            instance=pedido
+        )
+
+        # ======================================================
+        # CONFIGURA OS PRODUTOS DOS ITENS EXISTENTES
+        # ======================================================
+
+        for item_form in formset.forms:
+
+            produto_id = getattr(
+                item_form.instance,
+                "produto_id",
+                None
+            )
+
+            if produto_id:
+
+                item_form.fields["produto"].queryset = (
+                    produtos_permitidos
+                    .filter(pk=produto_id)
+                    .select_related("empresa")
+                )
+
+            else:
+
+                # ----------------------------------------------
+                # LINHA NOVA / VAZIA
+                # ----------------------------------------------
+
+                item_form.fields["produto"].queryset = (
+                    Produtos.objects.none()
+                )
+
+    # ==========================================================
+    # RENDER
+    # ==========================================================
+
+    return render(
+        request,
+        "editar_pedido.html",
+        {
+            "form": form,
+            "formset": formset,
+            "pedido": pedido,
+            "motivos": MotivoDefeito.objects.all(),
+        },
+    )
+
+
 
 # 26/08/2026 novo teste levar produtos para editar e aceitar inserir novo
 @login_required(login_url='logar')
 @transaction.atomic
-def editar_pedido(request, pk):
+def editar_pedido__(request, pk):
 
     pedido = get_object_or_404(
         Defeito.objects.select_related(
@@ -959,308 +1294,6 @@ def localizar_pedido(request):
     )
     
     
-
-#Editar pedido 25/08/2026 - 22:03hs
-@login_required(login_url='logar')
-@transaction.atomic
-def editar_pedido_(request, pk):
-
-    pedido = get_object_or_404(
-        Defeito,
-        pk=pk
-    )
-
-    # ==========================================================
-    # PRODUTOS PERMITIDOS PARA O USUÁRIO
-    # ==========================================================
-
-    if (
-        request.user.is_superuser
-        or request.user.username.lower() == "administrador"
-    ):
-
-        produtos_permitidos = Produtos.objects.all()
-
-    else:
-
-        profile = getattr(
-            request.user,
-            "profile",
-            None
-        )
-
-        if profile:
-
-            empresas_permitidas = profile.empresas.all()
-
-            produtos_permitidos = Produtos.objects.filter(
-                empresa__in=empresas_permitidas
-            )
-
-        else:
-
-            produtos_permitidos = Produtos.objects.none()
-
-
-    # ==========================================================
-    # POST
-    # ==========================================================
-
-    if request.method == "POST":
-
-        post_data = request.POST.copy()
-
-        # ------------------------------------------------------
-        # Corrige preços com vírgula decimal
-        # ------------------------------------------------------
-
-        for key, value in list(post_data.items()):
-
-            if (
-                key.startswith("itens-")
-                and key.endswith("-preco")
-                and isinstance(value, str)
-            ):
-
-                post_data[key] = value.replace(",", ".")
-
-
-        # ------------------------------------------------------
-        # Form principal
-        # ------------------------------------------------------
-
-        form = PedidoForm(
-            post_data,
-            instance=pedido
-        )
-
-
-        # ------------------------------------------------------
-        # Formset
-        # ------------------------------------------------------
-
-        formset = PedidoItemFormSet(
-            post_data,
-            instance=pedido
-        )
-
-
-        # ------------------------------------------------------
-        # IDs dos produtos enviados
-        # ------------------------------------------------------
-
-        produtos_post = []
-
-        for key, value in post_data.items():
-
-            if (
-                key.startswith("itens-")
-                and key.endswith("-produto")
-                and value
-            ):
-
-                try:
-
-                    produtos_post.append(
-                        int(value)
-                    )
-
-                except (ValueError, TypeError):
-
-                    pass
-
-
-        produtos_post = list(
-            set(produtos_post)
-        )
-
-
-        # ======================================================
-        # SEGURANÇA
-        #
-        # O queryset de cada campo contém SOMENTE os produtos
-        # realmente enviados.
-        #
-        # Não carregamos os 50.000 produtos.
-        # ======================================================
-
-        produtos_validacao = produtos_permitidos.filter(
-            pk__in=produtos_post
-        )
-
-
-        for item_form in formset.forms:
-
-            item_form.fields["produto"].queryset = (
-                produtos_validacao
-            )
-
-
-        # ======================================================
-        # VALIDAÇÃO EXTRA:
-        #
-        # O produto também deve pertencer à empresa escolhida
-        # no cabeçalho do pedido.
-        # ======================================================
-
-        empresa_id = post_data.get("empresa")
-
-        if empresa_id and produtos_post:
-
-            produtos_empresa = Produtos.objects.filter(
-                pk__in=produtos_post,
-                empresa_id=empresa_id
-            )
-
-            ids_empresa = set(
-                produtos_empresa.values_list(
-                    "pk",
-                    flat=True
-                )
-            )
-
-            produtos_invalidos = [
-                produto_id
-                for produto_id in produtos_post
-                if produto_id not in ids_empresa
-            ]
-
-            if produtos_invalidos:
-
-                formset._non_form_errors = formset.error_class([
-                    "Existe produto que não pertence à empresa selecionada."
-                ])
-
-
-        # ======================================================
-        # DEBUG
-        # ======================================================
-
-        print("==== DEBUG EDITAR PEDIDO ====")
-        print("Pedido ID:", pedido.pk)
-        print("Produtos enviados:", produtos_post)
-        print("Empresa:", empresa_id)
-        print("Form válido?", form.is_valid())
-        print("Formset válido?", formset.is_valid())
-        print("Erros form:", form.errors)
-        print("Erros formset:", formset.errors)
-        print(
-            "Erros non form:",
-            formset.non_form_errors()
-        )
-
-
-        # ======================================================
-        # SALVAR
-        # ======================================================
-
-        if form.is_valid() and formset.is_valid():
-
-            pedido = form.save(
-                commit=False
-            )
-
-            pedido.usuario = request.user
-
-            pedido.save()
-
-            formset.instance = pedido
-
-            formset.save()
-
-            messages.success(
-                request,
-                "Pedido alterado com sucesso!"
-            )
-
-            return redirect(
-                "dlancar:pedido_detalhe",
-                pk=pedido.pk
-            )
-
-
-        messages.error(
-            request,
-            "Corrija os erros antes de salvar as alterações."
-        )
-
-
-    # ==========================================================
-    # GET
-    # ==========================================================
-
-    else:
-
-        form = PedidoForm(
-            instance=pedido
-        )
-
-        formset = PedidoItemFormSet(
-            instance=pedido
-        )
-
-
-        # ------------------------------------------------------
-        # IMPORTANTE:
-        #
-        # Cada linha existente recebe SOMENTE seu próprio
-        # produto.
-        #
-        # Portanto:
-        #
-        # 50.000 produtos -> NÃO
-        # 1 produto por item -> SIM
-        # ------------------------------------------------------
-
-        for item_form in formset.forms:
-
-            if item_form.instance.pk:
-
-                produto_atual = (
-                    item_form.instance.produto
-                )
-
-                if produto_atual:
-
-                    item_form.fields["produto"].queryset = (
-                        Produtos.objects.filter(
-                            pk=produto_atual.pk
-                        )
-                    )
-
-            else:
-
-                item_form.fields["produto"].queryset = (
-                    Produtos.objects.none()
-                )
-
-
-    # ==========================================================
-    # MOTIVOS
-    # ==========================================================
-
-    motivos = MotivoDefeito.objects.all()
-
-
-    # ==========================================================
-    # RENDER
-    #
-    # NÃO enviamos "produtos".
-    #
-    # Isso é justamente o que evita carregar os 50.000.
-    # ==========================================================
-
-    return render(
-        request,
-        "editar_pedido.html",
-        {
-            "form": form,
-            "formset": formset,
-            "pedido": pedido,
-            "motivos": motivos,
-        }
-    )
-
 
 ##########################################################
 
