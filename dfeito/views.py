@@ -118,14 +118,13 @@ def dashboard(request):
     # =========================
     total_itens = itens.aggregate(sum=Sum("quantidade"))["sum"] or 0
     #total_itens = itens.count()
-
+    
     total_empresas = (
-        itens.values("pedido__empresa")
+        itens.values("empresa")
         .distinct()
         .count()
     )
-
-
+    
     total_fabricas = (
         itens.values("produto__fabrica")
         .distinct()
@@ -141,7 +140,8 @@ def dashboard(request):
     # Grafico top 3 itens
     ranking = ( 
         itens
-        .values("produto__descricao") 
+        .values("produto__descricao")
+        .exclude(status="NA")
         .annotate(total_ranking=Sum('quantidade')) 
         .order_by('-total_ranking')[:3] # Top3
     )
@@ -166,6 +166,7 @@ def dashboard(request):
             'produto__descricao',
             'produto__unidade'
         )
+        .exclude(status="NA")
         .annotate(
             total_quantidade=Sum('quantidade')
         )
@@ -178,6 +179,7 @@ def dashboard(request):
         .values(
             'produto__empresa__razaosocial'
         )
+        .exclude(status="NA")
         .annotate(
             total_quantidade_emp=Sum('quantidade')
         )
@@ -193,6 +195,7 @@ def dashboard(request):
     graf_empresa_qs = (
     itens
     .values("pedido__empresa__razaosocial")
+    .exclude(status="NA")
     .annotate(total=Sum("quantidade"))
     .order_by("-total")[:5]
 )
@@ -208,6 +211,7 @@ def dashboard(request):
     media_estoque_empresa = (
         itens
         .values("pedido__empresa__razaosocial")
+        .exclude(status="NA")
         .annotate(media_estoque_emp=Avg("quantidade"))
         .order_by("-media_estoque_emp")[:5]
     )
@@ -226,6 +230,7 @@ def dashboard(request):
     itens_por_fabrica = (
         itens
         .values("produto__fabrica__razaosocial")
+        .exclude(status="NA")
         .annotate(total_itens_fab=Sum("quantidade"))
         .order_by("-total_itens_fab")[:5]
     )
@@ -239,6 +244,7 @@ def dashboard(request):
     media_itens_por_fabrica = (
         itens
         .values("produto__fabrica__razaosocial")
+        .exclude(status="NA")
         .annotate(total_itens=Avg("quantidade"))
         .order_by("-total_itens")[:5]
     )
@@ -253,6 +259,7 @@ def dashboard(request):
     itens_por_marca = (
     itens
     .values("produto__marca__nome_marca")
+    .exclude(status="NA")
     .annotate(total_itens=Sum("quantidade"))
     .order_by("-total_itens")[:5]
 )
@@ -266,6 +273,7 @@ def dashboard(request):
     media_itens_por_marca = (
         itens
         .values("produto__marca__nome_marca")
+        .exclude(status="NA")
         .annotate(total_itens=Avg("quantidade"))
         .order_by("-total_itens")[:5]
     )
