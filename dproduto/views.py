@@ -29,7 +29,6 @@ from django.core.paginator import Paginator
 from django.db.models import Sum, Count, Q
 from django.db.models.functions import Coalesce
 
-# <!-- #{% if produto.empresa.codempresa == empresa_atual.codempresa %} -->
 
 def listproduto(request):
 
@@ -40,32 +39,12 @@ def listproduto(request):
     busca = request.GET.get('q', '').strip()
     
     filtro = request.GET.get('filtro', 'todos')
-    
-    # Novos para teste usuarios por empresa e produtos 
-    # 1. Busca todas as empresas que este usuário tem permissão para acessar
-    #minhas_empresas = request.user.perfil.empresas.all()
-    
-    #loja_id_sessao = request.session.get('loja_id') or request.session.get('empresa_id')
-    #loja_atual = Loja.objects.filter(id=loja_id_sessao).first() or Loja.objects.first()
-    
-    #loja_atual = request.user.profile.empresas.all() # 24/07/2026
-    
-    # Novo em 27/07/2026
     user = request.user
-
-    #if user.is_superuser:
-    #    #loja_atual = request.user.profile.empresas.all() antigo
-    #    loja_atual = None
-    #else:
-        #profile = user.profile antigo
-        #loja_atual = profile.empresas.all() antigo
-    #    profile = getattr(user, 'profile', None)
-    #    loja_atual = profile.empresas.all() if profile else None
 
     # ==================================================
     # QUERY PRINCIPAL
     # ==================================================    
-        
+
     produtos_qs = (
 		Produtos.objects
 		#.filter(usuario=request.user)
@@ -77,11 +56,13 @@ def listproduto(request):
 		.annotate(
 
 			qtd_defeitos=Coalesce(
-				Sum('defeitos__quantidade'),
+		        Sum('defeitos__quantidade', filter=Q(defeitos__status='NA')),
+				#Sum('defeitos__quantidade'),
 				0
 			),
 
 			ocorrencias=Coalesce(
+		        #Count('defeitos', filter=Q(defeitos__status='NA')),
 				Count('defeitos'),
 				0
 			)
@@ -158,12 +139,19 @@ def listproduto(request):
         produtos_qs = produtos_qs.filter(
 			estoque__lte=0
 		)
-
+        
     elif filtro == 'defeito':
-
         produtos_qs = produtos_qs.filter(
-			qtd_defeitos__gt=0
-		)
+			qtd_defeitos__gt=0,
+			defeitos__status__in=["NA"]  # Nome do model relacionado em minúsculo
+		).distinct()
+        
+           
+    #elif filtro == 'defeito':
+
+    #    produtos_qs = produtos_qs.filter(
+	#		qtd_defeitos__gt=0
+	#	)
 
     elif filtro == 'semdefeito':
 
@@ -212,10 +200,13 @@ def listproduto(request):
     )
 
     total_defeitos = (
-        PedidoItem.objects.aggregate(
-            total=Sum('quantidade')
-        )['total']
-        or 0
+		PedidoItem.objects.filter(status__in=["NA"])
+        .aggregate(total=Sum('quantidade'))['total'] or 0
+  
+        #PedidoItem.objects.aggregate(
+        #    total=Sum('quantidade')
+        #)['total']
+        #or 0
     )
 
     total_ocorrencias = (
@@ -477,21 +468,6 @@ def alternar_empresa(request, empresa_id):
     return redirect('dashboard2')
 
 
-
-# Lista de produtos
-#@login_required(login_url='/auth/logar')
-#def listproduto(request):
-#	template_name = 'list_produto.html'
-
-	
-#	prd = Produtos.objects.select_related('fabrica','marca').values('codprod', 'descricao',
-#						  'precov', 'estoque', 'fabrica__codfabrica', 'fabrica__razaosocial', 'referencia',
-#						  'precoc', 'fabrica__nomefantasia', 'marca__nome_marca').order_by('codprod')[1:28000]
-#	prd = {'prd': prd}
-
-#	return render(request, template_name, prd)
-
-# SeuApp/views.py
 
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
