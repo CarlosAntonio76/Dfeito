@@ -391,7 +391,7 @@ def pagina_impressao(request):
             "S2\n"
             "D13\n"
             "ZB\n"
-            "A090,010,0,3,1,1,R,\"* CASUAL *\"\n"
+            "A090,010,0,3,1,1,R,\"* FOR MEN *\"\n"
             # Código de barras (posição Y ajustada de 080 para 095 para dar espaço à data)
             f"B65,080,0,1,1,2,50,N,\"{senha_gerada}\"\n"
             # Nova linha: Imprime a data atualizada abaixo do cabeçalho
